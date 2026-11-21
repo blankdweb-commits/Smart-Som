@@ -1,6 +1,6 @@
 // api/payments-webhook.js (webhook URL: /api/payments/webhook via vercel.json rewrite)
 //
-// Handles charge.success for FOUR products:
+// Handles charge.success for FIVE products:
 //   - premium subscription (legacy): creates a subscriptions row + activates profile.
 //   - anonymous_spectate: one-time spectator pass — inserts an `active`
 //     anonymous_spectators row (NO subscription, NO profile activation).
@@ -9,6 +9,9 @@
 //   - marketplace_product: first-party PolyNurse product — inserts a
 //     marketplace_purchases entitlement (NO subscription; third-party listings
 //     are ignored).
+//   - lecture_classroom: Live Classes seat bundle — grants via
+//     lecture_classroom_grant_bundle, re-checked against the room's
+//     SERVER-resolved ticket price × the bundle count (NO subscription).
 // Signature-verified, idempotent on the reference.
 import crypto from 'crypto';
 import { getSupabaseAdmin } from './_utils.js';
@@ -352,6 +355,69 @@ async function grantMarketplaceProduct(supabase, paidAmount, metadata) {
   return { status: 200, body: { status: 'marketplace_granted', purchase_id: grant?.id } };
 }
 
+// LC (v112) — Live Classes seat bundle from the webhook. Mirrors
+// verify-payment.js grantLectureSeatsBundle: the price is re-resolved from
+// lecture_classrooms.ticket_price_kobo x count, and the RPC is
+// reference-idempotent, so a webhook/callback race mints exactly one bundle.
+async function grantLectureSeatsBundle(supabase, paidAmount, metadata) {
+  const classroomId = String(metadata?.classroom_id || '');
+  const userId = metadata?.user_id;
+  if (!/^[0-9a-f-]{36}$/i.test(classroomId) || !userId) {
+    return { status: 200, body: { status: 'ignored' } };
+  }
+  const { data: room } = await supabase
+    .from('lecture_classrooms')
+    .select('id, ticket_price_kobo')
+    .eq('id', classroomId)
+    .maybeSingle();
+  if (!room) {
+    return { status: 200, body: { status: 'ignored' } };
+  }
+  const expected = Number(room.ticket_price_kobo);
+  const total = Math.max(1, Math.min(Math.round(Number(metadata?.count) || 1), 50));
+  const forMe = Number(metadata?.for_me) === 1;
+  if (expected > 0 && Math.abs(paidAmount - expected * total) > 1) {
+    console.error('Webhook lecture amount mismatch, ref ' + metadata.reference + ': paid ' + paidAmount + ', expected ' + (expected * total));
+    return { status: 200, body: { status: 'amount_mismatch' } };
+  }
+  const { error: txnError } = await supabase
+    .from('transactions')
+    .insert({
+      user_id: userId,
+      reference: metadata.reference,
+      amount: paidAmount,
+      status: 'success',
+      paid_at: new Date().toISOString(),
+      metadata: metadata,
+    });
+  if (txnError && txnError.code === '23505') {
+    const { data: existingTxn } = await supabase
+      .from('transactions')
+      .select('id')
+      .eq('reference', metadata.reference)
+      .maybeSingle();
+    if (existingTxn) return { status: 200, body: { status: 'already_processed' } };
+  }
+  if (txnError) throw txnError;
+  const { data: grant, error: grantError } = await supabase.rpc('lecture_classroom_grant_bundle', {
+    p_reference: metadata.reference,
+    p_classroom: classroomId,
+    p_buyer: userId,
+    p_seats: total,
+    p_for_me: forMe,
+  });
+  if (grantError) {
+    if (grantError.code === '23505') {
+      return { status: 200, body: { status: 'already_processed' } };
+    }
+    throw grantError;
+  }
+  if (!grant?.ok) {
+    return { status: 200, body: { status: 'grant_failed', code: grant?.error || 'BUNDLE_GRANT_FAILED' } };
+  }
+  return { status: 200, body: { status: 'lecture_granted', bundle: true, code: grant.code || null } };
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
@@ -403,6 +469,10 @@ export default async function handler(req, res) {
       }
       if (metadata?.product === 'anonymous_memberships') {
         const r = await grantMembershipsBundle(supabase, paidAmount, { ...(metadata || {}), reference });
+        return res.status(r.status).json(r.body);
+      }
+      if (metadata?.product === 'lecture_classroom') {
+        const r = await grantLectureSeatsBundle(supabase, paidAmount, { ...(metadata || {}), reference });
         return res.status(r.status).json(r.body);
       }
       if (metadata?.product === 'marketplace_product') {

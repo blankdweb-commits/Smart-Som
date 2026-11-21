@@ -40,6 +40,7 @@ const Marketplace = lazy(() => import('./pages/Marketplace'));
 const AdminMarketplace = lazy(() => import('./pages/AdminMarketplace'));
 const LicenseRenewal = lazy(() => import('./pages/LicenseRenewal'));
 const LoanShark = lazy(() => import('./pages/LoanShark'));
+const Lecture = lazy(() => import('./pages/Lecture'));
 const Voting = lazy(() => import('./pages/Voting'));
 const Tutorials = lazy(() => import('./pages/Tutorials'));
 const Reviews = lazy(() => import('./pages/Reviews'));
@@ -138,6 +139,8 @@ const AppRouter = () => (
         <Route path="/rooms" element={<RequireAuth><Rooms /></RequireAuth>} />
         <Route path="/license" element={<RequireAuth><LicenseRenewal /></RequireAuth>} />
         <Route path="/loans" element={<RequireAuth><LoanShark /></RequireAuth>} />
+        <Route path="/lecture" element={<RequireAuth><Lecture /></RequireAuth>} />
+        <Route path="/community/anonymous" element={<Navigate to="/anonymous" replace />} />
 
       <Route path="/legal/terms" element={<LegalPage section="terms" />} />
       <Route path="/legal/privacy" element={<LegalPage section="privacy" />} />

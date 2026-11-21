@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { LayoutDashboard, BookOpen, Volume2, Settings, Award, Users, Search, Brain, FileUp, Shield, ShieldCheck, Coins, Target, Trophy, Sparkles, Swords, Wallet, Calendar } from './Icons';
+import { LayoutDashboard, BookOpen, Volume2, Settings, Award, Users, Search, Brain, FileUp, Shield, ShieldCheck, Coins, Target, Trophy, Sparkles, Swords, Wallet, Calendar, Radio } from './Icons';
 import { useAppContext } from '../context/AppContext';
 import BrandLogo from './BrandLogo';
 
@@ -44,6 +44,7 @@ const Sidebar = () => {
     { name: 'Dashboard', icon: LayoutDashboard, path: '/dashboard' },
     { name: 'Flashcards', icon: BookOpen, path: '/flashcards' },
     { name: 'Quiz Mode', icon: Brain, path: '/quiz' },
+    { name: 'Live Lecture', icon: Radio, path: '/lecture' },
     { name: 'Weakness Drill', icon: Target, path: '/weakness-drill' },
     // The SC War Hall is a real hub now, not a hidden 5-tap easter egg on the
     // Quiz page. The easter egg still routes here, so both paths work.

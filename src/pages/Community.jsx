@@ -30,6 +30,7 @@ import { useAppContext } from '../context/AppContext';
 import { formatDistanceToNow } from 'date-fns';
 import { useNavigate, Link } from 'react-router-dom';
 import CommunityAuthModal from '../components/CommunityAuthModal';
+import AnonymousEventsSection from '../components/AnonymousEventsSection';
 import AdSenseSlot from '../components/ads/AdSenseSlot';
 import { getSection } from '../data/communitySections';
 
@@ -717,6 +718,8 @@ const Community = () => {
             </Link>
           </div>
         </div>
+
+        <AnonymousEventsSection from="/community" />
 
         <>
         {/* New Post Composer */}

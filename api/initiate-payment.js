@@ -5,12 +5,16 @@
 // is unreliable, so the client redirects to this URL, pays on Paystack's
 // hosted page, and Paystack redirects back to the callback (verify) URL.
 //
-// Products:
+// PRODUCTS:
 //   { plan_id }                          -> premium subscription (legacy)
 //   { product:'anonymous_spectate', group_id }    -> one-time spectator pass
 //   { product:'anonymous_membership', group_id }  -> one-time member seat
+//   { product:'anonymous_memberships', group_id, count, for_me } -> P3 bundle
 //   { product:'marketplace_product', product_id } -> first-party PolyNurse
 //     product (one-time purchase; third-party listings are refused here).
+//   { product:'lecture_classroom', classroom_id, count, for_me } -> Live
+//     Classes seat bundle (v112): one charge for `count` seats at the room's
+//     SERVER-RESOLVED ticket price; the buyer may include their own seat.
 import { applyCors, getSupabaseAdmin, getUserFromRequest, isEventOver } from './_utils.js';
 
 const KOBOS = 100;
@@ -316,6 +320,76 @@ async function resolveMembershipsPurchase(supabase, user, body) {
   };
 }
 
+// LC (v112) — server-side resolution of a LIVE CLASSES seat bundle. The room's
+// ticket price and status come from the DB (never the body). A free classroom
+// is not purchasable — its open invites are. Refuses a bundle whose buyer seat
+// would duplicate an existing membership (gift-only bundles stay purchasable).
+const LECTURE_MAX_BUNDLE = 50;
+async function resolveLectureSeatsPurchase(supabase, user, body) {
+  const classroomId = String(body.classroom_id || '');
+  if (!/^[0-9a-f-]{36}$/i.test(classroomId)) {
+    const e = new Error('Invalid classroom id');
+    e.code = 'INVALID_CLASSROOM'; e.status = 400; throw e;
+  }
+  let total = Number(body.count);
+  if (!Number.isFinite(total) || total < 1) total = 1;
+  total = Math.max(1, Math.min(Math.round(total), LECTURE_MAX_BUNDLE));
+  const forMe = body.for_me === true || Number(body.for_me) === 1;
+
+  const { data: room, error: roomError } = await supabase
+    .from('lecture_classrooms')
+    .select('id, title, status, ticket_price_kobo')
+    .eq('id', classroomId)
+    .maybeSingle();
+  if (roomError) {
+    const e = new Error('Failed to resolve classroom');
+    e.code = 'CLASSROOM_LOOKUP_FAILED'; e.status = 500; throw e;
+  }
+  if (!room) {
+    const e = new Error('Classroom not found');
+    e.code = 'CLASSROOM_NOT_FOUND'; e.status = 404; throw e;
+  }
+  if (room.status !== 'active') {
+    const e = new Error('This classroom is archived');
+    e.code = 'CLASSROOM_ARCHIVED'; e.status = 400; throw e;
+  }
+  const price = Number(room.ticket_price_kobo);
+  if (!price || price <= 0) {
+    const e = new Error('This classroom is free — use its open invite instead.');
+    e.code = 'CLASSROOM_FREE'; e.status = 400; throw e;
+  }
+
+  if (forMe) {
+    const { data: member } = await supabase
+      .from('lecture_classroom_members')
+      .select('id')
+      .eq('classroom_id', classroomId)
+      .eq('user_id', user.id)
+      .eq('status', 'active')
+      .maybeSingle();
+    if (member) {
+      const e = new Error('You are already in this classroom. A gift-only bundle (without "include me") can still be purchased.');
+      e.code = 'ALREADY_MEMBER'; e.status = 400; throw e;
+    }
+  }
+
+  const amount = price * total;
+  return {
+    amount,
+    metadata: {
+      product: 'lecture_classroom',
+      classroom_id: classroomId,
+      classroom_title: room.title,
+      user_id: user.id,
+      count: total,
+      for_me: forMe ? 1 : 0,
+      unit_price: price,
+      expected_amount_kobo: Math.round(amount * KOBOS),
+    },
+    reference: `APX-LCU-${Date.now()}-${Math.random().toString(36).slice(2, 10).toUpperCase()}`,
+  };
+}
+
 // P-MK — server-side resolution of a FIRST-PARTY marketplace purchase. Only
 // products sold by the PolyNurse platform seller are checkout-eligible; a
 // third-party listing is REFUSED here (not merely hidden in the UI) with an
@@ -461,6 +535,34 @@ export default async function handler(req, res) {
       amount = spec.amount;
       metadata = spec.metadata;
       reference = spec.reference;
+    } else if (product === 'lecture_classroom') {
+      // LC (v112) — one charge for `count` Live Classes seats at the room's
+      // server-resolved ticket price; converted to a seat bundle after verify.
+      const spec = await resolveLectureSeatsPurchase(supabase, user, req.body);
+      amount = spec.amount;
+      metadata = spec.metadata;
+      reference = spec.reference;
+      // Seat-cap hold BEFORE Paystack is authorised: the 150-seat cap counts
+      // paid bundles + live holds, so the hold is what makes the cap real
+      // under concurrent checkouts. Replay-safe on the reference.
+      const { data: hold, error: holdError } = await supabase.rpc('lecture_order_hold', {
+        p_classroom: spec.metadata.classroom_id,
+        p_buyer: user.id,
+        p_reference: reference,
+        p_seats: Number(spec.metadata.count) || 1,
+      });
+      if (holdError) {
+        const e = new Error('Seat hold unavailable');
+        e.code = 'LECTURE_HOLD_FAILED';
+        e.status = 500;
+        throw e;
+      }
+      if (!hold?.ok) {
+        const e = new Error(hold?.error === 'NO_SEATS_LEFT' ? 'Every seat in this classroom is taken.' : 'Seats could not be held.');
+        e.code = hold?.error || 'SEAT_HOLD_FAILED';
+        e.status = hold?.error === 'NO_SEATS_LEFT' ? 409 : 400;
+        throw e;
+      }
     } else {
       if (!plan_id) return res.status(400).json({ error: 'Missing plan id' });
       // Server-side plan resolution — never trust client-supplied amounts.

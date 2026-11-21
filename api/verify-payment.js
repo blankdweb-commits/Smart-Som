@@ -9,6 +9,9 @@
 //   - marketplace_product: first-party PolyNurse product — inserts a
 //     marketplace_purchases entitlement (NO subscription; third-party listings
 //     are refused, matching initiate-payment).
+//   - lecture_classroom: Live Classes seat bundle — grants via
+//     lecture_classroom_grant_bundle (NO subscription; the amount is re-checked
+//     against the room's SERVER-resolved ticket price × the bundle count).
 // All verify the transaction with Paystack, validate the amount against a
 // server-resolved price, and are idempotent on the reference.
 import { applyCors, getSupabaseAdmin, getUserFromRequest } from './_utils.js';
@@ -236,6 +239,67 @@ async function grantMembershipsBundle(supabase, user, paidAmount, metadata) {
   };
 }
 
+// LC (v112) — grant a Live Classes seat bundle after a verified charge. The
+// price is re-resolved from `lecture_classrooms.ticket_price_kobo` × count, and
+// the bundle is minted ONCE per reference by the
+// `lecture_classroom_grant_bundle` RPC (reference-idempotent + advisory-locked,
+// same double-race shape as community_anonymous_create_gifts).
+async function grantLectureSeatsBundle(supabase, user, paidAmount, metadata) {
+  const classroomId = String(metadata?.classroom_id || '');
+  if (!/^[0-9a-f-]{36}$/i.test(classroomId)) {
+    return { status: 400, body: { error: 'Invalid classroom id', message: 'Payment metadata is missing the classroom.' } };
+  }
+
+  // Server-side price/state resolution — never trust payment metadata alone.
+  const { data: room } = await supabase
+    .from('lecture_classrooms')
+    .select('id, ticket_price_kobo')
+    .eq('id', classroomId)
+    .maybeSingle();
+  if (!room) {
+    return { status: 400, body: { error: 'CLASSROOM_NOT_FOUND', message: 'This classroom no longer exists.' } };
+  }
+  const expected = Number(room.ticket_price_kobo);
+  const total = Math.max(1, Math.min(Math.round(Number(metadata?.count) || 1), 50));
+  const forMe = Number(metadata?.for_me) === 1;
+  if (expected > 0 && Math.abs(paidAmount - expected * total) > 1) {
+    console.error(`Lecture bundle amount mismatch for ref ${metadata?.reference || '(unknown)'}: paid ${paidAmount}, expected ${expected * total}`);
+    return { status: 400, body: { error: 'Payment amount does not match the lecture bundle' } };
+  }
+
+  const { data: grant, error: grantError } = await supabase.rpc('lecture_classroom_grant_bundle', {
+    p_reference: metadata?.reference,
+    p_classroom: classroomId,
+    p_buyer: user.id,
+    p_seats: total,
+    p_for_me: forMe,
+  });
+  if (grantError) {
+    // A replay of the same reference (unique) means the bundle was minted by
+    // the concurrent webhook — charge processed either way.
+    if (grantError.code === '23505') {
+      return { status: 200, body: { success: true, message: 'Already processed', bundle: true } };
+    }
+    throw grantError;
+  }
+  if (!grant?.ok) {
+    return { status: 400, body: { error: grant?.code || 'BUNDLE_GRANT_FAILED', message: 'The seat bundle could not be created right now.' } };
+  }
+
+  return {
+    status: 200,
+    body: {
+      success: true,
+      bundle: true,
+      count: total,
+      for_me: forMe,
+      code: grant.code || null,
+      classroom_id: classroomId,
+      reference: metadata?.reference,
+    },
+  };
+}
+
 // P-MK — grant a first-party marketplace purchase entitlement. Price and the
 // platform-seller check are resolved server-side; the (user_id, product_id)
 // unique constraint and the reference make replay safe.
@@ -339,10 +403,11 @@ export default async function handler(req, res) {
     const membershipProduct = metadata.product === 'anonymous_membership';
     const bundleProduct = metadata.product === 'anonymous_memberships';
     const marketplaceProduct = metadata.product === 'marketplace_product';
+    const lectureBundleProduct = metadata.product === 'lecture_classroom';
 
-    // Spectator / membership / bundle / marketplace products branch early — no
-    // subscription.
-    if (spectatorProduct || membershipProduct || bundleProduct || marketplaceProduct) {
+    // Spectator / membership / bundle / lecture / marketplace products branch
+    // early — no subscription.
+    if (spectatorProduct || membershipProduct || bundleProduct || marketplaceProduct || lectureBundleProduct) {
       const processed = await recordPayment(supabase, user, paidAmount, reference, metadata);
       if (processed) {
         return res.status(200).json({ success: true, message: 'Already processed' });
@@ -353,6 +418,10 @@ export default async function handler(req, res) {
       }
       if (bundleProduct) {
         const r = await grantMembershipsBundle(supabase, user, paidAmount, { ...metadata, reference });
+        return res.status(r.status).json(r.body);
+      }
+      if (lectureBundleProduct) {
+        const r = await grantLectureSeatsBundle(supabase, user, paidAmount, { ...metadata, reference });
         return res.status(r.status).json(r.body);
       }
       if (membershipProduct) {

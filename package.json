@@ -34,6 +34,7 @@
     "e2e:social-money": "node scripts/e2e-social-money.mjs",
     "e2e:live-events": "node scripts/e2e-live-events.mjs",
     "e2e:live-events-ui": "node scripts/e2e-live-events-ui.mjs",
+    "e2e:lecture": "node scripts/e2e-lecture.mjs",
     "verify:live-events-negative": "node scripts/verify-live-events-negative.mjs"
   },
   "dependencies": {

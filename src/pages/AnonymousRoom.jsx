@@ -43,6 +43,7 @@ import {
   Clock,
 } from '../components/Icons';
 import LiveEventBar from '../components/LiveEventBar';
+import AnonymousEventsSection from '../components/AnonymousEventsSection';
 import { communityApi, guestPreviewStart, guestPreviewStream } from '../utils/communityApi';
 import { clearAnonVisitKey } from '../utils/anonVisit';
 import { authHeaders } from '../utils/apiHeaders';
@@ -1642,24 +1643,33 @@ const data = await loadRoom();
     if (isSeated) return undefined;
 
     let cancelled = false;
+    let failures = 0;
+    let timer = null;
     const tick = async () => {
       try {
         const data = await communityApi(session, '/anonymous/room', groupId ? { group_id: groupId } : {});
         if (cancelled) return;
+        failures = 0;
         if (data) setRoom(data);
       } catch {
-        // Transient. Keep the last good snapshot on screen and try again.
+        failures += 1;
       }
+      if (cancelled) return;
+      const delay = Math.min(30000, PREJOIN_POLL_MS * 2 ** Math.min(failures, 2));
+      timer = setTimeout(tick, delay);
     };
 
-    const timer = setInterval(tick, PREJOIN_POLL_MS);
+    timer = setTimeout(tick, PREJOIN_POLL_MS);
     const onVisible = () => {
-      if (document.visibilityState === 'visible') tick();
+      if (document.visibilityState === 'visible') {
+        if (timer) clearTimeout(timer);
+        tick();
+      }
     };
     document.addEventListener('visibilitychange', onVisible);
     return () => {
       cancelled = true;
-      clearInterval(timer);
+      if (timer) clearTimeout(timer);
       document.removeEventListener('visibilitychange', onVisible);
     };
   }, [session, isSeated, groupId]);
@@ -3487,6 +3497,7 @@ if (type === 'fight') {
             memberCount={seatMemberCount ?? memberCount}
             onEndedNotified={() => setEventEndedNotified(true)}
           />
+          <AnonymousEventsSection from={`/anonymous${groupId ? `/${groupId}` : ''}`} compact />
           <p className="text-[10px] font-bold text-slate-500 mt-0.5 flex items-center gap-2 flex-wrap min-h-[14px]">
             {isMember && myLabel && <span style={{ ...identityStyle(room?.my_alias) }} className="font-black">{myLabel}</span>}
             {isSpectator && (

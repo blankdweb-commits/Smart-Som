@@ -957,13 +957,14 @@ const [scEarnedTotal, setScEarnedTotal] = useState(0);
   }, [session, refreshSmartCoins]);
 
   // `practice` is the free tutor duel: no escrow, no history row, no stats.
-  const arenaCreateMatch = useCallback(async ({ stake, opponentId = null, bot = null, practice = false }) => {
+  const arenaCreateMatch = useCallback(async ({ stake, opponentId = null, bot = null, practice = false, course = null }) => {
     const res = await arenaRpc('arena_create_match', {
       p_mode: 'duel',
       p_stake: Number(stake) || 0,
       p_opponent_id: opponentId,
       p_bot: bot,
       p_practice: !!practice,
+      p_course: course,
     });
     syncArenaBalance(res);
     return res;
@@ -976,12 +977,11 @@ const [scEarnedTotal, setScEarnedTotal] = useState(0);
   const arenaStart = useCallback((matchId) =>
     arenaRpc('arena_start', { p_match_id: matchId }), [arenaRpc]);
 
-  const arenaAnswer = useCallback(({ matchId, questionIndex, selected, double = false, skipped = false }) =>
+  const arenaAnswer = useCallback(({ matchId, questionIndex, selected, skipped = false }) =>
     arenaRpc('arena_answer', {
       p_match_id: matchId,
       p_question_index: Number(questionIndex) || 0,
       p_selected: skipped ? null : (selected ?? null),
-      p_double: !!double,
       p_skipped: !!skipped,
     }), [arenaRpc]);
 
@@ -1050,8 +1050,8 @@ const [scEarnedTotal, setScEarnedTotal] = useState(0);
     return ready;
   }, [arenaRpc, arenaState, syncArenaBalance]);
 
-  const arenaEnqueue = useCallback(async ({ stake }) => {
-    const res = await arenaRpc('arena_enqueue', { p_mode: 'duel', p_stake: Number(stake) || 0, p_format: 'blitz' });
+  const arenaEnqueue = useCallback(async ({ stake, course = null }) => {
+    const res = await arenaRpc('arena_enqueue', { p_mode: 'duel', p_stake: Number(stake) || 0, p_format: 'blitz', p_course: course });
     syncArenaBalance(res);
     return res;
   }, [arenaRpc, syncArenaBalance]);

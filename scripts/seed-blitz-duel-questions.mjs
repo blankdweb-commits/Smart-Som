@@ -227,8 +227,56 @@ function addRow(file, idx, { stem, rawOptions, correctRaw, explanation, subject,
   );
 }
 
+// Reproductive Health: { question, options{A..D}, correct_answer "full text", rationale[], course, topic, ... }
+{
+  const file = 'reproductive_health_500.json';
+  const j = JSON.parse(readFileSync(resolve(BANK_DIR, file), 'utf8'));
+  const list = Array.isArray(j) ? j : j.questions;
+  list.forEach((q, i) =>
+    addRow(file, i, {
+      stem: q.question,
+      rawOptions: q.options,
+      correctRaw: q.correct_answer,
+      explanation: q.rationale,
+      subject: q.course,
+      topic: q.topic,
+      difficulty: q.difficulty,
+      cognitive: q.cognitive_level,
+      category: null,
+      source: file,
+    })
+  );
+}
+
+// Pharmacology: tournament file, mapped BY FILENAME to subject 'Pharmacology'
+// (never parse the garbled tag). The file on disk is NUL bytes — fail loudly.
+{
+  const file = 'pharmacology_tournament_500.json';
+  const raw = readFileSync(resolve(BANK_DIR, file), 'utf8');
+  if (!raw || raw.replace(/\0/g, '').trim() === '' || raw[0] === '\0') {
+    throw new Error('pharmacology_tournament_500.json is unreadable (NUL bytes) — restore the file before seeding Pharmacology');
+  }
+  const j = JSON.parse(raw);
+  const list = Array.isArray(j) ? j : j.questions;
+  list.forEach((q, i) => {
+    const parts = String(q.tag || '').split('·').map((s) => s.trim());
+    addRow(file, i, {
+      stem: q.stem || q.question,
+      rawOptions: q.options,
+      correctRaw: q.correct ?? q.correct_text ?? q.correct_answer,
+      explanation: q.rationale ?? q.explanation,
+      subject: 'Pharmacology',
+      topic: parts[1] || q.topic || 'Pharmacology',
+      difficulty: parts[2] || q.difficulty,
+      cognitive: parts[3] || q.cognitive_level,
+      category: parts[4] || q.category,
+      source: file,
+    });
+  });
+}
+
 // ------------------------------------------------------------
-// Diff against the table
+// Diff against the table (INSERT-only: existing rows never updated/deleted)
 // ------------------------------------------------------------
 
 async function fetchExisting() {
@@ -297,37 +345,19 @@ console.log(`parsed/valid  : ${prepared.length}`);
 console.log(`rejected      : ${rejected.length}`);
 console.log(`in DB before  : ${existing.size}`);
 console.log(`  -> insert   : ${toInsert.length}`);
-console.log(`  -> update   : ${toUpdate.length}`);
-console.log(`  -> skip     : ${skipped}`);
-console.log(`stale in DB   : ${staleIds.length}`);
+console.log(`  -> insert   : ${toInsert.length}`);
+console.log('  -> ignored (INSERT-only: no update/delete per 1v1 plan)');
 
 let inserted = 0;
-let updated = 0;
 
-if (toUpdate.length) {
-  const stamped = toUpdate.map((r) => ({ ...r, updated_at: new Date().toISOString() }));
-  updated = await chunkedUpsert(stamped, 'update');
-}
 if (toInsert.length) {
   inserted = await chunkedUpsert(toInsert, 'insert');
 }
 
 let removed = 0;
-if (staleIds.length) {
-  const BATCH = 200;
-  for (let i = 0; i < staleIds.length; i += BATCH) {
-    const batch = staleIds.slice(i, i + BATCH);
-    const { error } = await supabase.from(TABLE).delete().in('id', batch);
-    if (error) {
-      rejected.push({ file: 'stale-delete', idx: -1, source: null, reasons: ['DELETE_FAILED:' + error.message] });
-    } else {
-      removed += batch.length;
-    }
-  }
-}
 
 console.log('----------------------------------------------------------');
-console.log(`RESULT: inserted ${inserted} · updated ${updated} · skipped ${skipped} · removed ${removed} · rejected ${rejected.length}`);
+console.log(`RESULT: inserted ${inserted} · skipped ${skipped} · removed ${removed} · rejected ${rejected.length}`);
 if (rejected.length) {
   console.log('----------------------------------------------------------');
   console.log('Rejected rows:');

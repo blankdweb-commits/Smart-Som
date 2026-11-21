@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAppContext } from '../context/AppContext';
-import { TrendingUp, Award, Zap, ArrowRight, Clock, AlertCircle, Target, CheckCircle, ChevronRight, Lock, Sparkles, Coins, Trophy, Users, ShieldCheck } from '../components/Icons';
+import { TrendingUp, Award, Zap, ArrowRight, Clock, AlertCircle, Target, CheckCircle, ChevronRight, Lock, Sparkles, Coins, Trophy, Users, ShieldCheck, Radio } from '../components/Icons';
 import { fetchLicenseStatus } from '../utils/licenseApi';
 import { differenceInDays } from 'date-fns';
 
@@ -501,8 +501,29 @@ const Dashboard = () => {
             )}
           </div>
 
-           <div className="bg-white dark:bg-slate-800 p-6 rounded-[2.5rem] shadow-clinical border border-slate-100 dark:border-slate-700">
-            <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4">Grow Your Rewards</h4>
+           <button
+             onClick={() => navigate('/lecture')}
+             className="relative w-full overflow-hidden rounded-[2.5rem] p-6 sm:p-8 text-left text-white shadow-clinical bg-gradient-to-br from-polynurse-600 via-polynurse-700 to-slate-900 group transition-transform active:scale-[0.99]"
+           >
+             <div className="absolute -right-4 -bottom-10 opacity-10 pointer-events-none" aria-hidden="true">
+               <Radio size={150} strokeWidth={1.3} />
+             </div>
+             <div className="relative z-10 flex items-center justify-between gap-4">
+               <div className="min-w-0 space-y-1.5">
+                 <p className="text-[10px] font-black uppercase tracking-[0.3em] text-white/70 flex items-center gap-2">
+                   <Radio size={13} /> Live Lecture
+                 </p>
+                 <p className="text-xl sm:text-2xl font-black leading-tight">Your lecturer, live audio.</p>
+                 <p className="text-[11px] font-medium text-white/80">Room opens when a lecture is scheduled — no refunds, unless the lecture does not happen.</p>
+               </div>
+               <span className="shrink-0 inline-flex items-center gap-1.5 bg-white text-polynurse-700 px-4 py-3 rounded-2xl font-black uppercase tracking-widest text-[10px] group-hover:bg-amber-50 transition-colors">
+                 Open <ArrowRight size={14} />
+               </span>
+             </div>
+           </button>
+
+            <div className="bg-white dark:bg-slate-800 p-6 rounded-[2.5rem] shadow-clinical border border-slate-100 dark:border-slate-700">
+             <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4">Grow Your Rewards</h4>
             <div className="grid grid-cols-3 gap-2">
               <button onClick={() => navigate('/challenges')} className="group flex flex-col items-center gap-1.5 p-4 rounded-2xl bg-polynurse-50 dark:bg-polynurse-900/20 hover:bg-polynurse-100 dark:hover:bg-polynurse-900/40 transition">
                 <Target size={22} className="text-polynurse-600 dark:text-polynurse-300" />

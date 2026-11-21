@@ -1,0 +1,790 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>PolyNurse Live Lecture</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+[hidden]{display:none!important}
+#tour{flex:none}
+#tour .tbar{padding:6px calc(14px + var(--gr)) 6px calc(14px + var(--gl));background:var(--card);border-bottom:1px solid var(--br)}
+#tour .tc{background:var(--soft);border-bottom:1px solid var(--br);padding:10px calc(14px + var(--gr)) 10px calc(14px + var(--gl));display:flex;flex-direction:column;gap:6px;font-size:13px;max-height:52vh;overflow-y:auto}
+#tour .tc b.tt{font-size:15px}
+#tour .tc ul{margin:0;padding-left:18px}
+/* Layout: one phone-sized app column. Top strip holds demo controls; below it each screen is header, scrolling body, dock. Teal is the only brand colour; red marks live, amber marks break and warnings. */
+:root{--bg:#eef3f2;--card:#ffffff;--tx:#10242b;--mu:#4f646b;--br:#d9e3e1;--pr:#0e7c7b;--prd:#0a5655;--prt:#ffffff;--soft:#d3efec;--ok:#16794a;--live:#c81e1e;--livet:#ffffff;--warn:#7a4300;--warnbg:#fff3d6;--warnbr:#ecd9a8;--mine:#d3efec;--field:#eef3f2;--cutc:#e3b0b0;--off:#9fb0b3;--gl:max(0px,env(safe-area-inset-left,0px));--gr:max(0px,env(safe-area-inset-right,0px))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0c1618;--card:#142226;--tx:#e8f2f1;--mu:#9bb2b5;--br:#223539;--pr:#3cc4bf;--prd:#7fe0db;--prt:#062022;--soft:#17403f;--ok:#4ade80;--live:#e23d3d;--warn:#fbbf24;--warnbg:#3a2f12;--warnbr:#5a4a1c;--mine:#17403f;--field:#0c1618;--cutc:#7a3b3b;--off:#587074}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0c1618;--card:#142226;--tx:#e8f2f1;--mu:#9bb2b5;--br:#223539;--pr:#3cc4bf;--prd:#7fe0db;--prt:#062022;--soft:#17403f;--ok:#4ade80;--live:#e23d3d;--warn:#fbbf24;--warnbg:#3a2f12;--warnbr:#5a4a1c;--mine:#17403f;--field:#0c1618;--cutc:#7a3b3b;--off:#587074}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+input,textarea,select{font:inherit;color:var(--tx)}
+#app{height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;position:relative;background:var(--bg)}
+#demo{background:var(--card);border-bottom:1px solid var(--br);padding:6px calc(14px + var(--gr)) 6px calc(14px + var(--gl));font-size:12px}
+#demo summary{min-height:32px;display:flex;align-items:center;cursor:pointer;color:var(--mu);font-weight:600;list-style:none}
+#demo summary::-webkit-details-marker{display:none}
+#demo summary{justify-content:space-between}
+#demo summary::after{content:'\25BE  Show';font-size:12px}
+#demo[open] summary::after{content:'\25B4  Hide'}
+#demo .dc{padding:6px 0 8px;display:flex;flex-direction:column;gap:8px}
+#demo label{display:flex;align-items:center;gap:8px;min-height:32px}
+#demo input[type=checkbox]{width:18px;height:18px;accent-color:var(--pr)}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:2px;gap:2px}
+.seg button{flex:1;border:0;background:none;color:var(--mu);font-weight:600;font-size:12px;border-radius:8px;min-height:36px}
+.seg button.on{background:var(--pr);color:var(--prt)}
+#scr{flex:1;min-height:0}
+.scr{display:flex;flex-direction:column;height:100%;min-height:0}
+.hd{background:var(--card);border-bottom:1px solid var(--br);padding:8px calc(12px + var(--gr)) 8px calc(6px + var(--gl));display:flex;align-items:center;gap:2px}
+.hd .t{flex:1;min-width:0}
+.hd h1{font-size:16px;line-height:1.25;margin:0}
+.sub{font-size:12px;color:var(--mu)}
+.ib{width:44px;height:44px;border:0;background:none;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.tabs{display:flex;background:var(--card);border-bottom:1px solid var(--br);padding:0 calc(14px + var(--gr)) 0 calc(14px + var(--gl))}
+.tabs button{flex:1;min-height:44px;border:0;border-bottom:3px solid transparent;background:none;font-weight:600;color:var(--mu)}
+.tabs button.on{border-bottom-color:var(--pr);color:var(--prd);font-weight:700}
+.body{flex:1;min-height:0;overflow-y:auto;padding:14px calc(14px + var(--gr)) 14px calc(14px + var(--gl));display:flex;flex-direction:column;gap:12px}
+.dock{background:var(--card);border-top:1px solid var(--br);padding:12px calc(14px + var(--gr)) 14px calc(14px + var(--gl));display:flex;flex-direction:column;gap:8px}
+.card{background:var(--card);border:1px solid var(--br);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.card.hl{border:1.5px solid var(--pr)}
+.card.dash{border-style:dashed}
+h2{font-size:18px;margin:0;line-height:1.25}
+h3{font-size:15px;margin:0}
+p{margin:0}
+.mu{color:var(--mu)}
+.sm{font-size:12px}
+.row{display:flex;align-items:center;gap:10px}
+.sp{flex:1;min-width:0}
+.btn{min-height:48px;border-radius:99px;border:1px solid var(--br);background:var(--card);color:var(--tx);font-weight:700;font-size:15px;padding:0 18px;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn.p{background:var(--pr);border-color:var(--pr);color:var(--prt)}
+.btn.g{background:var(--field)}
+.btn.r{background:var(--live);border-color:var(--live);color:var(--livet)}
+.btn.o{border-color:var(--pr);color:var(--prd);background:var(--card)}
+.btn.s{min-height:44px;font-size:14px;padding:0 16px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.full{width:100%}
+.in{min-height:48px;border:1px solid var(--br);background:var(--card);border-radius:12px;padding:0 14px;font-size:16px;width:100%}
+textarea.in{padding:10px 14px;min-height:84px;resize:vertical}
+label.lb{font-size:12px;font-weight:700;color:var(--mu);display:block;margin-bottom:6px}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap;background:var(--field);color:var(--mu)}
+.pill.ok{background:var(--soft);color:var(--prd)}
+.pill.w{background:var(--warnbg);color:var(--warn)}
+.bar{height:8px;background:var(--field);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pr)}
+.chk{display:flex;gap:10px;align-items:flex-start}
+.chk svg{flex:none;margin-top:1px;color:var(--pr)}
+.step{display:flex;align-items:center;gap:8px}
+.stp{width:44px;height:44px;border-radius:50%;border:1px solid var(--br);background:var(--field);font-size:22px;font-weight:600;line-height:1}
+.num{min-width:36px;text-align:center;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-weight:700;flex:none;object-fit:cover}
+.err{background:var(--warnbg);border:1px solid var(--warnbr);color:var(--warn);border-radius:12px;padding:10px 12px;font-weight:600}
+.ban{padding:10px calc(14px + var(--gr)) 10px calc(14px + var(--gl));display:flex;flex-direction:column;gap:2px}
+.ban.live{background:var(--live);color:var(--livet)}
+.ban.brk{background:var(--warnbg);color:var(--warn);border-bottom:1px solid var(--warnbr)}
+.ban.up{background:var(--ok);color:#fff}
+.ban .row{gap:8px}
+.ban .tag{background:rgba(255,255,255,.22);border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;background:currentColor;flex:none}
+.feed{flex:1;min-height:0;overflow-y:auto;padding:12px calc(14px + var(--gr)) 12px calc(14px + var(--gl));display:flex;flex-direction:column;gap:10px}
+.msg{display:flex;gap:8px;align-items:flex-end;max-width:92%}
+.msg.mine{align-self:flex-end;flex-direction:row-reverse}
+.bub{background:var(--card);border:1px solid var(--br);border-radius:14px;padding:6px 10px;min-width:0}
+.msg.mine .bub{background:var(--mine);border-color:transparent}
+.bub b.n{display:block;font-size:12px}
+.sys{align-self:center;font-size:12px;color:var(--mu);text-align:center;background:var(--field);border-radius:99px;padding:2px 12px}
+.ncard{align-self:flex-end;width:min(310px,92%);background:var(--mine);border:1px solid var(--br);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;background:var(--soft);color:var(--prd);border:0;border-radius:99px;padding:0 12px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.pbtn{width:44px;height:44px;border-radius:50%;border:0;background:var(--pr);color:var(--prt);display:flex;align-items:center;justify-content:center;flex:none}
+.wave{display:flex;align-items:center;gap:2px;height:30px;flex:1;min-width:0;overflow:hidden}
+.wave i{display:block;width:3px;flex:none;border-radius:2px;background:var(--off)}
+.ctl{display:flex;justify-content:space-around;align-items:flex-start}
+.ctl>div{display:flex;flex-direction:column;align-items:center;gap:6px;width:25%;min-width:0}
+.ctl span{font-size:12px;font-weight:600;text-align:center}
+.cb{width:56px;height:56px;border-radius:50%;border:1px solid var(--br);background:var(--field);display:flex;align-items:center;justify-content:center}
+.cb.big{width:76px;height:76px;border:0;background:var(--live);color:#fff}
+.cb.pr{color:var(--pr)}
+.cb.on{background:var(--pr);color:var(--prt);border-color:var(--pr)}
+.poll{margin:10px calc(14px + var(--gr)) 0 calc(14px + var(--gl));background:var(--card);border:1.5px solid var(--pr);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.opt{position:relative;overflow:hidden;min-height:44px;border:1px solid var(--br);border-radius:10px;background:var(--card);text-align:left;padding:0 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;font-weight:600}
+.opt i{position:absolute;left:0;top:0;bottom:0;background:var(--soft);z-index:0}
+.opt span{position:relative;z-index:1}
+.opt.sel{border-color:var(--pr)}
+.opt.ok{border-color:var(--ok);background:var(--soft)}
+.opt.no{border-color:var(--live)}
+.hand{display:flex;align-items:center;gap:10px;min-height:52px}
+.tl{padding:8px 10px;border-radius:10px;display:flex;gap:10px;border:0;background:none;text-align:left;width:100%}
+.tl time{font-size:12px;color:var(--mu);font-variant-numeric:tabular-nums;flex:none;padding-top:2px}
+.tl.cur{background:var(--soft)}
+.seek{width:100%;accent-color:var(--pr);height:32px}
+.big{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.fixc{background:var(--warnbg);border:1px solid var(--warnbr);color:var(--warn);border-radius:12px;padding:10px 12px}
+.trim{position:relative;height:84px}
+.trim .bars{position:absolute;inset:0;padding:0 9px;display:flex;align-items:center;justify-content:space-between}
+.trim .bars i{display:block;width:3px;flex:none;border-radius:2px}
+.trim input{-webkit-appearance:none;appearance:none;background:transparent;width:100%;height:84px;margin:0;padding:0;position:absolute;left:0;top:0;cursor:ew-resize}
+.trim input::-webkit-slider-runnable-track{background:transparent;height:84px}
+.trim input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:84px;border-radius:7px;background:var(--pr);border:3px solid var(--card);box-shadow:0 0 0 1px var(--pr)}
+.trim input::-moz-range-track{background:transparent;height:84px}
+.trim input::-moz-range-thumb{width:12px;height:78px;border-radius:7px;background:var(--pr);border:3px solid var(--card);box-shadow:0 0 0 1px var(--pr)}
+.rec .wave i{background:var(--pr);animation:eq 1.1s ease-in-out infinite}
+@keyframes eq{50%{transform:scaleY(.45)}}
+.ring{animation:pu 1.2s infinite}
+@keyframes pu{50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.rec .wave i,.ring{animation:none}}
+#sheetw{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;z-index:20}
+#sheet{background:var(--card);width:100%;border-radius:18px 18px 0 0;padding:16px calc(16px + var(--gr)) 22px calc(16px + var(--gl));display:flex;flex-direction:column;gap:10px;max-height:88%;overflow-y:auto}
+#toast{position:absolute;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:99px;font-weight:600;z-index:30;max-width:90%;text-align:center}
+:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+</style>
+<div id="app">
+ <details id="demo"></details><div id="tour"></div>
+ <main id="scr"></main>
+ <div id="sheetw" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div>
+ <div id="toast" role="status" hidden></div>
+</div>
+<script>
+'use strict';
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const money=n=>'₦'+Number(n).toLocaleString('en-US');
+const BASE=new Date(2026,10,5);
+const dstr=d=>{const x=new Date(BASE);x.setDate(x.getDate()+d);return x.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
+const IC={
+back:'<path d="M15 5l-7 7 7 7"/>',
+play:'<path d="M7 4.5v15l13-7.5z" fill="currentColor" stroke="none"/>',
+pause:'<rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/>',
+stop:'<rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" stroke="none"/>',
+mic:'<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
+flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+chart:'<path d="M5 20V10M12 20V4M19 20v-7"/>',
+check:'<path d="M5 12l5 5 9-10"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+hand:'<path d="M8 13V6.5a1.5 1.5 0 013 0V11M11 11V4.5a1.5 1.5 0 013 0V11M14 11V6.5a1.5 1.5 0 013 0V15a6 6 0 01-6 6h-.5a5 5 0 01-4-2l-3-4.5a1.5 1.5 0 012.4-1.8L8 15"/>',
+dl:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/>',
+x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ask:'<path d="M4 5h16v11H9l-5 4z"/>',
+warn:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/>',
+vol:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 010 6"/>',
+volx:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/>',
+b15:'<path d="M5 12a7 7 0 107-7H8M8 2L5 5l3 3"/>',
+f15:'<path d="M19 12a7 7 0 11-7-7h4M16 2l3 3-3 3"/>',
+ear:'<path d="M7 9a5 5 0 0110 0c0 3-3 4-3 7a2.5 2.5 0 01-5 0"/>',
+edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>'
+};
+const ic=(n,s=20)=>`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
+const COLS=['#2563eb','#be185d','#047857','#6d28d9','#0e7490','#b91c1c','#b45309'];
+const colOf=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))>>>0;return COLS[h%COLS.length]};
+const av=(n,img,z)=>{z=z||32;return img?`<img class="av" alt="" src="${img}" style="width:${z}px;height:${z}px">`:`<span class="av" style="width:${z}px;height:${z}px;font-size:${Math.round(z*.42)}px;background:${colOf(n)}">${esc(String(n||'?')[0].toUpperCase())}</span>`};
+const wave=(n,seed,h)=>{let s='';for(let i=0;i<n;i++)s+=`<i style="height:${6+((i*37+seed*11)%9)*(h||2)}px"></i>`;return s};
+
+/* ---------- sample content: routes of administration ---------- */
+const TR1=[[0,'Welcome. Today we cover how a drug gets into the body.'],[95,'The route decides how fast a drug acts and how much of it arrives.'],[210,'Intravenous gives the full dose straight into the bloodstream.'],[400,'Oral drugs pass through the gut and the liver before they reach the blood.'],[520,'That liver step is the first-pass effect, and it can cut the dose a lot.'],[700,'Sublingual drugs skip the first-pass effect, so they act within minutes.'],[880,'Remember that the route also changes the side effects you watch for.'],[1050,'Next note: distribution and what happens after absorption.']];
+const KPTX=['IV gives 100 percent of the dose','First-pass effect reduces the oral dose','Sublingual skips first-pass metabolism','Route changes the side effects to watch'];
+const QSD=[
+{q:'Which route avoids first-pass metabolism?',o:['Oral tablet','Sublingual tablet','Swallowed capsule','Oral liquid'],a:1},
+{q:'Which route gives 100 percent of the dose to the blood?',o:['Intravenous','Oral','Rectal','Topical'],a:0},
+{q:'The first-pass effect happens mainly in the:',o:['Kidney','Liver','Lung','Spleen'],a:1},
+{q:'Why can a sublingual drug act within minutes?',o:['It is absorbed from under the tongue straight into the blood','It is crushed in the stomach first','It needs liver enzymes to activate','It is given as an infusion'],a:0},
+{q:'A drug has a large first-pass effect. What does that usually mean for the oral dose?',o:['It must be higher than the IV dose','It must be lower than the IV dose','It is the same as the IV dose','It needs no dose'],a:0}];
+const genTR=d=>TR1.map(([t,x],i)=>({t:Math.round(d*i/TR1.length),x}));
+const genKP=ts=>ts.map((t,i)=>({t,txt:KPTX[i%KPTX.length]}));
+const newQs=()=>[];
+
+/* ---------- state ---------- */
+let S,L;
+function init(){
+ S={role:'student',scr:'join',tab:'chat',net:true,day:0,full:false,already:false,stick:true,
+  pay:{n:1,busy:false,err:'',paid:false,bought:0,claimed:[],link:'polynurse.app/join/k7x2m9'},
+  prof:{student:{name:'Ngozi Eze',img:null,done:false},friend:{name:'',img:null,done:false}},
+  fr:{buyer:'Ngozi',bought:5,claimed:3,joined:false},
+  f:{},err:null,chip:null,pl:null,qz:null,dl:{},heard:{},R:null,A:null,copied:false};
+ const k=QSD.slice(0,3).map(q=>Object.assign({},q,{o:q.o.slice(),s:'kept'}));
+ L={title:'Pharmacology: Routes of Administration',host:'Dr. Amina',here:112,live:null,poll:null,quiz:null,rm:{},roster:mkRoster(),nid:2,win:7,
+  notes:[{id:1,title:'What is a route of administration?',short:'Routes',dur:1122,rel:true,relDay:-2,win:7,kp:[{t:210,txt:KPTX[0]},{t:520,txt:KPTX[1]},{t:700,txt:KPTX[2]}],tr:TR1.map(([t,x])=>({t,x})),qs:k,listened:126,avg:68,hard:'Q3',fixes:[]}],
+  msgs:[{t:'note',id:1},{t:'text',who:'Tunde',x:'Sir, will the first-pass effect come out in the exam?'},{t:'text',who:'h',x:'Yes. It starts at 08:40 in this note. Listen again and try the check questions.',chip:{id:1,t:520}}]};
+ S.scr=startScreen();
+}
+const note=id=>L.notes.find(n=>n.id==id);
+const isOpen=n=>n.rel&&(S.day-n.relDay)<n.win;
+const allClosed=()=>{const r=L.notes.filter(n=>n.rel);return r.length>0&&r.every(n=>!isOpen(n))};
+const meKey=()=>S.role==='friend'?'friend':'student';
+const meName=()=>S.prof[meKey()].name||'You';
+function startScreen(){
+ if(S.role==='lecturer')return 'room';
+ if(S.role==='friend')return S.fr.joined?(S.prof.friend.done?'room':'profile'):'signup';
+ return S.pay.paid?(S.prof.student.done?'room':'profile'):'join';
+}
+function addMsg(m){L.msgs.push(m);S.stick=true}
+function mkNote(o){const n={id:L.nid++,title:o.title,short:o.short||o.title.split(' ')[0],dur:o.dur,rel:false,relDay:null,win:null,kp:o.kp,tr:o.tr,qs:o.qs,listened:0,avg:0,hard:'-',fixes:[]};L.notes.push(n);return n}
+const chipLabel=c=>{const n=note(c.id);return (n?n.short:'Note')+' · '+fmt(c.t)};
+const chipBtn=c=>`<button class="chip" data-a="chip" data-id="${c.id}" data-t="${c.t}">${ic('play',12)}${esc(chipLabel(c))}</button>`;
+
+/* ---------- sheet, toast ---------- */
+function openSheet(h){$('#sheet').innerHTML=h;$('#sheetw').hidden=false}
+function closeSheet(){$('#sheetw').hidden=true;$('#sheet').innerHTML=''}
+let tt;
+function toast(m){const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{e.hidden=true},2600)}
+
+/* ---------- registries filled in by later parts ---------- */
+const SCR={},A={},IN={};
+const hd=(title,back,sub)=>`<div class="hd">${back?`<button class="ib" data-a="${back}" aria-label="Back">${ic('back',22)}</button>`:'<span style="width:10px"></span>'}<div class="t"><h1>${esc(title)}</h1>${sub?`<div class="sub">${sub}</div>`:''}</div></div>`;
+
+/* ---------- render ---------- */
+let lastKey='';
+function render(){
+ const el=$('#scr');
+ const old=el.querySelector('.body,.feed');const top=old?old.scrollTop:0;
+ el.innerHTML=SCR[S.scr]();
+ const nb=el.querySelector('.body,.feed');
+ const key=S.scr+S.tab;
+ if(nb){
+  if(key===lastKey&&!S.stick)nb.scrollTop=top;
+  else if(nb.classList.contains('feed')||S.stick)nb.scrollTop=nb.scrollHeight;
+ }
+ lastKey=key;S.stick=false;demoUI();if(typeof tourRole==='function')tourRole();
+}
+function softRender(){const a=document.activeElement;if(a&&a.closest&&a.closest('#scr')&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'))return;render()}
+function setScr(s){S.scr=s;closeSheet();render()}
+function demoUI(){
+ const R=r=>`<button data-a="role" data-r="${r[0]}" class="${S.role===r[0]?'on':''}">${r[1]}</button>`;
+ $('#demo').innerHTML=`<summary>Demo controls and tour</summary><div class="dc"><div class="seg" role="group" aria-label="View as">${[['student','Student'],['friend','Friend with link'],['lecturer','Lecturer']].map(R).join('')}</div>
+ <button class="btn s o" data-a="tstart">\u25B6 Take the guided tour</button>
+ <label><input type="checkbox" data-in="net" ${S.net?'':'checked'}> Network off</label>
+ <label><input type="checkbox" data-in="day8" ${S.day>0?'checked':''}> Jump past the notes duration</label>
+ <label><input type="checkbox" data-in="full" ${S.full?'checked':''}> Friend link: all seats taken</label>
+ <label><input type="checkbox" data-in="already" ${S.already?'checked':''}> Friend link: already claimed by this person</label>
+ <button class="btn s g" data-a="reset">Reset demo</button>
+ <p class="mu sm">Payment, audio and transcripts are simulated.</p></div>`;
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ if(e.target.id==='sheetw'){closeSheet();return}
+ const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
+ const f=A[b.dataset.a];if(f)f(b.dataset,b);
+});
+function onIn(e){
+ const el=e.target.closest('[data-in]');if(!el)return;
+ const k=el.dataset.in,v=el.type==='checkbox'?el.checked:el.value;
+ if(IN[k])IN[k](v,el);else S.f[k]=v;
+}
+document.addEventListener('input',onIn);
+document.addEventListener('change',onIn);
+IN.net=v=>{S.net=!v;if(S.scr==='room'||S.scr==='player')render();toast(S.net?'Network back on':'Network off')};
+IN.day8=v=>{S.day=v?L.win+1:0;render()};
+IN.full=v=>{S.full=v};
+IN.already=v=>{S.already=v};
+A.role=d=>{S.role=d.r;S.tab='chat';S.pl=null;S.qz=null;S.chip=null;S.R=null;S.A=null;S.err=null;closeSheet();S.scr=startScreen();S.stick=true;render()};
+A.reset=()=>{closeSheet();const r=S.role;init();S.role=r;S.scr=startScreen();render()};
+A.close=()=>closeSheet();
+
+/* ---------- clocks ---------- */
+setInterval(()=>{
+ let ch=false;
+ if(L.live){
+  const v=L.live;v.t++;
+  if(v.t===5)v.cant=9;
+  if(v.brk){v.bt++;[[2,'Chioma Okafor'],[4,'Emeka Nwosu'],[6,'Ife Adeyemi']].forEach(([k,n])=>{if(v.bt===k&&!v.done.includes(n)&&!v.hands.includes(n)){v.hands.push(n);ch=true}})}
+  const e=$('#lt');if(e)e.textContent=fmt(v.t);
+ }
+ if(L.poll&&L.poll.open&&L.poll.total<100){const o=L.poll.opts[Math.floor(Math.random()*L.poll.opts.length)];const k=1+Math.floor(Math.random()*3);o.v+=k;L.poll.total+=k;ch=true}
+ if(S.R&&S.R.mode==='rec'&&S.scr==='record'){S.R.t++;const e=$('#rt');if(e)e.textContent=fmt(S.R.t)}
+ if(ch&&S.scr==='room')softRender();
+},1000);
+setInterval(()=>{
+ const p=S.pl;if(!p||!p.playing||S.scr!=='player')return;
+ const n=note(p.id),dt=.25*p.spd;p.t=Math.min(n.dur,p.t+dt);
+ if(S.role!=='lecturer')S.heard[n.id]=Math.min(n.dur,(S.heard[n.id]||0)+dt);
+ if(p.t>=n.dur){p.playing=false;render();return}
+ const e=$('#pt');if(e)e.textContent=fmt(p.t);
+ const k=$('#sk');if(k&&!p.seek)k.value=Math.floor(p.t);
+ const ci=curLine(n,p.t);
+ if(ci!==p.ci){p.ci=ci;document.querySelectorAll('.tl').forEach((x,i)=>x.classList.toggle('cur',i===ci))}
+},250);
+function curLine(n,t){let c=0;n.tr.forEach((l,i)=>{if(l.t<=t)c=i});return c}
+
+/* ================= ENTRY FLOWS ================= */
+SCR.join=()=>{const p=S.pay,tot=p.n*300;
+ return `<div class="scr">${hd('Join this lecture')}
+ <div class="body">
+  <div class="card"><div><h2>${esc(L.title)}</h2><div class="sub">Hosted by ${esc(L.host)}</div></div>
+   ${['The live session','Every voice note, with an auto-generated transcript',`Replay, open for ${L.win} days after each note is released`].map(t=>`<div class="chk">${ic('check',18)}<span>${t}</span></div>`).join('')}</div>
+  <div class="card">
+   <div class="row"><div class="sp"><h3>Seats</h3><div class="sub">${money(300)} per seat</div></div>
+    <div class="step"><button class="stp" data-a="seat" data-d="-1" aria-label="Fewer seats" style="opacity:${p.n>1?1:.4}">&#8722;</button><span class="num" aria-live="polite">${p.n}</span><button class="stp" data-a="seat" data-d="1" aria-label="More seats">+</button></div></div>
+   <div class="row" style="border-top:1px solid var(--br);padding-top:12px"><span class="mu sp">Total</span><b style="font-size:20px">${money(tot)}</b></div>
+   <div class="sub">${p.n===1?'You pay once and go straight into the chatroom.':'You get one link to share with friends. You take one seat automatically.'}</div></div>
+  ${p.err?`<div class="err" role="alert">${esc(p.err)}</div>`:''}
+ </div>
+ <div class="dock"><button class="btn p full" style="min-height:56px;font-size:16px" data-a="pay" ${p.busy?'disabled':''}>${p.busy?'Processing payment…':(p.err?'Try again':'Pay '+money(tot)+' with Paystack')}</button>
+  <div class="sub" style="text-align:center">Secure payment by Paystack. No refunds, unless the lecture does not happen or the recording fails.</div></div></div>`};
+A.seat=d=>{S.pay.n=Math.max(1,Math.min(50,S.pay.n+(+d.d)));S.pay.err='';render()};
+A.pay=()=>{S.pay.err='';const tot=S.pay.n*300;
+ openSheet(`<h3>Paystack checkout</h3><p class="mu sm">Demo only. In the real app, Paystack opens its own secure window here with its own payment options. No money moves.</p>
+ <div class="card"><div class="row"><span class="sp mu">Lecture</span><span style="text-align:right">${esc(L.title)}</span></div><div class="row"><span class="sp mu">Seats</span><span>${S.pay.n} × ${money(300)}</span></div><div class="row" style="border-top:1px solid var(--br);padding-top:8px"><b class="sp">Total</b><b>${money(tot)}</b></div></div>
+ <button class="btn p full" data-a="payvia">Complete payment</button><button class="btn g full" data-a="paycancel">Cancel payment</button>`)};
+A.paycancel=()=>{closeSheet();S.pay.err='Payment not completed. You have not been charged.';render()};
+A.payvia=()=>{closeSheet();S.pay.busy=true;render();
+ setTimeout(()=>{S.pay.busy=false;
+  if(!S.net){S.pay.err="Couldn't reach Paystack. You have not been charged, try again.";render();return}
+  S.pay.paid=true;S.pay.bought=S.pay.n;S.pay.claimed=[S.prof.student.name];
+  if(S.pay.n>1)setScr('share');else enterRoom();
+ },1400)};
+function enterRoom(){S.tab='chat';setScr(S.prof[meKey()].done?'room':'profile')}
+
+SCR.share=()=>{const p=S.pay,cl=p.claimed.length,open=p.bought-cl,back=S.prof.student.done,shown=Math.min(open,3);
+ return `<div class="scr">${hd(back?'Your seats':'Payment received',back?'toRoom':null,back?esc(L.title):p.bought+' seats')}
+ <div class="body">
+  <div><h2>Send one link to your friends</h2><div class="sub">${esc(L.title)}</div></div>
+  <div class="card"><div class="row"><b class="sp" style="font-size:16px">${cl} of ${p.bought} claimed</b><span class="sub">${open} open</span></div>
+   <div class="bar"><i style="width:${cl/p.bought*100}%"></i></div>
+   ${p.claimed.map((n,i)=>`<div class="row" style="min-height:44px">${av(n,i===0?S.prof.student.img:null,32)}<b class="sp">${esc(n)}${i===0?' (you)':''}</b><span class="pill ok">Claimed</span></div>`).join('')}
+   ${Array.from({length:shown},()=>`<div class="row" style="min-height:44px;border:1px dashed var(--off);border-radius:10px;padding:0 8px;color:var(--mu)"><span class="av" style="width:32px;height:32px;border:1px dashed var(--off);background:none"></span><span class="sp">Open seat</span></div>`).join('')}
+   ${open>shown?`<div class="sub">+ ${open-shown} more open seats</div>`:''}</div>
+  <div class="card"><div class="row"><span class="sp mu" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(S.pay.link)}</span><button class="btn s g" data-a="copy">${ic('copy',16)} ${S.copied?'Copied':'Copy link'}</button></div>
+   <div class="sub">Unclaimed seats expire when the notes duration ends. They are not carried over.</div></div>
+  ${open>0?`<button class="btn s g" data-a="simclaim">Demo: a friend claims a seat</button>`:''}
+ </div>
+ <div class="dock"><button class="btn p full" style="min-height:56px;font-size:16px" data-a="enter">Enter chatroom</button></div></div>`};
+A.copy=()=>{const t='https://'+S.pay.link;
+ try{navigator.clipboard.writeText(t).catch(()=>{})}catch(e){}
+ S.copied=true;render();toast('Link copied')};
+A.simclaim=()=>{const p=S.pay;const nm=['Tunde','Chioma','Emeka','Ife','Fatima','Kelechi'].find(n=>!p.claimed.includes(n));
+ if(nm&&p.claimed.length<p.bought){p.claimed.push(nm);addMsg({t:'sys',x:nm+' joined with a shared seat'});render()}};
+A.enter=()=>enterRoom();
+A.toShare=()=>setScr('share');
+A.toRoom=()=>setScr('room');
+A.toSignup=()=>setScr('signup');
+
+SCR.signup=()=>`<div class="scr">${hd('Join the class')}
+ <div class="body">
+  <div class="card"><div class="row">${av(S.fr.buyer,null,40)}<div class="sp"><b>${esc(S.fr.buyer)} saved you a seat</b><div class="sub">${esc(L.title)}</div></div></div></div>
+  <div class="card"><h3>Create your account</h3>
+   <div><label class="lb" for="em">Email</label><input class="in" id="em" type="email" inputmode="email" autocomplete="email" data-in="email" value="${esc(S.f.email||'')}" placeholder="you@example.com"></div>
+   <div><label class="lb" for="pw">Password</label><input class="in" id="pw" type="password" autocomplete="new-password" data-in="pw" value="${esc(S.f.pw||'')}"></div>
+   <div class="sub">That is all for now. You can add your class level later.</div></div>
+ </div>
+ <div class="dock"><button class="btn p full" style="min-height:56px;font-size:16px" data-a="signup">Join with my seat</button></div></div>`;
+A.signup=()=>{if(!(S.f.email||'').trim()||!(S.f.pw||'').trim()){toast('Add your email and a password');return}tryClaim()};
+A.retry=()=>tryClaim();
+function claimErr(msg,retry){S.err={msg,retry,back:'toSignup',title:'Join the class'};setScr('claimerr')}
+function tryClaim(){
+ const f=S.fr;
+ if(S.already){f.joined=true;return enterRoom()}
+ if(allClosed())return claimErr("This lecture's replay has ended.");
+ if(S.full||f.claimed>=f.bought)return claimErr('Ask '+f.buyer+' for another seat.');
+ if(!S.net)return claimErr("Couldn't connect. Your seat is safe, try again.",true);
+ f.claimed++;f.joined=true;enterRoom();
+}
+SCR.claimerr=()=>{const e=S.err||{msg:'',back:'toRoom'};
+ return `<div class="scr">${hd(e.title||'Join the class',e.back)}<div class="body"><div class="card"><div class="err" role="alert">${esc(e.msg)}</div>
+ ${e.retry?'<button class="btn p full" data-a="retry">Try again</button>':`<button class="btn g full" data-a="${e.back}">Back</button>`}</div></div></div>`};
+
+SCR.profile=()=>{const k=meKey(),p=S.prof[k],nm=S.f.pname!==undefined?S.f.pname:p.name;
+ return `<div class="scr">${hd('Your classroom profile')}
+ <div class="body"><p class="mu">Your lecturer and classmates see this. You only set it once.</p>
+  <div class="card" style="align-items:center">
+   <label style="cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px"><span class="av" style="width:88px;height:88px;border:2px dashed var(--off);color:var(--mu);font-size:30px;background:none;overflow:hidden">${p.img?`<img alt="Your photo" src="${p.img}" style="width:100%;height:100%;object-fit:cover">`:'+'}</span><input type="file" id="pf" accept="image/*" hidden><span class="sub">${p.img?'Tap to change photo':'Add a photo (optional)'}</span></label>
+   <div style="width:100%"><label class="lb" for="pn">Name</label><input class="in" id="pn" data-in="pname" value="${esc(nm)}" autocomplete="name"><div class="sub" style="margin-top:6px">Use the name your lecturer knows you by.</div></div>
+  </div></div>
+ <div class="dock"><button class="btn p full" style="min-height:56px;font-size:16px" data-a="profdone">Continue</button></div></div>`};
+document.addEventListener('change',e=>{
+ if(e.target.id!=='pf')return;const f=e.target.files[0];if(!f||!f.type.startsWith('image/'))return;
+ const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=128;const s=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,128,128);S.prof[meKey()].img=c.toDataURL('image/jpeg',.8);render()};im.src=r.result};r.readAsDataURL(f);
+});
+A.profdone=()=>{const k=meKey(),p=S.prof[k],nm=(S.f.pname!==undefined?S.f.pname:p.name).trim();
+ if(!nm){toast('Add your name');return}
+ p.name=nm;p.done=true;delete S.f.pname;
+ if(k==='student'&&S.pay.claimed.length)S.pay.claimed[0]=nm;
+ addMsg({t:'sys',x:nm+(L.live?' joined the live session':' joined')});
+ S.tab='chat';setScr('room')};
+
+/* ================= ROOM (chat + notes), both roles ================= */
+SCR.room=()=>{
+ const sub=esc(L.host)+' · '+(L.live?'Live now · ':'')+L.here+' here now';
+ const seatChip=(S.role==='student'&&S.pay.bought>1)?`<div><button class="chip" data-a="toShare" style="margin-top:4px">Seats ${S.pay.claimed.length} of ${S.pay.bought} claimed</button></div>`:'';
+ return `<div class="scr"><div class="hd"><span style="width:10px"></span><div class="t"><h1>${esc(L.title)}</h1><div class="sub">${sub}</div>${seatChip}</div></div>
+ <div class="tabs"><button data-a="tab" data-t="chat" class="${S.tab==='chat'?'on':''}">Chat</button><button data-a="tab" data-t="notes" class="${S.tab==='notes'?'on':''}">Notes</button>${S.role==='lecturer'?`<button data-a="tab" data-t="people" class="${S.tab==='people'?'on':''}">Students</button>`:''}</div>
+ ${S.tab==='chat'?chatTab():S.tab==='people'&&S.role==='lecturer'?peopleTab():notesTab()}</div>`};
+A.tab=d=>{S.tab=d.t;render()};
+
+function chatTab(){return banner()+((L.poll||L.quiz)?`<div style="max-height:48%;overflow-y:auto;flex:none">${pollCard()}${liveQuizCard()}</div>`:'')+feedHTML()+handsPanel()+(S.role==='lecturer'?lecDock():stuDock())}
+
+function banner(){const v=L.live;if(!v)return'';
+ if(S.role==='lecturer'){
+  if(v.brk)return `<div class="ban brk"><div class="row">${ic('pause',16)}<b class="sp">Discussion break</b><span>Lecture paused at ${fmt(v.t)}</span></div><div class="sm">Only you and the person you call on can speak.</div></div>`;
+  return `<div class="ban live"><div class="row"><span class="dot ring"></span><b class="sp">You are live</b><b id="lt">${fmt(v.t)}</b><span class="tag">${L.here} listening</span></div>${v.cant?`<div class="sm">${v.cant} students tapped "Can't hear you". Check your mic.</div>`:''}</div>`}
+ if(!S.net)return `<div class="ban brk"><div class="row">${ic('warn',16)}<b class="sp">Reconnecting</b></div><div class="sm">You can catch up in Notes after.</div></div>`;
+ const sm=v.stage.find(x=>x.n===meName());
+ if(sm&&sm.st==='calling')return `<div class="ban up"><div class="row">${ic('mic',16)}<b class="sp">You are up. ${esc(L.host)} is calling on you.</b></div><div class="sm">Your voice will be in the replay.</div><div class="row" style="margin-top:6px"><button class="btn s p sp" data-a="sspeak">Speak</button><button class="btn s g sp" data-a="spass">Can't speak now</button></div></div>`;
+ if(sm)return `<div class="ban up"><div class="row">${ic('mic',16)}<b class="sp">You are on stage</b><span>${sm.m?'Muted by '+esc(L.host):'You can speak'}</span></div></div>`;
+ if(v.brk)return `<div class="ban brk"><div class="row">${ic('pause',16)}<b class="sp">Discussion break</b><span>Paused at ${fmt(v.t)}</span></div><div class="sm">Raise your hand to answer.</div></div>`;
+ return `<div class="ban live"><div class="row"><span class="dot ring"></span><b class="sp">${esc(L.host)} is live</b><b id="lt">${fmt(v.t)}</b></div><div class="sm">${S.audioOff?'Your audio is muted':'Playing on your device'}</div></div>`}
+
+function pollCard(){const p=L.poll;if(!p)return'';const lec=S.role==='lecturer',my=p.my[S.role],show=lec||my!=null;
+ return `<div class="poll"><div class="row"><b class="sp">Live poll</b><span class="sub">${p.total} votes</span></div><p><b>${esc(p.q)}</b></p>
+ ${p.opts.map((o,i)=>show?`<div class="opt ${my===i?'sel':''}"><i style="width:${p.total?Math.round(o.v/p.total*100):0}%"></i><span>${esc(o.t)}${my===i?' (your vote)':''}</span><span>${p.total?Math.round(o.v/p.total*100):0}%</span></div>`:`<button class="opt" data-a="vote" data-i="${i}"><span>${esc(o.t)}</span></button>`).join('')}
+ ${lec?`<button class="btn s g" data-a="pollclose">Close poll</button>`:''}</div>`}
+A.vote=d=>{const p=L.poll;if(!p||p.my[S.role]!=null)return;p.opts[+d.i].v++;p.total++;p.my[S.role]=+d.i;render()};
+
+const dispName=m=>m.who==='h'?L.host:(m.who==='student'||m.who==='friend'?(m.by||'Student'):m.who);
+function feedHTML(){
+ return `<div class="feed"><div class="sys">Today</div>${L.msgs.map(msgHTML).join('')}</div>`}
+function endedCard(m){const n=note(m.id);if(!n)return'';
+ return `<div class="ncard" style="background:var(--card);border:1.5px solid var(--pr)"><b>Live session ended · ${fmt(n.dur)}</b><div class="sub">${n.rel?'Released to everyone with a seat.':'Saved to Notes as a draft. Name it and release it so students who missed it can catch up.'}</div>${n.rel?'':`<button class="btn p s" data-a="review" data-id="${n.id}">Review and release</button>`}</div>`}
+function msgHTML(m){
+ const lec=S.role==='lecturer';
+ if(m.t==='sys')return `<div class="sys">${esc(m.x)}</div>`;
+ if(m.t==='ended')return lec?endedCard(m):'';
+ if(m.t==='note'){const n=note(m.id);if(!n)return'';const open=isOpen(n);
+  const info=lec?(n.listened?`${n.listened} of 141 listened · average ${n.avg}%`:'No listeners yet'):(open?'Open until '+dstr(n.relDay+n.win):'Replay ended');
+  return `<div class="ncard" style="align-self:${lec?'flex-end':'flex-start'}"><b>${n.id}. ${esc(n.title)}</b><div class="row"><button class="pbtn" data-a="opennote" data-id="${n.id}" aria-label="Play note">${ic('play',18)}</button><div class="wave">${wave(40,n.id,2)}</div><span class="sub">${fmt(n.dur)}</span></div><div class="sub">${info}</div></div>`}
+ const mine=(lec&&m.who==='h')||m.who===S.role;
+ const img=m.who==='student'?S.prof.student.img:m.who==='friend'?S.prof.friend.img:null;
+ return `<div class="msg ${mine?'mine':''}">${av(dispName(m),img,28)}<div class="bub"><b class="n" style="color:${colOf(dispName(m))}">${esc(dispName(m))}</b>${m.chip?`<div style="margin:2px 0 4px">${chipBtn(m.chip)}</div>`:''}<div>${esc(m.x)}</div></div></div>`}
+
+function composer(){
+ const mk=S.chip&&S.chip.kind==='mistake';
+ const cr=S.chip?`<div class="row"><span class="chip">${ic('play',12)}${esc(chipLabel(S.chip))}</span>${mk?'<span class="pill w">Mistake report</span>':''}<span class="sp"></span><button class="ib" style="width:36px;height:36px" data-a="chipx" aria-label="Remove timestamp">${ic('x',16)}</button></div>`:'';
+ return cr+`<div class="row"><input class="in" id="cm" data-in="msg" placeholder="${mk?'What is wrong at this moment?':'Message'}" value="${esc(S.f.msg||'')}" aria-label="Message"><button class="btn p s" data-a="send">Send</button></div>`}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='cm')A.send()});
+A.chipx=()=>{S.chip=null;render()};
+A.send=()=>{
+ const x=(S.f.msg||'').trim();if(!x&&!S.chip)return;
+ if(!S.net){toast('No connection. Message not sent.');return}
+ const mk=S.chip&&S.chip.kind==='mistake',c=S.chip?{id:S.chip.id,t:S.chip.t}:null;
+ addMsg({t:'text',who:S.role==='lecturer'?'h':S.role,by:meName(),x:(mk?'Mistake: ':'')+(x||'Please check this part.'),chip:c});
+ S.chip=null;S.f.msg='';render();
+ if(S.role!=='lecturer'&&c){setTimeout(()=>{
+  if(mk){const n=note(c.id);if(n)n.fixes.push({t:c.t,x:'Fixed. '+(x||'Please check this part.')});addMsg({t:'text',who:'h',x:'Thanks for catching that. The correction is now on the note.',chip:c})}
+  else addMsg({t:'text',who:'h',x:'Good question. Listen to this part again, then we will cover it live.',chip:c});
+  if(S.scr==='room')softRender();
+ },2200)}
+};
+
+function stuDock(){const v=L.live;let ctl='';
+ if(v){const me=meName(),raised=v.hands.includes(me);
+  ctl=`<div class="ctl"><div><button class="cb ${S.audioOff?'':'on'}" data-a="audio" aria-label="${S.audioOff?'Unmute audio':'Mute audio'}">${ic(S.audioOff?'volx':'vol',22)}</button><span>${S.audioOff?'Audio off':'Audio on'}</span></div>
+  <div><button class="cb" data-a="cant" aria-label="Tell the lecturer you cannot hear">${ic('warn',22)}</button><span>Can't hear you</span></div>
+  <div><button class="cb ${raised?'on':''}" data-a="hand" ${v.brk?'':'disabled'} aria-label="Raise hand">${ic('hand',22)}</button><span>${raised?'Lower hand':(v.brk?'Raise hand':'Hands closed')}</span></div></div>`}
+ const on=v&&v.stage.some(x=>x.n===meName());
+ return `<div class="dock">${ctl}${v&&v.brk&&!on?'<button class="btn s g" data-a="democall">Demo: lecturer calls on me</button>':''}${composer()}</div>`}
+A.audio=()=>{S.audioOff=!S.audioOff;render()};
+A.cant=()=>{if(L.live){L.live.cant++;toast('Sent to '+L.host)}};
+A.hand=()=>{const v=L.live;if(!v||!v.brk)return;const me=meName(),i=v.hands.indexOf(me);if(i>=0)v.hands.splice(i,1);else v.hands.push(me);render()};
+
+/* ================= NOTES TAB ================= */
+function notesTab(){
+ const lec=S.role==='lecturer';
+ const drafts=L.notes.filter(n=>!n.rel).reverse(),rel=L.notes.filter(n=>n.rel).reverse();
+ const list=lec?drafts.concat(rel):rel;
+ const body=`<div class="body"><div class="row"><h2 class="sp">Notes</h2><span class="sub">${lec?'Only released notes reach students':'Replay each note for '+L.win+' days'}</span></div>
+  ${lec?`<div class="card"><div class="row"><div class="sp"><b>Notes duration</b><div class="sub">${L.win} days after each note is released</div></div><button class="btn s g" data-a="winsheet">Change</button></div></div>`:''}
+  ${list.length?list.map(lec?noteCardL:noteCardS).join(''):'<div class="card dash"><div class="mu">No notes yet. Dr. Amina releases them here after each session.</div></div>'}</div>`;
+ return body+(lec?`<div class="dock"><button class="btn p full" style="min-height:56px;font-size:16px" data-a="record">${ic('mic',20)} Record a note</button></div>`:'')}
+function noteCardS(n){const open=isOpen(n),h=Math.min(100,Math.round((S.heard[n.id]||0)/n.dur*100)),kq=n.qs.filter(q=>q.s==='kept').length;
+ return `<div class="card ${open?'':'dash'}"><div class="row"><div class="sp"><h3>${n.id}. ${esc(n.title)}</h3><div class="sub">${fmt(n.dur)} · ${open?'Open until '+dstr(n.relDay+n.win):'Replay ended'}</div></div>${h>=80?'<span class="pill ok">Listened</span>':''}</div>
+ ${open?`<div><div class="row sub"><span class="sp">${h}% listened</span><span>${kq} check questions</span></div><div class="bar"><i style="width:${h}%"></i></div></div>`:`<div class="sub">This lecture's replay has ended.</div>`}
+ <div class="row"><button class="btn p s sp" data-a="opennote" data-id="${n.id}">${ic('play',16)} ${h>0?'Continue':'Play'}</button><button class="btn s g" data-a="dl" data-id="${n.id}" ${open?'':'disabled'}>${ic('dl',16)} ${S.dl[n.id]?'Downloaded':'Download'}</button></div></div>`}
+A.dl=d=>{if(!S.net){toast('No connection. Try again when you are online.');return}S.dl[d.id]=true;render();toast('Downloaded. It plays offline until the window closes.')};
+
+/* ================= PLAYER ================= */
+A.opennote=d=>openAt(+d.id,null);
+A.chip=d=>{if(S.scr==='player'&&S.pl&&S.pl.id===+d.id){S.pl.t=+d.t;S.pl.playing=true;render();return}openAt(+d.id,+d.t)};
+function openAt(id,t){const n=note(id);if(!n)return;
+ if(!n.rel&&S.role!=='lecturer')return;
+ if(S.role!=='lecturer'&&!isOpen(n)){S.err={msg:"This lecture's replay has ended.",back:'toRoom',title:'Replay ended'};setScr('claimerr');return}
+ if(S.role!=='lecturer'&&!S.net&&!S.dl[n.id]){toast('No connection. Download a note first to play it offline.');return}
+ S.pl={id,t:t!=null?t:(S.pl&&S.pl.id===id?S.pl.t:0),playing:true,spd:1,ci:-1};S.qz=null;setScr('player')}
+A.closepl=()=>{if(S.pl)S.pl.playing=false;setScr('room')};
+A.toggle=()=>{const p=S.pl,n=note(p.id);if(!p.playing&&p.t>=n.dur)p.t=0;p.playing=!p.playing;render()};
+A.skip=d=>{const p=S.pl,n=note(p.id);p.t=Math.max(0,Math.min(n.dur,p.t+(+d.s)));render()};
+A.speed=()=>{const p=S.pl;p.spd=p.spd===1?1.5:p.spd===1.5?2:1;render()};
+IN.seek=v=>{S.pl.t=+v;const e=$('#pt');if(e)e.textContent=fmt(+v)};
+A.ask=d=>{S.chip={id:S.pl.id,t:Math.floor(S.pl.t),kind:d.k};S.pl.playing=false;S.tab='chat';setScr('room');setTimeout(()=>{const e=$('#cm');if(e)e.focus()},60)};
+
+SCR.player=()=>{const p=S.pl,n=note(p.id),lec=S.role==='lecturer';
+ const ci=curLine(n,p.t);p.ci=ci;
+ return `<div class="scr">${hd(n.title,'closepl',n.rel?'Open until '+dstr(n.relDay+n.win):'Draft preview, only you can see it')}
+ <div class="body">
+  ${n.fixes.map(f=>`<div class="fixc"><b>Correction from ${esc(L.host)}</b> ${chipBtn({id:n.id,t:f.t})}<div style="margin-top:4px">${esc(f.x)}</div><div class="sm">The original audio is unchanged.</div></div>`).join('')}
+  <div class="card" style="align-items:stretch"><div class="big" style="text-align:center"><span id="pt">${fmt(p.t)}</span> <span class="mu" style="font-size:16px;font-weight:600">/ ${fmt(n.dur)}</span></div>
+   <input class="seek" id="sk" type="range" min="0" max="${n.dur}" value="${Math.floor(p.t)}" data-in="seek" aria-label="Seek">
+   <div class="row" style="justify-content:center;gap:12px"><button class="ib" data-a="skip" data-s="-15" aria-label="Back 15 seconds">${ic('b15',26)}</button><button class="pbtn" style="width:64px;height:64px" data-a="toggle" aria-label="${p.playing?'Pause':'Play'}">${ic(p.playing?'pause':'play',28)}</button><button class="ib" data-a="skip" data-s="15" aria-label="Forward 15 seconds">${ic('f15',26)}</button><button class="btn s g" data-a="speed" aria-label="Playback speed">${p.spd}×</button></div>
+   <div class="sub" style="text-align:center">Background play and lock-screen controls work in the app.</div></div>
+  ${n.kp.length?`<div class="card"><h3>Key points</h3>${n.kp.map(k=>`<div class="row">${chipBtn({id:n.id,t:k.t})}<span class="sp">${esc(k.txt)}</span></div>`).join('')}</div>`:''}
+  <div class="card"><div class="row"><h3 class="sp">Transcript</h3><span class="pill">Auto-generated</span></div>
+   ${n.tr.map((l,i)=>`<button class="tl ${i===ci?'cur':''}" data-a="chip" data-id="${n.id}" data-t="${l.t}"><time>${fmt(l.t)}</time><span>${esc(l.x)}</span></button>`).join('')}</div>
+  ${quizCard(n)}
+ </div>
+ ${lec?'':`<div class="dock"><div class="row"><button class="btn o s sp" data-a="ask" data-k="ask">${ic('ask',16)} Ask about this moment</button><button class="btn g s sp" data-a="ask" data-k="mistake">Report a mistake</button></div></div>`}</div>`};
+
+function quizCard(n){const qs=n.qs.filter(q=>q.s==='kept');if(!qs.length)return'';const z=S.qz;
+ if(!z||z.id!==n.id)return `<div class="card"><div class="row"><h3 class="sp">Check yourself</h3><span class="pill">${qs.length} questions</span></div><div class="sub">Questions set by ${esc(L.host)}.</div><button class="btn o s" data-a="qzstart">Start</button></div>`;
+ if(z.i>=qs.length)return `<div class="card"><h3>Score: ${z.score} of ${qs.length}</h3><div class="sub">${z.score===qs.length?'Everything correct.':'Replay the parts you missed with the chips above.'}</div><button class="btn o s" data-a="qzstart">Try again</button></div>`;
+ const q=qs[z.i];
+ return `<div class="card"><div class="row"><h3 class="sp">Question ${z.i+1} of ${qs.length}</h3></div><div class="sub">Questions set by ${esc(L.host)}.</div><p><b>${esc(q.q)}</b></p>${q.o.map((o,i)=>`<button class="opt ${z.sel==null?'':(i===q.a?'ok':(i===z.sel?'no':''))}" data-a="qzpick" data-i="${i}" ${z.sel==null?'':'disabled'}><span>${esc(o)}</span></button>`).join('')}${z.sel!=null?`<button class="btn p s" data-a="qznext">${z.i+1<qs.length?'Next question':'See score'}</button>`:''}</div>`}
+A.qzstart=()=>{S.qz={id:S.pl.id,i:0,sel:null,score:0};render()};
+A.qzpick=d=>{const z=S.qz,n=note(z.id),q=n.qs.filter(x=>x.s==='kept')[z.i];z.sel=+d.i;if(z.sel===q.a)z.score++;render()};
+A.qznext=()=>{S.qz.i++;S.qz.sel=null;render()};
+
+/* ================= LECTURER: LIVE ================= */
+const STAGE=5;
+function lecDock(){const v=L.live;let h='';
+ const pq=`<button class="btn g s sp" data-a="pollsheet" ${L.poll?'disabled':''}>${ic('chart',16)} Live poll</button><button class="btn g s sp" data-a="quizsheet" ${L.quiz?'disabled':''}>${ic('check',16)} Live quiz</button>`;
+ if(!v)h=`<button class="btn p full" style="min-height:56px;font-size:16px" data-a="golive">${ic('mic',20)} Go live</button>`;
+ else if(!v.brk)h=`<div class="row"><button class="btn sp" data-a="brk">${ic('pause',16)} Discussion break</button><button class="btn r sp" data-a="endask">End live</button></div><div class="row"><button class="btn g s sp" data-a="kpt">${ic('flag',16)} Mark key point</button></div>`;
+ else h=`<div class="row"><button class="btn p sp" data-a="resume">Resume lecture</button><button class="btn r sp" data-a="endask">End live</button></div><div class="row">${pq}</div>`;
+ return `<div class="dock">${h}${composer()}</div>`}
+const stageSt=e=>e.st==='calling'?'Calling…':e.m?'Muted':'Speaking';
+function handsPanel(){const v=L.live;if(!v||!v.brk)return'';
+ const lec=S.role==='lecturer',full=v.stage.length>=STAGE;
+ const stage=v.stage.map(e=>`<div class="row" style="min-height:44px">${av(e.n,null,28)}<div class="sp" style="min-width:0"><b>${esc(e.n)}</b><div class="sub">${stageSt(e)}</div></div>${lec?`<button class="btn s g" data-a="smute" data-n="${esc(e.n)}" ${e.st==='calling'?'disabled':''}>${e.m?'Unmute':'Mute'}</button><button class="btn s g" data-a="sremove" data-n="${esc(e.n)}">Remove</button>`:''}</div>`).join('');
+ if(!lec)return (v.stage.length||v.hands.length)?`<div class="card" style="margin:0 14px 8px;max-height:150px;overflow-y:auto">${v.stage.length?`<b>On stage</b>${stage}`:''}${v.hands.length?`<b>Hands up</b><div class="sub">${v.hands.map(esc).join(', ')}</div>`:''}</div>`:'';
+ return `<div class="card" style="margin:0 14px 8px;max-height:240px;overflow-y:auto">
+ <div class="row"><b class="sp">On stage (${v.stage.length} of ${STAGE})</b>${v.stage.length>1?'<button class="btn s g" data-a="muteall">Mute all</button>':''}</div>
+ ${stage||'<div class="sub">Nobody on stage. Call on a hand, or call on anyone.</div>'}
+ <div class="row" style="border-top:1px solid var(--br);padding-top:8px"><b class="sp">Hands up (${v.hands.length})</b></div>
+ ${v.hands.map(n=>`<div class="row" style="min-height:44px">${av(n,null,28)}<b class="sp">${esc(n)}</b><button class="btn s o" data-a="callon" data-n="${esc(n)}" ${full?'disabled':''}>Call on</button></div>`).join('')||'<div class="sub">No hands yet.</div>'}
+ <button class="btn o s" data-a="callpick" ${full?'disabled':''}>Call on someone</button>${full?'<div class="sub">The stage is full. Remove someone to bring on another speaker.</div>':''}</div>`}
+A.golive=()=>{L.live={t:0,brk:false,bt:0,hands:[],done:[],stage:[],cant:0,kps:[]};addMsg({t:'sys',x:L.host+' went live'});render()};
+A.brk=()=>{const v=L.live;v.brk=true;v.bt=0;v.stage=[];render()};
+A.resume=()=>{const v=L.live;v.brk=false;v.stage=[];v.hands=[];v.done=[];L.poll=null;L.quiz=null;render()};
+function addStage(n,auto){const v=L.live;if(v.stage.some(e=>e.n===n))return;
+ if(v.stage.length>=STAGE){toast('The stage is full. Remove someone first.');return}
+ v.stage.push({n,st:'calling',m:false});v.hands=v.hands.filter(x=>x!==n);
+ if(auto)setTimeout(()=>{const e=L.live&&L.live.stage.find(x=>x.n===n);if(!e||e.st!=='calling')return;
+  if(S.role!=='lecturer'&&n===meName())return;
+  if(n==='Obinna Uche'){L.live.stage=L.live.stage.filter(x=>x!==e);toast(n+" can't speak now")}else e.st='on';
+  if(S.scr==='room')softRender()},1500)}
+A.callon=d=>{addStage(d.n,true);closeSheet();render()};
+A.callpick=()=>{const v=L.live,list=people().filter(p=>p.on&&!L.rm[p.name]&&!v.stage.some(e=>e.n===p.name));
+ openSheet(`<h3>Call on someone</h3><p class="mu sm">Anyone online, even if their hand is down. They are told you are calling and can say they can't speak now.</p>${list.length?list.map(p=>`<div class="row" style="min-height:48px">${av(p.name,null,32)}<b class="sp">${esc(p.name)}</b>${v.hands.includes(p.name)?'<span class="pill w">Hand up</span>':''}<button class="btn s o" data-a="callon" data-n="${esc(p.name)}">Call on</button></div>`).join(''):'<div class="sub">Nobody else is online.</div>'}<button class="btn g full" data-a="close">Cancel</button>`)};
+A.smute=d=>{const e=L.live.stage.find(x=>x.n===d.n);if(e)e.m=!e.m;render()};
+A.muteall=()=>{L.live.stage.forEach(e=>e.m=true);render()};
+A.sremove=d=>{L.live.stage=L.live.stage.filter(x=>x.n!==d.n);render()};
+A.sspeak=()=>{const e=L.live.stage.find(x=>x.n===meName());if(e)e.st='on';render()};
+A.spass=()=>{const n=meName();L.live.stage=L.live.stage.filter(x=>x.n!==n);addMsg({t:'sys',x:n+" can't speak now"});render()};
+A.democall=()=>{addStage(meName(),false);render()};
+A.kpt=()=>{L.live.kps.push(L.live.t);toast('Key point marked at '+fmt(L.live.t))};
+A.endask=()=>openSheet(`<h3>End the live session?</h3><p class="mu sm">It is saved as a draft note. You name it and release it when you are ready.</p><button class="btn r full" data-a="endlive">End live</button><button class="btn g full" data-a="close">Keep going</button>`);
+A.endlive=()=>{const v=L.live,dur=Math.max(v.t,90);
+ const n=mkNote({title:'Live session, '+dstr(S.day),short:'Live',dur,kp:genKP(v.kps.length?v.kps:[Math.round(dur*.2),Math.round(dur*.5)]),tr:genTR(dur),qs:newQs()});
+ L.live=null;L.poll=null;L.quiz=null;addMsg({t:'ended',id:n.id});closeSheet();render()};
+A.pollsheet=()=>{S.f.pq=S.f.pq||'';openSheet(`<h3>Live poll</h3><p class="mu sm">Only for the live session. It is not kept in the replay.</p>
+ <input class="in" data-in="pq" placeholder="Question" value="${esc(S.f.pq||'')}" aria-label="Question">
+ ${[0,1,2].map(i=>`<input class="in" data-in="po${i}" placeholder="Option ${i+1}" value="${esc(S.f['po'+i]||'')}" aria-label="Option ${i+1}">`).join('')}
+ <button class="btn p full" data-a="pollgo">Start poll</button><button class="btn g full" data-a="close">Cancel</button>`)};
+A.pollgo=()=>{const o=[0,1,2].map(i=>(S.f['po'+i]||'').trim()).filter(Boolean);
+ if(!(S.f.pq||'').trim()||o.length<2){toast('Add a question and two options');return}
+ L.poll={q:S.f.pq.trim(),opts:o.map(t=>({t,v:0})),total:0,my:{},open:true};S.f.pq=S.f.po0=S.f.po1=S.f.po2='';closeSheet();render()};
+A.pollclose=()=>{L.poll=null;render()};
+
+/* ================= LECTURER: NOTES LIST ================= */
+function noteCardL(n){
+ const kq=n.qs.filter(q=>q.s==='kept').length;
+ return `<div class="card"><div class="row"><div class="sp"><h3>${n.id}. ${esc(n.title)}</h3><div class="sub">${fmt(n.dur)} · ${n.rel?'Released · open until '+dstr(n.relDay+n.win):'Draft, only you can see it'}</div></div><span class="pill ${n.rel?'ok':'w'}">${n.rel?'Released':'Draft'}</span></div>
+ ${n.rel?`<div class="row" style="gap:16px"><button data-a="who" data-id="${n.id}" style="text-align:left;background:none;border:0;padding:0;color:inherit" aria-label="See who listened"><b style="font-size:20px;color:var(--prd)">${n.listened} \u203A</b><div class="sub">listened</div></button><div><b style="font-size:20px">${n.avg}%</b><div class="sub">average</div></div><div><b style="font-size:20px">${esc(n.hard)}</b><div class="sub">hardest question</div></div></div>`:`<div class="sub">${kq} check questions approved</div>`}
+ <div class="row"><button class="btn s g sp" data-a="opennote" data-id="${n.id}">${ic('play',16)} Play</button><button class="btn s ${n.rel?'g':'p'} sp" data-a="review" data-id="${n.id}">${n.rel?'Details':'Review and release'}</button></div></div>`}
+
+/* ================= LECTURER: RECORD / REVIEW ================= */
+A.record=()=>{S.R={mode:'ready',t:0,cut:0,name:'',kp:[],noteId:null,notify:true};setScr('record')};
+A.review=d=>{S.R={mode:'review',noteId:+d.id,notify:true};setScr('record')};
+A.recstart=()=>{S.R.mode='rec';render()};
+A.mark=()=>{S.R.kp.push(S.R.t);toast('Key point marked at '+fmt(S.R.t))};
+A.rpause=()=>{const R=S.R;R.mode='paused';R.cut=R.t;render();paintCut()};
+A.rresume=()=>{const R=S.R;R.playing=false;R.t=Math.floor(R.cut);R.kp=R.kp.filter(k=>k<=R.t);R.mode='rec';render()};
+A.rstop=()=>{const R=S.R;R.playing=false;const d=R.mode==='paused'?R.cut:R.t;openSheet(`<h3>Stop and save this recording?</h3><p class="mu sm">${fmt(d)} recorded. It is saved on this phone. You can still review and trim it before anything is released.</p><button class="btn p full" data-a="rstopgo">Stop and save</button><button class="btn g full" data-a="close">Keep recording</button>`)};
+A.rstopgo=()=>{const R=S.R;closeSheet();if(R.mode==='paused'){R.t=Math.floor(R.cut);R.kp=R.kp.filter(k=>k<=R.t)}
+ const dur=Math.max(R.t,60);
+ const n=mkNote({title:(R.name||'').trim()||'Untitled note',short:((R.name||'').trim().split(' ')[0])||'Note',dur,kp:genKP(R.kp.length?R.kp:[Math.round(dur*.25),Math.round(dur*.6)]),tr:genTR(dur),qs:newQs()});
+ R.noteId=n.id;R.mode='review';render()};
+A.rdiscard=()=>openSheet(`<h3>Discard this recording?</h3><p class="mu sm">This removes the recording from your phone.</p><button class="btn r full" data-a="rdiscard2">Discard</button><button class="btn g full" data-a="close">Keep it</button>`);
+A.rdiscard2=()=>{S.R=null;S.tab='notes';setScr('room')};
+IN.rname=v=>{S.R.name=v};
+IN.ntitle=v=>{const n=note(S.R.noteId);if(n){n.title=v;n.short=v.trim().split(' ')[0]||'Note'}};
+IN.notify=v=>{S.R.notify=v};
+IN.trim=v=>{S.R.cut=+v;paintCut()};
+function trimBars(lo,hi){const N=48;return {N,html:Array.from({length:N},(_,i)=>`<i style="height:${10+((i*29+hi)%7)*7}px"></i>`).join('')}}
+function paintNd(){const R=S.R,e=$('#nd');if(!R||!e)return;const lo=Math.max(0,R.t-120),span=Math.max(1,R.t-lo);e.style.left=`calc(9px + (100% - 18px) * ${Math.max(0,Math.min(1,(R.ph-lo)/span))} - 1px)`}
+function paintCut(){const R=S.R;if(!R)return;const lo=Math.max(0,R.t-120),span=Math.max(1,R.t-lo);if(R.playing&&R.mode==='paused'&&R.lastCut!==R.cut)R.playing=false;R.lastCut=R.cut;if(!R.playing)R.ph=Math.max(lo,R.cut-4);paintNd();const pb=$('#plb');if(pb)pb.innerHTML=R.playing?'Stop':ic('play',14)+' Hear the last 4 seconds';
+ const frac=(R.cut-lo)/span;document.querySelectorAll('#tb i').forEach((b,i,a)=>{const keep=(i+.5)/a.length<=frac;b.style.background=keep?'var(--pr)':'var(--cutc)';b.style.opacity=keep?'1':'.55'});
+ const rm=Math.round(R.t-R.cut),e=$('#cutl');if(e)e.textContent=rm>0?'Removing the last '+fmt(rm)+'. Keep going from '+fmt(R.cut)+'.':'Nothing removed yet. Drag the handle back to cut.';
+ const e2=$('#cutk');if(e2)e2.textContent=R.kp.filter(k=>k>R.cut).length?'Key points in the cut part will be removed.':''}
+SCR.record=()=>{const R=S.R;if(!R){return SCR.room()}
+ if(R.mode==='ready')return `<div class="scr">${hd('Record a note','toRoomN','Saved on this phone as you record')}<div class="body">
+  <div class="card"><label class="lb" for="rn">Name this note first</label><input class="in" id="rn" data-in="rname" placeholder="e.g. First-pass effect" value="${esc(R.name)}"><div class="sub">Students see this name in the Notes tab.</div></div>
+  <div class="card dash" style="align-items:center;text-align:center"><div class="mu">Tap the button and start talking. You can pause any time to trim a slip.</div></div></div>
+  <div class="dock"><button class="btn r full" style="min-height:56px;font-size:16px" data-a="recstart">${ic('mic',20)} Start recording</button></div></div>`;
+ if(R.mode==='rec')return `<div class="scr rec">${hd(R.name||'Untitled note',null,'Saved on this phone as you record')}<div class="body" style="align-items:center;justify-content:center;text-align:center">
+  <div class="big" id="rt" style="font-size:56px">${fmt(R.t)}</div><div class="pill w"><span class="dot ring"></span>&nbsp;Recording</div>
+  <div class="wave" style="width:100%;flex:none">${wave(60,R.t%7,2)}</div>
+  <div class="sub">${R.kp.length} key point${R.kp.length===1?'':'s'} marked</div></div>
+  <div class="dock"><div class="row"><button class="btn sp" data-a="mark">${ic('flag',16)} Mark key point</button><button class="btn p sp" data-a="rpause">${ic('pause',16)} Pause</button></div></div></div>`;
+ if(R.mode==='paused'){const lo=Math.max(0,R.t-120),tb=trimBars(lo,R.t);
+  return `<div class="scr">${hd('Paused at '+fmt(R.t),null,'Drag the handle back to remove a slip')}<div class="body">
+  <div class="card"><div class="row sub"><span class="sp">${fmt(lo)}</span><span>${fmt(R.t)}</span></div>
+  <div class="trim"><div class="bars" id="tb">${tb.html}</div><div id="nd" style="position:absolute;top:2px;bottom:2px;width:2px;background:var(--tx);border-radius:2px;pointer-events:none;z-index:2"></div><input type="range" min="${lo}" max="${R.t}" step="1" value="${Math.floor(R.cut)}" data-in="trim" aria-label="End of recording, drag back to cut"></div>
+  <div id="cutl" aria-live="polite" style="font-weight:600"></div><button class="btn o s" id="plb" data-a="rplay">${ic('play',14)} Hear the last 4 seconds</button><div class="sub" id="cutk"></div></div>
+  <div class="sub">Only the last two minutes are shown. Everything before the handle is kept.</div></div>
+  <div class="dock"><div class="row"><button class="btn p sp" data-a="rresume">${ic('mic',16)} Resume from handle</button><button class="btn sp" data-a="rstop">${ic('stop',16)} Stop</button></div></div></div>`}
+ /* review */
+ const n=note(R.noteId);if(!n)return SCR.room();
+ const kq=n.qs.length;
+ return `<div class="scr">${hd(n.rel?'Note details':'Review and release','toRoomN',n.rel?'Released':'Draft')}<div class="body">
+  <div class="card"><label class="lb" for="nt">Name</label><input class="in" id="nt" data-in="ntitle" value="${esc(n.title)}" ${n.rel?'':''}>
+   <div class="row"><button class="pbtn" data-a="prev" data-id="${n.id}" aria-label="Preview note">${ic('play',18)}</button><div class="wave">${wave(40,n.id,2)}</div><span class="sub">${fmt(n.dur)}</span></div></div>
+  <div class="card"><h3>Key points</h3>${n.kp.length?n.kp.map((k,i)=>`<div class="row">${chipBtn({id:n.id,t:k.t})}<span class="sp">${esc(k.txt)}</span><button class="ib" style="width:36px;height:36px" data-a="kprm" data-i="${i}" aria-label="Remove key point">${ic('x',16)}</button></div>`).join(''):'<div class="sub">None marked.</div>'}<div class="sub">Text is filled in from the transcript.</div></div>
+  <div class="card"><div class="row"><h3 class="sp">Transcript</h3><span class="pill">Auto-generated</span></div><div class="sub">Tap a line to correct it.</div>
+   ${n.tr.map((l,i)=>`<button class="tl" data-a="trline" data-i="${i}"><time>${fmt(l.t)}</time><span>${esc(l.x)}${l.c?' <span class="pill ok">Corrected</span>':''}</span></button>`).join('')}</div>
+  <div class="card"><div class="row"><h3 class="sp">Check questions</h3><span class="pill">${kq} question${kq===1?'':'s'}</span></div><div class="sub">Optional. Add a few questions so you can see how well students listened. This never blocks release.</div><button class="btn o s" data-a="assess" data-id="${n.id}">${kq?'Edit questions':'Add questions'}</button></div>
+  ${n.rel?'':`<label class="row" style="min-height:44px"><input type="checkbox" data-in="notify" ${R.notify?'checked':''}> <span>Tell students when it is released</span></label>`}
+ </div>
+ ${n.rel?'':`<div class="dock"><div class="row"><button class="btn sp" data-a="keepdraft">Keep as draft</button><button class="btn p sp" data-a="release" data-id="${n.id}">Release now</button></div></div>`}</div>`};
+A.toRoomN=()=>{S.tab='notes';setScr('room')};
+A.prev=d=>{openAt(+d.id,0);if(S.pl)S.pl.from='review'};
+A.closepl=()=>{const f=S.pl&&S.pl.from;if(S.pl)S.pl.playing=false;if(f==='review'&&S.R)setScr('record');else setScr('room')};
+A.kprm=d=>{note(S.R.noteId).kp.splice(+d.i,1);render()};
+A.trline=d=>{const n=note(S.R.noteId),i=+d.i;S.f.tl=n.tr[i].x;S.f.tli=i;
+ openSheet(`<h3>Correct this line</h3><div class="sub">${fmt(n.tr[i].t)}. The audio is not changed.</div><textarea class="in" data-in="tl" rows="3" style="min-height:90px;padding:10px" aria-label="Transcript line">${esc(S.f.tl)}</textarea><button class="btn p full" data-a="trsave">Save correction</button><button class="btn g full" data-a="close">Cancel</button>`)};
+A.trsave=()=>{const n=note(S.R.noteId),l=n.tr[S.f.tli],x=(S.f.tl||'').trim();if(x){l.x=x;l.c=true}closeSheet();render()};
+A.keepdraft=()=>{toast('Kept as a draft');S.tab='notes';setScr('room')};
+A.release=d=>{const n=note(+d.id);n.rel=true;n.relDay=S.day;n.win=L.win;
+ if(!L.msgs.some(m=>m.t==='note'&&m.id===n.id))addMsg({t:'note',id:n.id});
+ toast(S.R&&S.R.notify?'Released. Students are notified.':'Released');S.tab='chat';setScr('room')};
+
+/* ================= LECTURER: ASSESSMENT ================= */
+A.assess=d=>{S.A={id:+d.id};setScr('assess')};
+SCR.assess=()=>{const n=note(S.A.id),qs=n.qs;
+ return `<div class="scr">${hd('Check questions','toReview',qs.length+' question'+(qs.length===1?'':'s'))}<div class="body">
+  <p class="mu sm">Students answer these after listening. Wrong answers point them back to the part to replay.</p>
+  ${qs.map((q,i)=>`<div class="card"><div class="row"><b class="sp">Q${i+1}</b></div><div><b>${esc(q.q)}</b></div>
+   ${q.o.map((o,j)=>`<div class="sub">${j===q.a?'✓ ':'• '}${esc(o)}</div>`).join('')}
+   <div class="row"><button class="btn s g sp" data-a="qe" data-i="${i}">${ic('edit',14)} Edit</button><button class="btn s g sp" data-a="qd" data-i="${i}">Remove</button></div></div>`).join('')||'<div class="card dash"><div class="mu">No questions yet. Write your first one below.</div></div>'}
+  <button class="btn o full" data-a="qnew">${ic('plus',16)} Write a question</button>
+ </div><div class="dock"><button class="btn p full" data-a="toReview">Done</button></div></div>`};
+A.toReview=()=>setScr(S.R&&S.R.mode==='review'?'record':'room');
+A.qd=d=>{note(S.A.id).qs.splice(+d.i,1);render()};
+A.qnew=()=>edQ({q:'',o:['','','',''],a:0},-1);
+A.qe=d=>edQ(note(S.A.id).qs[+d.i],+d.i);
+function edQ(q,i){S.f.eq=q.q;S.f.ea=q.a;S.f.ei=i;for(let j=0;j<4;j++)S.f['eo'+j]=q.o[j]||'';
+ openSheet(`<h3>${i<0?'New question':'Edit question'}</h3><textarea class="in" data-in="eq" rows="2" style="min-height:70px;padding:10px" placeholder="Question" aria-label="Question">${esc(q.q)}</textarea>
+ ${[0,1,2,3].map(j=>`<div class="row"><input type="radio" name="ea" data-in="ea" value="${j}" ${j===q.a?'checked':''} aria-label="Correct answer ${j+1}"><input class="in" data-in="eo${j}" placeholder="Option ${j+1}" value="${esc(q.o[j]||'')}" aria-label="Option ${j+1}"></div>`).join('')}
+ <div class="sub">Select the circle next to the right answer. Leave extra options empty.</div><button class="btn p full" data-a="qsave">Save question</button><button class="btn g full" data-a="close">Cancel</button>`)}
+IN.ea=v=>{S.f.ea=+v};
+A.qsave=()=>{const raw=[0,1,2,3].map(j=>(S.f['eo'+j]||'').trim()),a=+S.f.ea;const q=(S.f.eq||'').trim();
+ if(!q||raw.filter(Boolean).length<2||!raw[a]){toast('Add a question, two options and mark the right one');return}
+ const keep=raw.map((t,j)=>({t,j})).filter(x=>x.t),nq={q,o:keep.map(x=>x.t),a:keep.findIndex(x=>x.j===a),s:'kept'},n=note(S.A.id);
+ if(S.f.ei<0)n.qs.push(nq);else n.qs[S.f.ei]=nq;closeSheet();render()};
+
+/* ================= NOTES DURATION ================= */
+A.winsheet=()=>{S.f.winc='';openSheet(`<h3>Notes duration</h3><p class="mu sm">How long each note stays open for students to replay and download after you release it. It applies to every note in this class.</p>
+ <div class="seg" role="group" aria-label="Notes duration">${[3,7,14,30].map(d=>`<button data-a="winset" data-d="${d}" class="${L.win===d?'on':''}">${d} days</button>`).join('')}</div>
+ <div class="row"><input class="in" type="number" inputmode="numeric" min="1" max="90" data-in="winc" placeholder="Other, in days" aria-label="Custom number of days"><button class="btn o" data-a="winset" data-d="">Set</button></div>
+ <div class="sub">Making it longer also extends notes already released. Making it shorter only applies to notes you release from now on, so nobody loses time they were promised.</div>
+ <button class="btn g full" data-a="close">Cancel</button>`)};
+A.winset=d=>{const v=d.d?+d.d:parseInt(S.f.winc,10);if(!(v>=1&&v<=90)){toast('Enter a number from 1 to 90');return}
+ const old=L.win;L.win=v;if(v>old)L.notes.forEach(n=>{if(n.rel&&n.win<v)n.win=v});if(S.day>0)S.day=L.win+1;closeSheet();render();toast('Notes duration set to '+v+' days')};
+
+/* ================= LIVE QUIZ ================= */
+function liveQuizCard(){const z=L.quiz;if(!z)return'';const lec=S.role==='lecturer',my=z.my[S.role],ans=lec||my!=null;
+ return `<div class="poll"><div class="row"><b class="sp">Live quiz</b><span class="sub">${z.total} answered${lec&&z.total?' \u00B7 '+Math.round(z.right/z.total*100)+'% correct':''}</span></div><p><b>${esc(z.q)}</b></p>
+ ${z.opts.map((o,i)=>{const p=z.total?Math.round(z.c[i]/z.total*100):0;return ans?`<div class="opt ${i===z.a?'ok':(my===i?'no':'')}"><i style="width:${p}%"></i><span>${i===z.a?'\u2713 ':''}${esc(o)}${my===i?' (your answer)':''}</span><span>${p}%</span></div>`:`<button class="opt" data-a="qans" data-i="${i}"><span>${esc(o)}</span></button>`}).join('')}
+ ${!lec&&my!=null?`<div class="sub"><b>${my===z.a?'Correct.':'Not quite.'}</b> The answer is highlighted.</div>`:''}
+ ${lec?`<button class="btn s g" data-a="quizclose">Close quiz</button>`:''}</div>`}
+A.qans=d=>{const z=L.quiz;if(!z||z.my[S.role]!=null)return;const i=+d.i;z.my[S.role]=i;z.c[i]++;z.total++;if(i===z.a)z.right++;render()};
+A.quizclose=()=>{L.quiz=null;render()};
+A.quizsheet=()=>openSheet(`<h3>Live quiz</h3><p class="mu sm">A question with one right answer. Students see the result as soon as they answer. It runs alongside a poll and is not kept in the replay.</p>
+ <textarea class="in" data-in="lq" rows="2" style="min-height:70px;padding:10px" placeholder="Question" aria-label="Question">${esc(S.f.lq||'')}</textarea>
+ ${[0,1,2,3].map(j=>`<div class="row"><input type="radio" name="lqa" data-in="lqa" value="${j}" ${+S.f.lqa===j?'checked':''} aria-label="Correct answer ${j+1}"><input class="in" data-in="lo${j}" placeholder="Option ${j+1}" value="${esc(S.f['lo'+j]||'')}" aria-label="Option ${j+1}"></div>`).join('')}
+ <div class="sub">Select the circle next to the right answer.</div>
+ <button class="btn g s" data-a="quizpre">Use a sample question</button><button class="btn p full" data-a="quizgo">Start quiz</button><button class="btn g full" data-a="close">Cancel</button>`);
+IN.lqa=v=>{S.f.lqa=+v};
+let qpi=0;
+A.quizpre=()=>{const q=QSD[qpi++%QSD.length];S.f.lq=q.q;q.o.forEach((o,j)=>S.f['lo'+j]=o);S.f.lqa=q.a;A.quizsheet()};
+A.quizgo=()=>{const o=[0,1,2,3].map(j=>(S.f['lo'+j]||'').trim());const a=S.f.lqa;
+ if(!(S.f.lq||'').trim()||o.filter(Boolean).length<2||a==null||!o[a]){toast('Add a question, two options and mark the right one');return}
+ const keep=o.map((t,j)=>({t,j})).filter(x=>x.t);L.quiz={q:S.f.lq.trim(),opts:keep.map(x=>x.t),a:keep.findIndex(x=>x.j===+a),c:keep.map(()=>0),total:0,right:0,my:{}};
+ S.f.lq='';S.f.lqa=null;[0,1,2,3].forEach(j=>S.f['lo'+j]='');closeSheet();render()};
+setInterval(()=>{const z=L.quiz;if(!z||z.total>=100)return;const k=1+Math.floor(Math.random()*3);for(let x=0;x<k;x++){const i=Math.random()<.65?z.a:Math.floor(Math.random()*z.opts.length);z.c[i]++;z.total++;if(i===z.a)z.right++}if(S.scr==='room'&&S.tab==='chat')softRender()},1000);
+
+/* ================= LECTURER: PEOPLE ================= */
+function mkRoster(){const N=[['Tunde Bello',1,1,1],['Chioma Okafor',1,1,1],['Emeka Nwosu',.9,1,1],['Ife Adeyemi',1,1,1],['Fatima Sani',.55,0,0],['Kelechi Obi',0,0,0],['Aisha Musa',1,1,1],['Chinedu Eze',.3,1,0],['Zainab Yusuf',1,0,1],['Bola Ajayi',.95,1,1],['Samuel Ojo',0,0,0],['Halima Sani',1,1,1],['Yetunde Ade',.82,1,0],['Obinna Uche',0,1,1]];
+ return N.map(([name,h,live,on])=>({name,h:{1:h},live:!!live,on:!!on}))}
+function people(){const r=L.roster.slice();
+ [['student',S.prof.student],['friend',S.prof.friend]].forEach(([k,p])=>{if(p.done&&p.name)r.push({name:p.name,real:true,live:false,on:true})});return r}
+function frac(p,n){return p.real?Math.min(1,(S.heard[n.id]||0)/n.dur):(p.h[n.id]||0)}
+const stat=f=>f>=.8?'listened':f>0?'partly':'not';
+/* Students tab: members, online status, live attendance, remove */
+function peopleTab(){
+ const all=people(),act=all.filter(p=>!L.rm[p.name]).sort((a,b)=>(b.on-a.on)),rem=all.filter(p=>L.rm[p.name]);
+ const row=p=>`<div class="row" style="min-height:56px">${av(p.name,p.real&&p.name===S.prof.student.name?S.prof.student.img:null,36)}<div class="sp" style="min-width:0"><b>${esc(p.name)}</b><div class="sub"><span style="color:${p.on?'var(--ok)':'var(--mu)'}">●</span> ${p.on?'Online':'Offline'} · ${p.live?'Joined last live':'Absent from last live'}</div></div><button class="btn s g" data-a="rmask" data-n="${esc(p.name)}">Remove</button></div>`;
+ return `<div class="body"><div class="card"><div class="row"><h3 class="sp">Students</h3><span class="sub">${act.filter(p=>p.on).length} online now</span></div>
+  <div class="sub">Last live session: ${act.filter(p=>p.live).length} of ${act.length} joined.</div>
+  <button class="btn o full" data-a="copyatt">${ic('copy',16)} Copy attendance</button></div>
+  <div class="card" style="gap:2px">${act.map(row).join('')}</div>
+  ${rem.length?`<div class="card"><h3>Removed (${rem.length})</h3>${rem.map(p=>`<div class="row" style="min-height:44px"><b class="sp">${esc(p.name)}</b><button class="btn s g" data-a="restore" data-n="${esc(p.name)}">Restore</button></div>`).join('')}</div>`:''}
+  <div class="sub">Demo shows a sample of ${all.length} of 141 students.</div></div>`}
+/* Notes: who listened to one note */
+A.who=d=>{S.f.pnote=+d.id;S.f.pf='not';setScr('listeners')};
+SCR.listeners=()=>{const n=note(S.f.pnote),f=S.f.pf||'not',act=people().filter(p=>!L.rm[p.name]);
+ const L1=act.filter(p=>stat(frac(p,n))==='listened'),L0=act.filter(p=>stat(frac(p,n))!=='listened'),list=f==='listened'?L1:L0;
+ const row=p=>{const fr=frac(p,n),s=stat(fr);return `<div class="row" style="min-height:48px">${av(p.name,p.real&&p.name===S.prof.student.name?S.prof.student.img:null,32)}<b class="sp" style="min-width:0">${esc(p.name)}</b><span class="pill ${s==='listened'?'ok':s==='partly'?'w':''}">${s==='listened'?'Listened':s==='partly'?Math.round(fr*100)+'%':'Not yet'}</span></div>`};
+ return `<div class="scr">${hd(n.title,'toRoomN','Who listened')}<div class="body"><div class="card"><div class="seg" role="group" aria-label="Filter"><button data-a="pf" data-f="not" class="${f==='not'?'on':''}">Not yet (${L0.length})</button><button data-a="pf" data-f="listened" class="${f==='listened'?'on':''}">Listened (${L1.length})</button></div>
+  <div class="sub">All 141 seats: ${n.listened} listened. Demo shows a sample of ${act.length}.</div></div>
+  <div class="card" style="gap:2px">${list.length?list.map(row).join(''):'<div class="sub">Nobody here.</div>'}</div>
+  ${f==='not'&&list.length?`<button class="btn o full" data-a="remind">Remind ${list.length} students</button>`:''}</div></div>`};
+A.pf=d=>{S.f.pf=d.f;render()};
+A.remind=()=>toast('Reminder sent');
+A.copyatt=()=>{const a=people().filter(p=>!L.rm[p.name]);const t='Attendance, '+L.title+', '+dstr(S.day)+'\nPresent: '+a.filter(p=>p.live).map(p=>p.name).join(', ')+'\nAbsent: '+a.filter(p=>!p.live).map(p=>p.name).join(', ');
+ try{navigator.clipboard.writeText(t).catch(()=>{})}catch(e){}toast('Attendance copied')};
+A.rmask=d=>openSheet(`<h3>Remove ${esc(d.n)}?</h3><p class="mu sm">They lose access to the live room and notes. Their seat is not refunded. You can restore them later.</p><button class="btn r full" data-a="rmgo" data-n="${esc(d.n)}">Remove</button><button class="btn g full" data-a="close">Cancel</button>`);
+A.rmgo=d=>{L.rm[d.n]=true;closeSheet();render();toast(d.n+' removed')};
+A.restore=d=>{delete L.rm[d.n];render()};
+
+
+/* ================= GUIDED TOUR ================= */
+let T=null;
+const mkLive=(t,brk)=>({t,brk:!!brk,bt:0,hands:[],done:[],stage:[],cant:0,kps:[]});
+const paid=()=>{S.pay.paid=true;S.pay.bought=5;S.pay.n=5;S.pay.claimed=['Ngozi Eze','Tunde','Chioma'];S.prof.student.done=true};
+const ROLEL={student:'Student',friend:'Friend with link',lecturer:'Lecturer'};
+const STEPS=[
+{role:'student',t:'Welcome',x:'This is a clickable prototype of Polynurse Live Lecture, a live audio classroom for nursing and midwifery students. Payment, audio, transcripts and the student list are simulated. The tour takes about three minutes and jumps you to each screen.',h:'Use the arrows at the top. You can tap around any screen first. The Demo controls at the top switch between Student, Friend and Lecturer and test failures.'},
+{role:'lecturer',t:"The lecturer's chatroom",x:'Everything lives in one room with three tabs: Chat, Notes and Students. Dr. Amina talks live from here. No separate call link, and no waiting for a 20 minute voice note to finish before anyone can hear it.',h:'Tap Go live.'},
+{role:'lecturer',t:'Discussion break',x:'Live is one-way audio, so the room stays quiet. A break pauses the lecture, and students can raise a hand. "Can\'t hear you" taps show at the top so a mic problem is caught early. Polls and quizzes open here too.',h:'Wait a few seconds for hands to appear.',set(){L.live=mkLive(754,true);L.live.cant=9;S.scr='room'}},
+{role:'lecturer',t:'The stage',x:'In a break the lecturer controls who speaks. Raised hands, or anyone online through "Call on someone", can come on stage, up to 5 at once. Each speaker has Mute and Remove, and Mute all silences everyone. This also works for calling on a student who did not raise a hand.',h:'Tap Call on beside a hand, or tap Call on someone.',set(){L.live=mkLive(754,true);L.live.hands=['Chioma Okafor','Emeka Nwosu'];L.live.stage=[{n:'Tunde Bello',st:'on',m:false}];S.scr='room'}},
+{role:'student',t:'Called on',x:'A student the lecturer calls on sees "You are up". They can speak, or say they can\'t right now. They are told their voice will be in the replay.',h:'Tap Speak, or Can\'t speak now.',set(){paid();L.live=mkLive(754,true);L.live.stage=[{n:S.prof.student.name,st:'calling',m:false}];S.scr='room'}},
+{role:'lecturer',t:'Poll and quiz, together',x:'During a break the lecturer can run a poll to gauge opinion, or a quiz with a right answer that students see as soon as they answer. Both can run at the same time. They close when the lecture resumes and are not kept in the replay.',h:'Tap an option, or switch to Student in Demo controls to see their view.',set(){L.live=mkLive(812,true);L.poll={q:'Is the oral route the fastest?',opts:[{t:'Yes',v:0},{t:'No',v:0}],total:0,my:{},open:true};const q=QSD[0];L.quiz={q:q.q,opts:q.o.slice(),a:q.a,c:[0,0,0,0],total:0,right:0,my:{}};S.scr='room'}},
+{role:'lecturer',t:'The live becomes a note',x:'When the lecturer ends the live, it is saved as a draft note. They name it, correct any transcript line, drop key points they do not want and add optional questions. Nothing goes to students until Release now.',h:'Tap a transcript line to correct it.',set(){L.live=mkLive(1260,false);S.scr='room';A.endlive();A.review({id:L.nid-1})}},
+{role:'lecturer',t:'Record, trim, release',x:'For prerecorded lectures: name the note first, then record. It saves on the phone as you record. If you slip, pause and drag the end handle back to cut it. "Hear the last 4 seconds" lets you check the cut. Stop asks before it ends.',h:'Drag the handle, tap Hear the last 4 seconds, then Stop.',set(){S.R={mode:'paused',t:372,cut:352,name:'Distribution of drugs',kp:[120,300],noteId:null,notify:true,ph:348,lastCut:352};S.scr='record'},post(){paintCut()}},
+{role:'lecturer',t:'Notes duration',x:'The lecturer decides how long students can replay each note: 3, 7, 14 or 30 days, or any number. It applies to the whole class, and shortening it never takes away time already promised.',h:'Tap Change on the Notes tab.',set(){S.tab='notes'}},
+{role:'lecturer',t:'Who listened',x:'Each released note shows how many listened, the average score and the hardest question. Tapping the listened count shows who has not listened yet, with a Remind button.',h:'Tap the 126 ›.',set(){S.tab='notes'}},
+{role:'lecturer',t:'Students',x:'One list of members, with online status, who joined the last live session, and a Remove button. Copy attendance gives a text register in one tap.',h:'Tap Copy attendance.',set(){S.tab='people'}},
+{role:'student',t:'Student: pay for seats',x:'₦300 per seat covers the live session and every note, with an auto-generated transcript. One seat goes straight into the room. More seats mean sharing a link with friends. Every payment on Polynurse goes through Paystack.',h:'Change the seats, then tap Pay with Paystack. Payment is simulated.',set(){S.pay.n=3}},
+{role:'student',t:'Share your seats',x:'The buyer takes one seat and sends one link. The screen shows "3 of 5 claimed". Unclaimed seats expire when the notes duration ends and do not roll over.',h:'Tap "Demo: a friend claims a seat".',set(){paid();S.prof.student.done=false;S.scr='share'}},
+{role:'friend',t:'A friend joins by link',x:'The friend only needs an email and a password, and the link survives the sign-up. After that comes a one-time classroom profile: the name the lecturer knows them by, with a photo if they want.',h:'Tap Join with my seat, then Continue on the profile.'},
+{role:'student',t:'The live room',x:'Students hear the lecture live in the app. They can mute, tell the lecturer "Can\'t hear you", and raise a hand during breaks. If the connection drops, a banner says they can catch up in Notes.',h:'Turn on Network off in Demo controls.',set(){paid();L.live=mkLive(754,false);L.live.cant=9;S.scr='room'}},
+{role:'student',t:'Notes and their duration',x:'Every lecture becomes a note students can replay for as long as the lecturer sets (7 days by default). Missed the live? Catch up here. Downloads work in the app and stop when the window closes.',h:'Tap Download, then tick Jump past the notes duration in Demo controls.',set(){paid();S.scr='room';S.tab='notes'}},
+{role:'student',t:'The note player',x:'Tap a transcript line or key point to jump there. "Ask about this moment" and "Report a mistake" drop a timestamp chip into the chat, so the lecturer knows exactly where. Fixes show on the note and the audio stays as recorded.',h:'Tap Ask about this moment.',set(){paid();S.pl={id:1,t:520,playing:false,spd:1,ci:-1};S.scr='player'}},
+{role:'friend',t:'When things go wrong',x:'Failed claims say exactly what happened: no network, no seats left, replay ended. A paid seat is never lost.',h:'Tap Join with my seat. Then try Network off or Jump past the notes duration.',set(){S.full=true;S.f.email='friend@example.com';S.f.pw='password'}},
+{role:'lecturer',t:'Open questions for the build',x:['Should the 7-day window start per note or per lecture?','Student voices during a discussion break will not be in a recording saved only on the lecturer\'s phone. Should the server record the room?','What exactly happens to a student the lecturer removes?','What does a student see when the live room is full?'],h:'Tap Start exploring to play with the prototype freely.'}];
+function tsetup(role,fn,post){init();S.role=role;S.scr=startScreen();S.tab='chat';closeSheet();if(fn)fn();S.stick=true;render();if(post)post()}
+function tgo(i){T.i=i;const s=STEPS[i];tsetup(s.role,s.set,s.post);tourUI()}
+function tourRole(){const e=$('#tvs');if(e)e.textContent='Viewing as '+ROLEL[S.role]}
+function tourUI(){const el=$('#tour');
+ if(!T){el.innerHTML='';return}
+ const s=STEPS[T.i],n=STEPS.length,last=T.i===n-1;
+ const nav=`<button class="ib" style="width:32px;height:32px" data-a="tback" ${T.i?'':'disabled'} aria-label="Previous step">‹</button><button class="ib" style="width:32px;height:32px" data-a="tnext" aria-label="${last?'Finish tour':'Next step'}">${last?'✓':'›'}</button><button class="ib" style="width:32px;height:32px" data-a="tend" aria-label="Close tour">${ic('x',14)}</button>`;
+ el.innerHTML=`<div class="tc"><div class="row"><button class="sp" data-a="tmin" style="text-align:left;background:none;border:0;padding:0;color:inherit;font-weight:700;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" aria-expanded="${T.min?'false':'true'}">${T.min?'▸':'▾'} ${T.i+1}/${n} · ${esc(s.t)}</button>${T.min?'':`<span class="pill" id="tvs">Viewing as ${ROLEL[S.role]}</span>`}${nav}</div>
+ ${T.min?'':`<div class="bar"><i style="width:${(T.i+1)/n*100}%"></i></div>${Array.isArray(s.x)?`<ul>${s.x.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<div>${esc(s.x)}</div>`}<div class="mu"><b>Try:</b> ${esc(s.h)}</div>`}</div>`}
+A.tstart=()=>{T={i:0,min:false};const d=$('#demo');if(d)d.open=false;tgo(0)};
+A.tnext=()=>{if(T.i>=STEPS.length-1)return A.tend();tgo(T.i+1)};
+A.tback=()=>{if(T.i>0)tgo(T.i-1)};
+A.tmin=()=>{T.min=!T.min;tourUI()};
+A.tend=()=>{const last=T&&T.i===STEPS.length-1;T=null;if(last)tsetup('student');tourUI()};
+
+/* ================= START ================= */
+init();render();T=null;tourUI();
+</script>
+
+</body></html>

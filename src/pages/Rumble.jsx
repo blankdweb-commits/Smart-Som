@@ -8,9 +8,10 @@ import { useWarhallExit } from '../components/WarhallExitContext';
 import { supabase } from "../utils/supabase";
 // eslint-disable-next-line no-unused-vars
 import { motion, AnimatePresence } from "framer-motion";
-import { Brain, Zap, Star, ChevronLeft, ArrowRight, Users, AlertCircle, RefreshCw, Trophy, Award, Shield, User, SkipForward, Check, X, Search, Swords } from "../components/Icons";
+import { Brain, Zap, Star, ChevronLeft, ArrowRight, Users, AlertCircle, RefreshCw, Trophy, Award, Shield, User, Volume2, VolumeX, X, Search, Swords } from "../components/Icons";
 import { useMatchRealtime } from "../hooks/useMatchRealtime";
 import { BLOCKED_COPY } from "../data/challengeCopy";
+import { COURSES, COURSE_KEY } from "../data/courses";
 // ---------------------------------------------------------------------------
 // Constants. The stake is FIXED and shown upfront: no wager selector, so nobody
 // can be surprised and the >=10 SC high-wager confirmation can never fire.
@@ -40,7 +41,10 @@ const ARENA_DEBUG_KEY = "apex_arena_debug";
 // question sits before it is auto-skipped for 0 points.
 const FLOW_PACES = [3, 6, 9, 12];
 const FLOW_DEFAULT_PACE = 6;
+const FLOW_PACE_KEY = "polynurse.1v1.flowPace";
+const clampPace = (n) => Math.min(12, Math.max(3, Number.isFinite(Number(n)) ? Math.round(Number(n)) : FLOW_DEFAULT_PACE));
 const EMPTY_CARD = { answers: 0, correct: 0, wrong: 0, skipped: 0, points: 0 };
+const FEEDBACK_MS = 350;
 
 // Server error code -> something a player can act on. Anything unlisted falls
 // back to a generic line, so a new server-side code can never render as "null".
@@ -141,33 +145,21 @@ const flowRequestId = () => {
 };
 
 // ---------------------------------------------------------------------------
-// Scorecard. Deliberately three numbers only: answered (big), correct, wrong.
-// "seen" / "skip" / "Double available" / "Racing" were clutter - skip and the
-// Double are already legible from the Skip button and the Double button.
-// ---------------------------------------------------------------------------
-const ScoreCard = ({ title, card, tone, sub }) => {
-  const cls = tone === 'you'
-    ? 'bg-emerald-500/10 border-emerald-500/20'
-    : 'bg-indigo-500/10 border-indigo-500/20';
-  const head = tone === 'you' ? 'text-emerald-300' : 'text-indigo-300';
-  const big = tone === 'you' ? 'text-emerald-300' : 'text-indigo-300';
-  return (
-    <div className={`rounded-2xl border p-4 text-center ${cls}`}>
-      <p className={`truncate text-[10px] font-black uppercase tracking-widest ${head}`}>{title}</p>
-      <p className={`text-4xl font-black tabular-nums leading-none mt-1 ${big}`}>{card.answers}</p>
-      <p className="mt-1 text-[9px] font-bold uppercase tracking-widest text-white/35">answered</p>
-      <div className="mt-2 flex items-center justify-center gap-2">
-        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 text-[10px] font-black tabular-nums text-emerald-300">
-          <Check size={11} /> {card.correct}
-        </span>
-        <span className="inline-flex items-center gap-1 rounded-full bg-red-500/15 px-2.5 py-1 text-[10px] font-black tabular-nums text-red-300">
-          <X size={11} /> {card.wrong}
-        </span>
-      </div>
-      {sub ? <p className="mt-1.5 text-[9px] font-bold uppercase tracking-widest text-white/30">{sub}</p> : null}
-    </div>
-  );
-};
+// Scorecard: answered (big) + "{x} correct · {y} wrong". No pills.
+const ScoreCard = ({ title, card, tone }) => (
+  <div
+    className="rounded-xl border-[1.5px] px-1.5 py-2 text-center"
+    style={
+      tone === 'you'
+        ? { background: '#0d1a4d', borderColor: '#fff', color: '#fff' }
+        : { background: '#fff', borderColor: '#fff', color: '#0a0f1f' }
+    }
+  >
+    <p className="truncate text-[11px] font-semibold uppercase" style={{ letterSpacing: '.08em' }}>{title}</p>
+    <p className="text-2xl font-semibold tabular-nums leading-tight mt-0.5">{card.answers}</p>
+    <p className="text-[11px]" style={tone === 'opp' ? { color: '#55607a' } : {}}>{card.correct} correct · {card.wrong} wrong</p>
+  </div>
+);
 
 const Rumble = () => {
   // The context carries a complete no-op default, so the hook never throws
@@ -177,6 +169,7 @@ const Rumble = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const {
     session,
+    userProfile, soundEnabled, toggleSound,
     smartCoins, syncAchievements, refreshSmartCoins,
     arenaCreateMatch, arenaReady, arenaStart, arenaAnswer, arenaHeartbeat,
     arenaForfeit, arenaCancel, arenaSettle, arenaState, arenaEnqueue, arenaFlow,
@@ -193,6 +186,7 @@ const Rumble = () => {
 
   // ---- shell --------------------------------------------------------------
   const [phase, setPhase] = useState('hub');
+  const [selectedCourse, setSelectedCourse] = useState(() => { try { return localStorage.getItem(COURSE_KEY) || 'Pharmacology'; } catch { return 'Pharmacology'; } });
   const phaseRef = useRef('hub');
   const [meId, setMeId] = useState(null);
   const [duelHistory, setDuelHistory] = useState([]);
@@ -230,17 +224,26 @@ const Rumble = () => {
   const [myCard, setMyCard] = useState(EMPTY_CARD);
   const [oppCard, setOppCard] = useState(EMPTY_CARD);
   const [blitzAnswers, setBlitzAnswers] = useState([]);
-  const [doubleArmed, setDoubleArmed] = useState(false);
-  const [doubleUsed, setDoubleUsed] = useState(false);
   const [blitzTimeLeft, setBlitzTimeLeft] = useState(BLITZ_DURATION_MS);
   const [blitzResult, setBlitzResult] = useState(null);
   const [achievements, setAchievements] = useState([]);
   const [arenaReview, setArenaReview] = useState(null);
   const [oppDown, setOppDown] = useState(false);
   const [graceSeconds, setGraceSeconds] = useState(15);
-  const [forfeitOpen, setForfeitOpen] = useState(false);
+  const [forfeitArmed, setForfeitArmed] = useState(false);
+  const [questionStatus, setQuestionStatus] = useState('READY');
+  const [selectedOption, setSelectedOption] = useState(null);
+  const [displayedQNumber, setDisplayedQNumber] = useState(0);
+  const loadAttemptRef = useRef(0);
+  const preloadRef = useRef(null);
+  const sentGradesRef = useRef(new Set());
+  const pendingGradesRef = useRef(0);
+  const endTimeRef = useRef(0);
+  const flowDeadlineRef = useRef(0);
+  const audioCtxRef = useRef(null);
+  const ambientNodesRef = useRef(null);
+  const ensureAudioRef = useRef(null);
   const [userAnswerState, setUserAnswerState] = useState(null);
-  const [txState, setTxState] = useState(null);
 
   // ---- Flow State (migration v104) ----------------------------------------
   // PER-PLAYER. The server stores the caller's own toggle/pace events, so this
@@ -254,9 +257,10 @@ const Rumble = () => {
   // second set of chips — the pace is decided once, before the clock starts.
   const [flowActive, setFlowActive] = useState(false);
   const [flowPace, setFlowPace] = useState(FLOW_DEFAULT_PACE);
-  const [preferredPace, setPreferredPace] = useState(FLOW_DEFAULT_PACE);
+  const [flowSecondsLeft, setFlowSecondsLeft] = useState(FLOW_DEFAULT_PACE);
+  const [ringNoTransition, setRingNoTransition] = useState(false);
+  const [preferredPace, setPreferredPace] = useState(() => { try { const v = localStorage.getItem(FLOW_PACE_KEY); return v == null ? FLOW_DEFAULT_PACE : clampPace(v); } catch { return FLOW_DEFAULT_PACE; } });
   const [flowBusy, setFlowBusy] = useState(false);
-  const [paceTick, setPaceTick] = useState(0);
   const [showPaceSheet, setShowPaceSheet] = useState(false);
   const [tempPace, setTempPace] = useState(FLOW_DEFAULT_PACE);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
@@ -264,10 +268,8 @@ const Rumble = () => {
   const matchIdRef = useRef(null);
   const lastOptionRef = useRef(null);
   const settleDoneRef = useRef(false);
-  const paceShownAtRef = useRef(0);
   const paceShownIndexRef = useRef(-1);
   const paceSkipForRef = useRef(-1);
-  const paceKeyRef = useRef('');
   // A poll that lands WHILE our own toggle is still in flight can carry the
   // pre-toggle snapshot; ignoring flow fields during the write prevents the
   // switch from flickering back off. The RPC response is the next truth.
@@ -346,15 +348,6 @@ const Rumble = () => {
   useEffect(() => { fetchHistory(); }, [fetchHistory]);
 
   // ---- arena state plumbing ---------------------------------------------
-  const streakOf = useCallback((rows) => {
-    let s = 0;
-    for (const r of rows || []) {
-      if (r?.skipped) continue;
-      s = r?.isCorrect ? s + 1 : 0;
-    }
-    return s;
-  }, []);
-
   const applyArenaState = useCallback((data) => {
     if (!data) return;
     setMyCard(cardFrom(data.myScore));
@@ -386,24 +379,23 @@ const Rumble = () => {
       stake: numOr(created.stake, ARENA_STAKE),
       practice: !!created.practice,
       escrowed: created.escrowed ?? 0,
+      course: created.course || selectedCourse,
     });
     setBlitzQuestions(questions);
     setBlitzIndex(0);
     setMyCard(EMPTY_CARD);
     setOppCard(EMPTY_CARD);
     setBlitzAnswers([]);
-    setDoubleArmed(false);
-    setDoubleUsed(false);
     setBlitzResult(null);
     setAchievements([]);
     setArenaReview(null);
     setOppDown(false);
     setBlitzTimeLeft(BLITZ_DURATION_MS);
     setFlowActive(false);
-    setFlowPace(FLOW_DEFAULT_PACE);
+    setFlowPace(preferredPace);
+    setFlowSecondsLeft(preferredPace);
     paceShownIndexRef.current = -1;
     paceSkipForRef.current = -1;
-    paceKeyRef.current = '';
     settleDoneRef.current = false;
     if (oppLabel) setOpponent(oppLabel);
 
@@ -545,7 +537,7 @@ const Rumble = () => {
   }, []);
 
   // ---- entry points -------------------------------------------------------
-  const enterArena = useCallback(() => goPhase('scholars', 'enter-arena'), [goPhase]);
+  const enterArena = useCallback(() => { ensureAudioRef?.current?.(); try { localStorage.setItem(COURSE_KEY, selectedCourse); } catch { /* ignore */ } goPhase('scholars', 'enter-arena'); }, [goPhase, selectedCourse]);
 
   // ONE failure path for every arena entry point. `arenaRpc` returns null when
   // the RPC itself fails (a missing/renamed signature surfaces as PGRST202) and
@@ -562,15 +554,16 @@ const Rumble = () => {
   // Practice vs a tutor. stake 0 / p_practice: the server forces it, so no
   // coins are held, no history row is written and no verified stat is recorded.
   const startVsBot = useCallback(async (botKey, botName) => {
+    try { ensureAudioRef.current?.(); } catch { /* ignore */ }
     setPhaseError(null);
     setFinding('bot');
     setOpponent(botName);
     goPhase('blitz-waiting', 'practice');
-    const res = await arenaCreateMatch({ stake: 0, bot: botKey, practice: true });
+    const res = await arenaCreateMatch({ stake: 0, bot: botKey, practice: true, course: selectedCourse });
     if (res?.matchId) { await adoptArena(res, botName); return; }
     if (res?.error === 'ALREADY_IN_MATCH' && res.matchId) { await resumeArena(res.matchId); return; }
     arenaFailure('practice', res, 'bots');
-  }, [arenaCreateMatch, adoptArena, resumeArena, goPhase, arenaFailure]);
+  }, [arenaCreateMatch, adoptArena, resumeArena, goPhase, arenaFailure, selectedCourse]);
 
   // Cancel is the ONLY exit while a stake is held. It ALWAYS leaves the
   // matchmaking queue first: the queued path used to call resetToBetting,
@@ -703,7 +696,7 @@ const Rumble = () => {
         return;
       }
 
-      const res = await arenaEnqueue({ stake: ARENA_STAKE });
+      const res = await arenaEnqueue({ stake: ARENA_STAKE, course: selectedCourse });
       if (stopped) return;
       if (res?.matchId) { await adoptArena(res); return; }
       if (res?.error === 'ALREADY_IN_MATCH' && res.matchId) { await resumeArena(res.matchId); return; }
@@ -808,10 +801,40 @@ const Rumble = () => {
       if (st?.startsAt && st?.endsAt) res = { ok: true, startsAt: st.startsAt, endsAt: st.endsAt };
     }
     if (!res?.startsAt || !res?.endsAt) { goPhase('blitz-waiting', 'start-deferred'); return; }
+    endTimeRef.current = Date.parse(res.endsAt);
+    setQuestionStatus(blitzQuestions.length ? 'READY' : 'LOADING');
+    if (blitzQuestions.length) { setDisplayedQNumber(1); preloadRef.current = blitzQuestions[1] || null; }
     setBlitzMatch((m) => ({ ...(m || {}), startsAt: res.startsAt, endsAt: res.endsAt }));
     setBlitzTimeLeft(Math.max(0, Date.parse(res.endsAt) - Date.now()));
     goPhase('blitz-play', 'clock-open');
-  }, [arenaStart, arenaState, goPhase]);
+  }, [arenaStart, arenaState, blitzQuestions, goPhase]);
+
+  const loadBoardWithRetry = useCallback(async () => {
+    const mid = blitzMatch?.matchId;
+    if (!mid) return;
+    setQuestionStatus('LOADING');
+    loadAttemptRef.current = 0;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      loadAttemptRef.current = attempt + 1;
+      try {
+        const st = await arenaState(mid);
+        const qs = st?.questions || [];
+        if (st?.ok && qs.length > 0) {
+          setBlitzQuestions(qs);
+          setBlitzIndex(0);
+          setDisplayedQNumber(1);
+          setQuestionStatus('READY');
+          preloadRef.current = qs[1] || null;
+          return;
+        }
+      } catch { /* retry below */ }
+      if (attempt < 2) {
+        setQuestionStatus('LOADING');
+        await new Promise((r) => setTimeout(r, 500));
+      }
+    }
+    setQuestionStatus('ERROR');
+  }, [arenaState, blitzMatch]);
 
   // 90s shared wall-clock + heartbeat.
   //
@@ -819,12 +842,24 @@ const Rumble = () => {
   // AND re-syncs the authoritative scorecard and the balance. Without it a
   // player on a slow connection would be forfeited while still playing.
   useEffect(() => {
+    if (phase !== 'blitz-play') return;
+    const missing = Number(blitzMatch?.questionCount) > 0 && blitzQuestions.length === 0;
+    if (missing && questionStatus === 'READY') loadBoardWithRetry();
+  }, [phase, blitzMatch, blitzQuestions, questionStatus, loadBoardWithRetry]);
+
+  useEffect(() => {
     if (phase !== 'blitz-play' || !blitzMatch?.endsAt) return;
-    const ends = Date.parse(blitzMatch.endsAt);
+    if (!endTimeRef.current) endTimeRef.current = Date.parse(blitzMatch.endsAt);
+    const ends = endTimeRef.current;
     const tick = () => {
       const remain = Math.max(0, ends - Date.now());
       setBlitzTimeLeft(remain);
-      if (remain <= 0) settleArena();
+      if (remain <= 0 && !settleDoneRef.current) {
+        settleDoneRef.current = true;
+        setQuestionStatus('FINISHED');
+        preloadRef.current = null;
+        setTimeout(() => settleArena(), 3000);
+      }
     };
     tick();
     const iv = setInterval(tick, 250);
@@ -893,7 +928,7 @@ const Rumble = () => {
   // other player is refunded - both decided server-side.
   const forfeitArena = useCallback(async () => {
     const mid = matchIdRef.current;
-    setForfeitOpen(false);
+    setForfeitArmed(false);
     if (!mid) return;
     const res = await arenaForfeit(mid);
     if (res?.ok) { settleDoneRef.current = true; await finishArena(res); }
@@ -931,9 +966,8 @@ const Rumble = () => {
         setBlitzIndex(next);
         setBlitzAnswers(mine.map((a) => ({
           index: a.index, correct: a.skipped ? null : !!a.isCorrect,
-          multiplier: a.multiplier, delta: a.points ?? 0, skipped: !!a.skipped,
+          delta: a.points ?? 0, skipped: !!a.skipped,
         })));
-        setDoubleUsed(mine.some((a) => a.multiplier === 2));
         setArenaReview(Array.isArray(st.review) ? st.review : null);
 
         if (st.status === 'active' && st.endsAt) {
@@ -959,94 +993,82 @@ const Rumble = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [meId]);
 
+
+
+  const advanceQuestion = useCallback(() => {
+    const next = blitzIndex + 1;
+    setUserAnswerState(null);
+    setSelectedOption(null);
+    if (next >= blitzQuestions.length) {
+      preloadRef.current = null;
+      return;
+    }
+    setBlitzIndex(next);
+    setDisplayedQNumber(next + 1);
+    setQuestionStatus('READY');
+    preloadRef.current = blitzQuestions[next + 1] || null;
+  }, [blitzIndex, blitzQuestions]);
+
+  const sendGradeInBackground = useCallback(async (params, isSkip, idx) => {
+    const key = `${params.matchId}:${idx}`;
+    if (sentGradesRef.current.has(key)) return;
+    sentGradesRef.current.add(key);
+    pendingGradesRef.current += 1;
+    const delays = [0, 1000, 2000, 4000];
+    for (let i = 0; i < delays.length; i += 1) {
+      if (delays[i]) await new Promise((r) => setTimeout(r, delays[i]));
+      try {
+        const res = await arenaAnswer(params);
+        if (res?.ok) {
+          setMyCard(cardFrom(res.myScore));
+          setBlitzAnswers((prev) => (prev.some((a) => a.index === idx) ? prev : [...prev, {
+            index: idx, correct: isSkip ? null : !!res.isCorrect,
+            delta: res.points ?? 0, skipped: isSkip,
+          }]));
+          pendingGradesRef.current -= 1;
+          return;
+        }
+      } catch { /* retry below */ }
+    }
+    pendingGradesRef.current -= 1;
+    console.warn('Arena grade failed after retries; keeping instant result.', key);
+  }, [arenaAnswer]);
+
   const blitzPick = useCallback(async (option) => {
     if (!blitzMatch || userAnswerState !== null) return;
+    if (questionStatus === 'LOADING' || questionStatus === 'ERROR' || questionStatus === 'FINISHED') return;
     if (blitzTimeLeft <= 0) return;
     const mid = blitzMatch.matchId;
     const idx = blitzIndex;
     const isSkip = option === null || option === undefined;
-    const armed = doubleArmed;
-
-    // The Double is consumed the MOMENT it is spent, so it can never leak into
-    // the next question. It is restored only if the submit itself failed and
-    // the question is still open.
-    setDoubleArmed(false);
+    setQuestionStatus('LOCKED');
     setUserAnswerState(isSkip ? 'timeout' : 'answered');
+    setSelectedOption(isSkip ? null : option);
     lastOptionRef.current = isSkip ? null : option;
-    setTxState('pending');
+    sendGradeInBackground({ matchId: mid, questionIndex: idx, selected: isSkip ? null : option, skipped: isSkip }, isSkip, idx);
+    setTimeout(() => { advanceQuestion(); }, FEEDBACK_MS);
+  }, [advanceQuestion, blitzMatch, blitzIndex, blitzTimeLeft, questionStatus, sendGradeInBackground, userAnswerState]);
 
-    let res = null;
-    try {
-      res = await arenaAnswer({
-        matchId: mid, questionIndex: idx,
-        selected: isSkip ? null : option, double: armed, skipped: isSkip,
-      });
-    } catch (err) {
-      console.warn('Arena answer failed:', err?.message);
-    }
-
-    if (!res?.ok) {
-      setUserAnswerState(null);
-      setTxState(null);
-      if (armed) setDoubleArmed(true);
-      return;
-    }
-
-    if (res.multiplier === 2) setDoubleUsed(true);
-
-    setMyCard(cardFrom(res.myScore));
-    setBlitzAnswers((prev) => [...prev, {
-      index: idx, correct: isSkip ? null : !!res.isCorrect,
-      multiplier: res.multiplier, delta: res.points ?? 0, skipped: isSkip,
-    }]);
-    if (res.botTurn) arenaTrace('bot-turn');
-
-    setTxState('done');
-    setTimeout(() => {
-      setUserAnswerState(null);
-      setTxState(null);
-      setBlitzIndex((i) => i + 1);
-      // Clear any armed Double again in case the timer raced the click.
-      setDoubleArmed(false);
-    }, res.replay ? 150 : 450);
-  }, [blitzMatch, blitzIndex, blitzTimeLeft, userAnswerState, doubleArmed, arenaAnswer]);
-
-  // ---- Flow State: ring lifetime + exactly-once auto-skip ------------------
-  // The deadline is wall-clock and starts when a question is first shown (or
-  // the moment Flow is switched on). The ring is per-player: the opponent's
-  // answers, pace and toggles are never read here.
-  useEffect(() => {
-    if (phase !== 'blitz-play') return;
-    const key = `${flowActive ? 'on' : 'off'}:${blitzIndex}`;
-    if (paceKeyRef.current === key) return;
-    paceKeyRef.current = key;
-    paceShownIndexRef.current = blitzIndex;
-    paceShownAtRef.current = Date.now();
-    setPaceTick((n) => n + 1);
-  }, [phase, flowActive, blitzIndex]);
-
-  // Re-render the ring while it is running. The interval does NOT decide the
-  // skip; it only redraws, so a throttled background tab cannot add time.
+  // ---- Flow State: spec countdown ---------------------------------------
   useEffect(() => {
     if (phase !== 'blitz-play' || !flowActive) return undefined;
-    const id = setInterval(() => setPaceTick((n) => n + 1), 100);
-    return () => clearInterval(id);
-  }, [phase, flowActive]);
-
-  useEffect(() => {
-    if (phase !== 'blitz-play' || !flowActive) return undefined;
-    if (userAnswerState !== null || txState === 'pending') return undefined;
-    if (paceShownIndexRef.current !== blitzIndex) return undefined;
-    // One auto-skip per question. If the submit fails the guard stays armed, so
-    // a dead connection cannot produce a skip loop; the player can still tap.
-    if (paceSkipForRef.current === blitzIndex) return undefined;
-    const left = flowPace * 1000 - (Date.now() - paceShownAtRef.current);
-    if (left > 0) return undefined;
-    paceSkipForRef.current = blitzIndex;
-    arenaTrace('flow-auto-skip', { index: blitzIndex, pace: flowPace });
-    blitzPick(null);
-    return undefined;
-  }, [phase, flowActive, flowPace, blitzIndex, userAnswerState, txState, paceTick, blitzPick]);
+    if (questionStatus !== 'READY') return undefined;
+    flowDeadlineRef.current = Date.now() + flowPace * 1000;
+    setRingNoTransition(true);
+    setFlowSecondsLeft(flowPace);
+    requestAnimationFrame(() => setTimeout(() => setRingNoTransition(false), 0));
+    const iv = setInterval(() => {
+      const left = Math.ceil((flowDeadlineRef.current - Date.now()) / 1000);
+      setFlowSecondsLeft(left);
+      if (left <= 0) {
+        if (paceSkipForRef.current !== blitzIndex) {
+          paceSkipForRef.current = blitzIndex;
+          blitzPick(null);
+        }
+      }
+    }, 250);
+    return () => clearInterval(iv);
+  }, [phase, flowActive, flowPace, questionStatus, blitzIndex, blitzPick]);
 
   const toggleFlow = useCallback(async () => {
     const mid = matchIdRef.current || blitzMatch?.matchId;
@@ -1059,8 +1081,6 @@ const Rumble = () => {
     // sends a null pace, which leaves the stored pace untouched server-side.
     if (next) setFlowPace(preferredPace);
     paceShownIndexRef.current = blitzIndex;
-    paceShownAtRef.current = Date.now();
-    setPaceTick((n) => n + 1);
     try {
       const res = await arenaFlow(mid, next, next ? preferredPace : null, flowRequestId());
       if (!res?.ok) {
@@ -1090,17 +1110,58 @@ const Rumble = () => {
   const savePace = useCallback(() => {
     if (flowBusy) return;
     setPreferredPace(tempPace);
+    try { localStorage.setItem(FLOW_PACE_KEY, String(tempPace)); } catch { /* ignore */ }
     setShowPaceSheet(false);
   }, [flowBusy, tempPace]);
 
-  const paceRemainingMs = useMemo(() => {
-    if (!flowActive || phase !== 'blitz-play') return flowPace * 1000;
-    if (paceShownIndexRef.current !== blitzIndex) return flowPace * 1000;
-    return Math.max(0, flowPace * 1000 - (Date.now() - paceShownAtRef.current));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [flowActive, flowPace, phase, blitzIndex, paceTick]);
-
-  // ---- resets -------------------------------------------------------------
+  // ---- Flow sound: tick (off) / ambient pad (on), gated by mute ----------
+  const stopAmbient = useCallback(() => {
+    const nodes = ambientNodesRef.current;
+    if (!nodes) return;
+    try {
+      const now = audioCtxRef.current.currentTime;
+      nodes.gain.gain.cancelScheduledValues(now);
+      nodes.gain.gain.setTargetAtTime(0, now, 0.3);
+      setTimeout(() => { try { nodes.oscs.forEach((o) => { try { o.stop(); } catch { /* ignore */ } try { o.disconnect(); } catch { /* ignore */ } }); nodes.gain.disconnect(); } catch { /* ignore */ } }, 1000);
+    } catch { /* ignore */ }
+    ambientNodesRef.current = null;
+  }, []);
+  const ensureAudio = useCallback(async () => {
+    try {
+      if (!audioCtxRef.current) audioCtxRef.current = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtxRef.current.state === 'suspended') await audioCtxRef.current.resume();
+    } catch { /* ignore */ }
+  }, []);
+  useEffect(() => {
+    if (phase !== 'blitz-play') { if (ambientNodesRef.current) stopAmbient(); return undefined; }
+    if (!soundEnabled) { if (ambientNodesRef.current) stopAmbient(); return undefined; }
+    if (flowActive) {
+      ensureAudio().then(() => {
+        if (ambientNodesRef.current) return;
+        try {
+          const ctx = audioCtxRef.current;
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0, ctx.currentTime);
+          gain.gain.linearRampToValueAtTime(0.04, ctx.currentTime + 2);
+          gain.connect(ctx.destination);
+          const oscs = [196, 294, 392].map((f) => { const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f; o.connect(gain); o.start(); return o; });
+          ambientNodesRef.current = { gain, oscs };
+        } catch { /* ignore */ }
+      });
+      return () => { if (ambientNodesRef.current) stopAmbient(); };
+    }
+    const iv = setInterval(() => {
+      try {
+        const ctx = audioCtxRef.current;
+        if (!ctx) return;
+        const o = ctx.createOscillator(); const g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = 900; g.gain.setValueAtTime(0.05, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
+        o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.06);
+      } catch { /* ignore */ }
+    }, 1000);
+    return () => clearInterval(iv);
+  }, [phase, soundEnabled, flowActive, ensureAudio, stopAmbient]);
+  ensureAudioRef.current = ensureAudio;
   const clearMatch = useCallback(() => {
     matchIdRef.current = null;
     settleDoneRef.current = false;
@@ -1113,22 +1174,23 @@ const Rumble = () => {
     setMyCard(EMPTY_CARD);
     setOppCard(EMPTY_CARD);
     setBlitzAnswers([]);
-    setDoubleArmed(false);
-    setDoubleUsed(false);
     setOppDown(false);
-    setForfeitOpen(false);
+    setForfeitArmed(false);
     setUserAnswerState(null);
-    setTxState(null);
     setBlitzTimeLeft(BLITZ_DURATION_MS);
     setFlowActive(false);
     setFlowPace(FLOW_DEFAULT_PACE);
     setFlowBusy(false);
     flowBusyRef.current = false;
-    paceShownAtRef.current = 0;
     paceShownIndexRef.current = -1;
     paceSkipForRef.current = -1;
-    paceKeyRef.current = '';
     lastOptionRef.current = null;
+    preloadRef.current = null;
+    sentGradesRef.current = new Set();
+    endTimeRef.current = 0;
+    setQuestionStatus('READY');
+    setSelectedOption(null);
+    setDisplayedQNumber(0);
     try { sessionStorage.removeItem(ACTIVE_ARENA_KEY); } catch { /* ignore */ }
   }, []);
 
@@ -1147,6 +1209,9 @@ const Rumble = () => {
   }, [clearMatch, goPhase]);
 
   // ---- derived ------------------------------------------------------------
+  const myName = (userProfile?.identityName || 'YOU').toUpperCase();
+  const oppName = blitzMatch?.practice ? `${opponent} · TUTOR` : String(opponent || 'THE HOUSE').toUpperCase();
+  const courseName = blitzMatch?.course ? `${String(blitzMatch.course).toUpperCase()} · ` : '';
   const boardSize = Number(blitzMatch?.questionCount) || 0;
 
   // "All questions answered" must never fire on a board that has not loaded.
@@ -1155,7 +1220,6 @@ const Rumble = () => {
   // panel at 0 seen / 0 right. The guard is the total being greater than zero
   // AND the SERVER-REPORTED graded count reaching it.
   const allAnswered = boardSize > 0 && myCard.answers >= boardSize;
-  const boardMissing = boardSize > 0 && blitzQuestions.length === 0;
 
   const fmtBlitzTime = (ms) => {
     const s = Math.ceil((ms || 0) / 1000);
@@ -1163,7 +1227,6 @@ const Rumble = () => {
     return `${m}:${String(s % 60).padStart(2, '0')}`;
   };
 
-  const streak = useMemo(() => streakOf(blitzAnswers), [blitzAnswers, streakOf]);
   const reviewList = useMemo(() => (Array.isArray(arenaReview) ? arenaReview : []), [arenaReview]);
 
   // The result screen's scorecard comes from the SERVER's breakdown - one shape
@@ -1197,7 +1260,6 @@ const Rumble = () => {
       .map((a) => ({
         index: a.index,
         question: blitzQuestions[a.index]?.question ?? '…',
-        multiplier: a.multiplier,
       }));
   }, [reviewList, blitzAnswers, blitzQuestions]);
 
@@ -1206,14 +1268,17 @@ const Rumble = () => {
   // =======================================================================
   // RENDER
   // =======================================================================
+  const isMatch = phase === 'blitz-play';
   return (
-    <div className="min-h-screen bg-slate-950 text-white relative overflow-hidden">
+    <div className={isMatch ? "bg-[#0a0f1f] text-white relative" : "min-h-screen bg-slate-950 text-white relative overflow-hidden"}>
+      {!isMatch && (
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-purple-600/10 blur-[150px] rounded-full" />
         <div className="absolute bottom-0 left-0 w-80 h-80 bg-amber-500/8 blur-[120px] rounded-full" />
       </div>
+      )}
 
-      <div className="relative z-10 max-w-2xl mx-auto px-4 pt-10 pb-32">
+      <div className={isMatch ? "relative z-10 w-full" : "relative z-10 max-w-2xl mx-auto px-4 pt-10 pb-32"}>
         {/* The ?challenge= handoff. Shown on the two screens a player can be
             sitting on right after the hub sends them here. When they accept,
             handoffTarget goes null by itself because the invite stops being
@@ -1252,7 +1317,7 @@ const Rumble = () => {
             </TutorialTip>
           </div>
         )}
-        <div className="flex items-center justify-between mb-10">
+        {!isMatch && <div className="flex items-center justify-between mb-10">
           {showBack ? (
             <button onClick={handleBack} className="flex items-center gap-2 text-slate-400 hover:text-white transition-colors font-bold text-sm px-4 py-2 bg-white/5 rounded-2xl active:scale-95">
               <ChevronLeft size={18} /> {backStep ? backStep.label : 'Back'}
@@ -1267,7 +1332,7 @@ const Rumble = () => {
             <Star size={16} className="text-amber-400" fill="currentColor" />
             <span className="text-amber-400 font-black text-sm tabular-nums">{smartCoins.toLocaleString()} SC</span>
           </div>
-        </div>
+        </div>}
 
         <AnimatePresence mode="wait">
           {/* ============================================================
@@ -1372,17 +1437,6 @@ const Rumble = () => {
               {/* Flow pace is chosen HERE, before the match. It is a per-player
                   aid: it only auto-skips YOUR unanswered question, never touches
                   the shared clock, and is never imposed on the opponent. */}
-              <div className="flex justify-center">
-                <button
-                  onClick={openPaceSheet}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-500/15 border border-indigo-400/40 text-indigo-200 font-black uppercase tracking-widest text-[10px] shadow-lg shadow-indigo-500/10 active:scale-95 transition-all"
-                  aria-label="Change Flow State pace"
-                >
-                  <Zap size={12} fill="currentColor" />
-                  <span>FLOW STATE · {preferredPace} s</span>
-                </button>
-              </div>
-
               {!canAffordStake ? (
                 <div className="rounded-[2rem] p-6 bg-amber-500/10 border border-amber-500/30 text-center space-y-4">
                   <div className="text-4xl">🪙</div>
@@ -1396,10 +1450,30 @@ const Rumble = () => {
                 </div>
               ) : (
                 <>
+                  <p className="text-center text-[12px] font-medium" style={{ color: 'rgba(255,255,255,.65)' }}>Pick the course for this duel. Questions come only from it.</p>
+                  <div className="flex flex-col" style={{ gap: '8px' }} role="radiogroup" aria-label="Course">
+                    {COURSES.map((c) => {
+                      const sel = selectedCourse === c;
+                      return (
+                        <button key={c} type="button" role="radio" aria-checked={sel}
+                          onClick={() => { setSelectedCourse(c); try { localStorage.setItem(COURSE_KEY, c); } catch { /* ignore */ } }}
+                          className="w-full flex items-center justify-between rounded-xl border text-left"
+                          style={{ minHeight: '48px', fontSize: '14px', padding: '0 14px', border: sel ? '1px solid #4fd8e8' : '1px solid rgba(255,255,255,.15)', background: sel ? 'rgba(79,216,232,.14)' : 'rgba(255,255,255,.05)', touchAction: 'manipulation', userSelect: 'none' }}>
+                          <span>{c}</span>
+                          {sel && <span aria-hidden="true">✓</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <button type="button" onClick={openPaceSheet}
+                    className="w-full flex items-center justify-between rounded-xl border border-white/10 bg-white/5"
+                    style={{ height: '46px', padding: '0 14px', fontSize: '14px', touchAction: 'manipulation', userSelect: 'none' }}>
+                    <span>Flow State · {preferredPace}s</span><span aria-hidden="true">›</span>
+                  </button>
                   <button onClick={enterArena} disabled={!canAffordStake}
                     className="w-full py-7 rounded-[2rem] bg-gradient-to-r from-indigo-600 to-purple-600 font-black uppercase tracking-[0.25em] text-sm shadow-2xl shadow-indigo-500/30 active:scale-[0.98] transition-all disabled:opacity-30 disabled:pointer-events-none flex flex-col items-center gap-2"
                   >
-                    <span className="flex items-center gap-3"><Zap size={18} fill="currentColor" /> Enter Arena</span>
+                    <span className="flex items-center gap-3"><Zap size={18} fill="currentColor" /> Enter arena · {selectedCourse}</span>
                     <span className="text-[10px] tracking-[0.2em] text-white/60 font-bold">{ARENA_STAKE} SC stake · real scholars</span>
                   </button>
 
@@ -1425,7 +1499,7 @@ const Rumble = () => {
               </button>
               <div>
                 <h2 className="text-2xl font-black uppercase tracking-tight">Practise vs a bot</h2>
-                <p className="text-slate-400 font-medium mt-1 text-sm">Same 40-question board, same clock, same scoring and Double. No coins.</p>
+                <p className="text-slate-400 font-medium mt-1 text-sm">Same 40-question board, same clock, same scoring. No coins.</p>
               </div>
               <div className="space-y-3">
                 {BOT_OPPONENTS.map((b) => (
@@ -1670,6 +1744,7 @@ const Rumble = () => {
                 <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping" />
                 <span className="text-sm font-bold animate-pulse">Finding your opponent…</span>
               </div>
+              <p className="text-[20px] font-semibold" style={{ color: '#f5a524' }}>{selectedCourse}</p>
               <motion.div key={opponent} initial={{ scale: 1.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.3 }}
                 className="text-2xl font-black flex items-center gap-2"
               >
@@ -1696,6 +1771,7 @@ const Rumble = () => {
               <motion.div key={countdown} initial={{ scale: 1.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.4 }}
                 className="text-[120px] font-black text-white leading-none" style={{ textShadow: '0 0 60px rgba(139,92,246,0.8)' }}
               >{countdown}</motion.div>
+              <p className="text-[20px] font-semibold" style={{ color: '#f5a524' }}>{selectedCourse}</p>
               <div className="flex items-center gap-2 text-indigo-300 font-bold text-sm">
                 {finding === 'bot' ? <Shield size={16} /> : <User size={16} />} vs {opponent}
               </div>
@@ -1703,155 +1779,107 @@ const Rumble = () => {
             </motion.div>
           )}
 
-          {/* ---- the duel ------------------------------------------------ */}
+          {/* ---- the duel: one screen, no scrolling ---------------------- */}
           {phase === 'blitz-play' && blitzMatch && (
-            <motion.div key="blitz-play" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="space-y-5">
-              <div className="flex justify-between items-center bg-white/5 border border-white/10 p-4 rounded-2xl">
+            <motion.div key="blitz-play" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              className="flex flex-col w-full"
+              style={{ height: '100dvh', gap: '8px', paddingTop: 'max(10px, env(safe-area-inset-top))', paddingLeft: '14px', paddingRight: '14px', paddingBottom: 'max(10px, env(safe-area-inset-bottom))', maxWidth: '480px', margin: '0 auto', overflow: 'hidden', background: flowActive ? (flowPace <= 4 ? '#5a2216' : flowPace <= 7 ? '#0e4a5e' : '#3b2f73') : '#0a0f1f', transition: 'background-color .3s linear' }}>
+              <style>{`@media (prefers-reduced-motion: reduce){*{-webkit-transition:none!important;animation:none!important}} .matchbtn:active{filter:brightness(1.4)} .matchbtn:focus-visible{outline:2px solid #4fd8e8;outline-offset:2px}`}</style>
+              <header className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3 shrink-0"
+                style={{ height: '46px', padding: '0 12px' }}>
                 <div className="flex flex-col min-w-0">
-                  <div className="flex items-center gap-2">
-                    <Zap className="text-amber-500 animate-pulse" size={18} fill="currentColor" />
-                    <span className="text-xs font-black uppercase tracking-widest text-amber-500">BLITZ DUEL</span>
-                  </div>
-                  <span className="text-[10px] text-white/40 font-bold uppercase tracking-widest mt-1">
-                    Q {Math.min(blitzIndex + 1, boardSize)}/{boardSize}
-                    {blitzMatch.practice ? ' · practice · no coins' : ` · ${blitzMatch.stake} SC held in escrow`}
-                  </span>
+                  <span className="text-[12px] font-semibold" style={{ color: '#f5a524', letterSpacing: '.06em' }}>BLITZ DUEL</span>
+                  <span className="text-[11px]" style={{ color: 'rgba(255,255,255,.65)' }}>{courseName}Q{displayedQNumber || Math.min(blitzIndex + 1, boardSize)} · {blitzMatch.stake} SC</span>
                 </div>
-                <div className={`font-black tabular-nums text-2xl ${blitzTimeLeft <= 10000 ? 'text-red-400 animate-pulse' : 'text-white'}`}>
-                  {fmtBlitzTime(blitzTimeLeft)}
-                </div>
-              </div>
-
-              {/* Flow State — YOUR rhythm. It never pauses or extends the shared
-                  90s clock; it only auto-skips YOUR unanswered question (0 pts)
-                  once the ring runs out. The pace was chosen on the picker and
-                  is server-validated (3-12s); here it is shown, not edited. */}
-              <div className={`rounded-2xl border p-3.5 transition-all ${flowActive ? 'bg-indigo-500/10 border-indigo-400/40' : 'bg-white/[0.03] border-white/10'}`}>
-                <div className="flex items-center justify-between gap-3">
-                  <button onClick={toggleFlow} disabled={flowBusy}
-                    className="flex items-center gap-2 text-left active:scale-95 transition-all disabled:opacity-50">
-                    <span className={`w-9 h-5 rounded-full p-0.5 transition-colors ${flowActive ? 'bg-indigo-500' : 'bg-white/15'}`}>
-                      <span className={`block w-4 h-4 rounded-full bg-white transition-transform ${flowActive ? 'translate-x-4' : ''}`} />
-                    </span>
-                    <span className="text-[10px] font-black uppercase tracking-widest text-white/70">Flow State</span>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button type="button" onClick={toggleSound} aria-label={soundEnabled ? 'Mute sound' : 'Unmute sound'} aria-pressed={!!soundEnabled}
+                    className="matchbtn flex items-center justify-center rounded-lg border border-white/15 text-white/80"
+                    style={{ width: '36px', height: '36px', touchAction: 'manipulation', userSelect: 'none' }}>
+                    {soundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
                   </button>
-                  <span className="rounded-full bg-white/5 px-2.5 py-1 text-[10px] font-black tabular-nums text-white/50">
-                    {flowActive ? `${flowPace}s pace` : `off · ${preferredPace}s set`}
-                  </span>
+                  <span className="text-[20px] font-semibold tabular-nums" aria-label={`${fmtBlitzTime(blitzTimeLeft)} remaining`} style={{ visibility: flowActive ? 'hidden' : 'visible' }}>{fmtBlitzTime(blitzTimeLeft)}</span>
                 </div>
-                {flowActive && (
-                  <div className="mt-2.5">
-                    <div className="h-1 rounded-full bg-white/10 overflow-hidden">
-                      <div className="h-full bg-indigo-400 transition-[width] duration-100 ease-linear"
-                        style={{ width: `${Math.max(0, Math.min(100, (paceRemainingMs / (flowPace * 1000)) * 100))}%` }} />
+              </header>
+
+              <div className="grid grid-cols-2 shrink-0 items-center justify-center" style={{ height: '76px', gap: '8px' }}>
+                {flowActive ? (
+                  <div className="col-span-2 flex items-center justify-center" style={{ height: '76px' }}>
+                    <div className="relative" style={{ width: '64px', height: '64px' }}>
+                      <svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label={`${flowSecondsLeft} seconds left`}>
+                        <circle cx="32" cy="32" r="27" fill="none" stroke="rgba(255,255,255,.22)" strokeWidth="5" />
+                        <circle cx="32" cy="32" r="27" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeDasharray="169.6" transform="rotate(-90 32 32)"
+                          style={{ strokeDashoffset: 169.6 * (1 - Math.max(0, Math.min(flowSecondsLeft, flowPace)) / flowPace), transition: ringNoTransition ? 'none' : 'stroke-dashoffset 1s linear' }} />
+                      </svg>
+                      <span className="absolute inset-0 flex items-center justify-center text-[20px] font-semibold tabular-nums">{flowSecondsLeft}</span>
                     </div>
-                    <p className="mt-1.5 text-[9px] font-bold uppercase tracking-widest text-white/30">
-                      {userAnswerState
-                        ? 'Answer sent — the ring resets on the next question'
-                        : `Auto-skip in ${(paceRemainingMs / 1000).toFixed(1)}s`}
-                    </p>
                   </div>
+                ) : (
+                  <>
+                    <ScoreCard title={myName} card={myCard} tone="you" />
+                    <ScoreCard title={oppName} card={oppCard} tone="opp" />
+                  </>
                 )}
               </div>
 
-              {oppDown && (
-                <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30">
-                  <AlertCircle size={16} className="text-amber-400 shrink-0 animate-pulse" />
-                  <p className="text-xs font-bold text-amber-200 leading-snug">
-                    {opponent} lost connection. They have {graceSeconds}s to come back — if they don't, they forfeit and your stake is refunded.
-                  </p>
-                </div>
-              )}
-
-              <div className="grid grid-cols-2 gap-3">
-                <ScoreCard title="You" card={myCard} tone="you" sub={streak >= 2 ? `🔥 ${streak}` : null} />
-                <ScoreCard title={blitzMatch.practice ? `${opponent} · tutor` : opponent} card={oppCard} tone="opp" sub={oppDown ? 'Disconnected' : null} />
-              </div>
-
-              {boardMissing ? (
-                <div className="text-center p-8 rounded-[2rem] bg-white/5 border border-white/10 space-y-3">
-                  <AlertCircle size={28} className="mx-auto text-amber-400" />
-                  <p className="font-black">The question board did not load</p>
-                  <p className="text-slate-400 text-sm font-medium">
-                    The match is still live and your stake is safe. Refresh to rejoin it.
-                  </p>
-                  <button onClick={() => window.location.reload()}
-                    className="mt-2 px-6 py-3 rounded-2xl bg-white/10 font-black uppercase tracking-widest text-xs active:scale-95 transition-all">
-                    Refresh
-                  </button>
+              {questionStatus === 'LOADING' ? (
+                <p className="text-center text-[12px] font-medium" style={{ color: 'rgba(255,255,255,.65)', padding: '20px 12px' }}>
+                  {loadAttemptRef.current > 1 ? "Couldn't load the question. Retrying…" : 'Loading question…'}
+                </p>
+              ) : questionStatus === 'ERROR' ? (
+                <div className="text-center rounded-xl bg-white/5 border border-white/10 space-y-3" style={{ padding: '16px 12px' }}>
+                  <p className="text-[12px] font-semibold">Couldn't load the question. Check your connection.</p>
+                  <button type="button" onClick={loadBoardWithRetry} className="matchbtn mt-2 px-6 py-3 rounded-2xl bg-white/10 font-black uppercase tracking-widest text-[12px]" style={{ touchAction: 'manipulation', userSelect: 'none' }}>Retry</button>
                 </div>
               ) : allAnswered ? (
-                <div className="text-center p-8 rounded-[2rem] bg-white/5 border border-white/10 space-y-2">
+                <div className="text-center rounded-xl bg-white/5 border border-white/10 space-y-2" style={{ padding: '16px 12px' }}>
                   <Trophy size={28} className="mx-auto text-amber-400" />
-                  <p className="font-black text-lg">All questions answered</p>
-                  <p className="text-slate-400 text-sm font-medium">The clock decides the rest — your opponent is still racing.</p>
+                  <p className="text-[15px] font-semibold">All questions answered</p>
+                  <p className="text-slate-400 text-[12px] font-medium">The clock decides the rest — your opponent is still racing.</p>
                 </div>
               ) : (
                 <>
-                  <div className="text-center p-6 bg-gradient-to-br from-slate-900 to-slate-950 rounded-[2rem] border border-white/10 shadow-2xl">
-                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-2">
-                      Question {Math.min(blitzIndex + 1, boardSize)} of {boardSize}
-                    </p>
-                    <h2 className="text-2xl font-black leading-snug">{blitzQuestions[blitzIndex]?.question ?? '…'}</h2>
+                  <div className="text-center rounded-xl bg-white/5 border border-white/10" style={{ padding: '8px 12px' }}>
+                    <p className="text-[11px] font-semibold uppercase" style={{ letterSpacing: '.08em', color: 'rgba(255,255,255,.6)' }}>QUESTION {displayedQNumber || 1}</p>
+                    <h2 className="font-semibold leading-snug" style={{ fontSize: (blitzQuestions[blitzIndex]?.question?.length || 0) > 90 ? '14px' : '15px', lineHeight: 1.3 }}>{blitzQuestions[blitzIndex]?.question}</h2>
                   </div>
 
-                  {/* Double sits with the options, not detached above them. It is
-                      consumed by the very next submit and can never carry over. */}
-                  {!doubleUsed && (
-                    <button onClick={() => setDoubleArmed((a) => !a)}
-                      className={`w-full py-2.5 rounded-2xl border-2 transition-all font-black text-xs flex items-center justify-center gap-2 ${doubleArmed ? 'bg-amber-500/20 border-amber-500 text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.3)]' : 'bg-white/5 border-white/10 text-white/50 hover:border-white/30'}`}>
-                      <Zap size={14} fill={doubleArmed ? 'currentColor' : 'none'} />
-                      {doubleArmed ? 'Double armed ×2 — tap to cancel' : 'Double — one answer ×2 (once per duel)'}
-                    </button>
-                  )}
-
-                  <div className="grid grid-cols-1 gap-3">
+                  <div className="grid grid-cols-1" style={{ gap: '6px' }}>
                     {(blitzQuestions[blitzIndex]?.options || []).map((opt, idx) => {
+                      const isSelected = selectedOption === opt && questionStatus === 'LOCKED';
                       let btnState = 'bg-white/5 border-white/10 hover:bg-white/10';
-                      if (userAnswerState) {
-                        btnState = lastOptionRef.current === opt
-                          ? 'bg-amber-500/25 border-amber-500 text-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.25)]'
-                          : 'bg-white/5 border-white/5 text-white/30 opacity-50';
+                      if (questionStatus === 'LOCKED' && isSelected) {
+                        btnState = '';
+                      } else if (questionStatus === 'LOCKED') {
+                        btnState = 'bg-white/5 border-white/5 text-white/30 opacity-50';
                       }
                       return (
-                        <button key={idx} disabled={userAnswerState !== null} onClick={() => blitzPick(opt)}
-                          className={`w-full p-5 rounded-2xl border transition-all text-left font-bold ${btnState}`}
-                        >
+                        <button key={idx} disabled={questionStatus !== 'READY'} onClick={() => blitzPick(opt)}
+                          className={`matchbtn w-full rounded-xl border text-left font-medium ${btnState}`}
+                          style={isSelected ? { minHeight: '44px', fontSize: '14px', padding: '0 14px', touchAction: 'manipulation', userSelect: 'none', border: '1px solid #4fd8e8', background: 'rgba(79,216,232,.14)' } : { minHeight: '44px', fontSize: '14px', padding: '0 14px', touchAction: 'manipulation', userSelect: 'none' }}>
                           {opt}
                         </button>
                       );
                     })}
                   </div>
 
-                  {userAnswerState === null && (
-                    <button onClick={() => blitzPick(null)}
-                      className="w-full p-3.5 rounded-2xl bg-white/5 border border-white/10 text-white/40 font-bold text-xs uppercase tracking-widest hover:text-white/70 hover:border-white/25 flex items-center justify-center gap-2 active:scale-95 transition-all">
-                      <SkipForward size={14} /> Skip (0 pts)
+                  <div className="flex" style={{ gap: '8px', marginTop: 'auto' }}>
+                    <button type="button" onClick={() => blitzPick(null)} disabled={questionStatus !== 'READY'}
+                      className="matchbtn border text-white uppercase disabled:opacity-40"
+                      style={{ flex: 1, height: '40px', borderRadius: '20px', border: '1px solid rgba(255,255,255,.3)', background: 'transparent', fontSize: '12px', fontWeight: 600, letterSpacing: '.04em', lineHeight: 1.15, padding: '0 8px', textAlign: 'center', touchAction: 'manipulation', userSelect: 'none' }}>
+                      SKIP (0 PTS)
                     </button>
-                  )}
-                  {txState === 'pending' && <p className="text-center text-xs text-amber-400 font-bold animate-pulse">Grading…</p>}
+                    <button type="button" onClick={toggleFlow} disabled={flowBusy}
+                      className="matchbtn uppercase disabled:opacity-40"
+                      style={{ flex: 1.25, height: '40px', borderRadius: '20px', border: '1px solid #4fd8e8', color: '#4fd8e8', background: 'transparent', fontSize: '12px', fontWeight: 600, letterSpacing: '.04em', lineHeight: 1.15, padding: '0 8px', textAlign: 'center', touchAction: 'manipulation', userSelect: 'none' }}>
+                      {flowActive ? 'DEACTIVATE FLOW STATE' : 'ACTIVATE FLOW'}
+                    </button>
+                  </div>
 
-                  <button onClick={() => setForfeitOpen(true)}
-                    className="w-full p-3 rounded-2xl bg-red-500/5 border border-red-500/20 text-red-400/70 font-bold text-[10px] uppercase tracking-widest hover:bg-red-500/10 hover:text-red-300 active:scale-95 transition-all">
-                    Forfeit — lose your {blitzMatch.stake} SC stake
+                  <button type="button" onClick={() => { if (forfeitArmed) { forfeitArena(); } else { setForfeitArmed(true); setTimeout(() => setForfeitArmed(false), 3000); } }}
+                    className="shrink-0"
+                    style={{ height: '32px', background: 'transparent', border: 'none', color: 'rgba(255,255,255,.55)', fontSize: '12px', textDecoration: 'underline', textUnderlineOffset: '3px', touchAction: 'manipulation', userSelect: 'none' }}>
+                    {forfeitArmed ? 'Tap again to forfeit and lose 2 SC' : 'Forfeit'}
                   </button>
-
-                  {forfeitOpen && (
-                    <div className="rounded-2xl p-5 bg-red-500/10 border border-red-500/30 space-y-3">
-                      <div className="flex items-start gap-2">
-                        <AlertCircle size={18} className="text-red-400 shrink-0 mt-0.5" />
-                        <p className="text-sm text-white/70 font-medium leading-snug">
-                          Forfeit now? Your <span className="text-red-300 font-black">{blitzMatch.stake} SC</span> stake is lost and {opponent} is refunded theirs. This cannot be undone.
-                        </p>
-                      </div>
-                      <div className="grid grid-cols-2 gap-3">
-                        <button onClick={() => setForfeitOpen(false)}
-                          className="py-3 rounded-2xl bg-white/10 font-black uppercase tracking-widest text-xs hover:bg-white/15 active:scale-95 transition-all">Keep playing</button>
-                        <button onClick={forfeitArena}
-                          className="py-3 rounded-2xl bg-red-600 font-black uppercase tracking-widest text-xs shadow-lg shadow-red-500/30 active:scale-95 transition-all">Forfeit</button>
-                      </div>
-                    </div>
-                  )}
                 </>
               )}
             </motion.div>
@@ -1950,7 +1978,7 @@ const Rumble = () => {
                           <p className="font-bold text-white/90 leading-snug">Q{rv.index + 1}. {rv.question ?? '…'}</p>
                           <div className="mt-1.5 space-y-1 text-xs">
                             <p className={rv.skipped ? 'text-white/40 font-bold' : rv.isCorrect ? 'text-emerald-300 font-bold' : 'text-red-300 font-bold'}>
-                              {rv.skipped ? 'Skipped · 0 pts' : rv.isCorrect ? `Correct · ${rv.points} pt${rv.points === 1 ? '' : 's'}${rv.multiplier === 2 ? ' (doubled)' : ''}` : `Incorrect · 0 pts${rv.multiplier === 2 ? ' (doubled, still 0)' : ''}`}
+                              {rv.skipped ? 'Skipped · 0 pts' : rv.isCorrect ? `Correct · ${rv.points} pt${rv.points === 1 ? '' : 's'}` : 'Incorrect · 0 pts'}
                             </p>
                             {rv.selected && !rv.isCorrect && <p className="text-white/40 font-medium">Your answer: {rv.selected}</p>}
                             {rv.correctAnswer && !rv.isCorrect && !rv.skipped && <p className="text-emerald-200 font-bold">Correct answer: {rv.correctAnswer}</p>}
@@ -1991,52 +2019,40 @@ const Rumble = () => {
         </AnimatePresence>
       </div>
 
-      <Modal isOpen={showPaceSheet} onClose={() => setShowPaceSheet(false)} label="Flow State pace" variant="bottom">
-        <div className="p-5 space-y-5">
+      <Modal isOpen={showPaceSheet} onClose={() => setShowPaceSheet(false)} label="Flow State" variant="bottom">
+        <div className="p-5 space-y-5" style={{ background: '#141b34' }}>
           <div className="flex items-center justify-between">
-            <div>
-              <p className="text-[10px] font-black uppercase tracking-widest text-indigo-300 flex items-center gap-2">
-                <Zap size={12} fill="currentColor" /> Flow State pace
-              </p>
-              <p className="text-lg font-black text-slate-900 dark:text-white mt-1">Auto-skip your unanswered question</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Applies to Enter Arena and Practise vs a bot</p>
-            </div>
+            <p className="text-[14px] font-semibold">Flow State</p>
             <button
               onClick={() => setShowPaceSheet(false)}
-              className="p-2 rounded-full bg-slate-100 dark:bg-slate-700"
+              className="p-2 rounded-full bg-white/10"
               aria-label="Close"
             >
               <X size={16} />
             </button>
           </div>
+          <p className="text-[12px]" style={{ color: 'rgba(255,255,255,.75)' }}>Flow State removes distractions. The player cards and match clock hide, a countdown ring shows your pace, and a question auto-skips for 0 points when the ring reaches zero. The match clock keeps running. Set your pace now: it locks when the match starts.</p>
           <div className="space-y-3">
-            <div className="flex items-baseline justify-between">
-              <span className="text-sm font-bold text-slate-600 dark:text-slate-300">Seconds per question</span>
-              <span className="text-xl font-black tabular-nums text-indigo-500">{tempPace} s</span>
-            </div>
             <input
               type="range"
               min={3}
               max={12}
-              step={3}
+              step={1}
               value={tempPace}
               onChange={(e) => setTempPace(Number(e.target.value))}
-              className="w-full accent-indigo-500"
+              className="w-full"
+              aria-label="Seconds per question"
             />
-            <div className="flex justify-between text-[10px] font-black uppercase tracking-widest text-slate-400">
-              {FLOW_PACES.map((p) => (
-                <span key={p}>{p}s</span>
-              ))}
+            <div className="flex items-center gap-2">
+              <span aria-hidden="true" style={{ width: '12px', height: '12px', borderRadius: '50%', background: tempPace <= 4 ? '#5a2216' : tempPace <= 7 ? '#0e4a5e' : '#3b2f73', display: 'inline-block', border: '1px solid rgba(255,255,255,.4)' }} />
+              <span className="text-[14px]">{tempPace} seconds per question</span>
             </div>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
-              Default {FLOW_DEFAULT_PACE}s · server-checked 3–12s
-            </p>
           </div>
           <button
             onClick={savePace}
-            className="w-full py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 font-black uppercase tracking-widest text-xs shadow-xl shadow-indigo-500/20 active:scale-[0.98] transition-all"
+            className="w-full py-4 rounded-2xl bg-white/10 font-black uppercase tracking-widest text-[12px] active:scale-[0.98] transition-all"
           >
-            Save pace
+            Done
           </button>
         </div>
       </Modal>

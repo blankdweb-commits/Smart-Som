@@ -55,6 +55,21 @@
 //   /api/community/moderation/reports  admin queue    { status?, limit? }
 //   /api/community/moderation/resolve  admin action   { report_id, action, note? }
 //   /api/community/cleanup           scheduler        header X-Cleanup-Token
+//
+//   Live Classes (v112) — Live Lecture classroom foundation. All POST, JSON.
+//   /api/community/lecture/bootstrap       { } → { lecturer, config, profile }
+//   /api/community/lecture/classroom-create { title, subject?, description?,
+//                                             ticket_price_kobo?, replay_window_days? }
+//   /api/community/lecture/classrooms      { } → my membership list
+//   /api/community/lecture/classroom       { classroom_id } → room + (owner: invites)
+//   /api/community/lecture/classroom/members          { classroom_id }
+//   /api/community/lecture/classroom/member-set       { classroom_id, member_id, removed }
+//   /api/community/lecture/classroom/window           { classroom_id, replay_window_days }
+//   /api/community/lecture/classroom/status           { classroom_id, status }
+//   /api/community/lecture/classroom/invite-create    { classroom_id, max_uses?, expire_days? }
+//   /api/community/lecture/classroom/invite-revoke    { classroom_id, code }
+//   /api/community/lecture/classroom/invite-claim     { code }
+//   /api/community/lecture/classroom/leave            { classroom_id }
 // ============================================================
 
 import { applyCors, authorizeRequest } from './_utils.js';
@@ -117,6 +132,57 @@ import {
   withLiveEventErrors,
 } from './_community.js';
 
+import {
+  // Live Classes (v112) — dispatched here so the 12-function Hobby cap holds.
+  handleLectureBootstrap,
+  handleClassroomCreate,
+  handleClassroomsList,
+  handleClassroomGet,
+  handleClassroomMembers,
+  handleClassroomClaim,
+  handleClassroomLeave,
+  handleClassroomSetMember,
+  handleClassroomSetWindow,
+  handleClassroomSetStatus,
+  handleClassroomInviteCreate,
+  handleClassroomInviteRevoke,
+  handleProfileGet,
+  handleProfileSet,
+  handleSessionStart,
+  handleSessionEnd,
+  handleJoinLive,
+  handlePresence,
+  handleChatPage,
+  handleChatSend,
+  handleStageSet,
+  handleStageClear,
+  handleHandSet,
+  handleStageCall,
+  handleCantHear,
+  handlePollOpen,
+  handlePollVote,
+  handlePollClose,
+  handleQuizOpen,
+  handleQuizAnswer,
+  handleQuizClose,
+  handleNoteDraft,
+  handleNoteAttend,
+  handleNoteRelease,
+  handleKeypointSet,
+  handleTranscriptCorrect,
+  handleNoteQuestion,
+  handleListenTick,
+  handleNoteAttempt,
+  handleMark,
+  handleClassroomState,
+  handleNotesList,
+  handleNoteGet,
+  handleCheckSet,
+  handleCheckAnswer,
+  handleClassroomCancel,
+  handleClassroomRefund,
+} from './_lecture.js';
+
 const HANDLERS = [
   { re: /\/posts\/reply$/, fn: handleReply },
   { re: /\/posts\/like$/, fn: handleLike },
@@ -169,6 +235,54 @@ const HANDLERS = [
   { re: /\/live-events\/close$/, fn: handleCloseLiveEvent },
   { re: /\/live-events\/send$/, fn: handleSendLiveEventMessage },
   { re: /\/live-events\/react$/, fn: handleReactLiveEventMessage },
+  // Live Classes (v112+). Order matters: more specific routes first.
+  { re: /\/lecture\/session\/start$/, fn: handleSessionStart },
+  { re: /\/lecture\/session\/end$/, fn: handleSessionEnd },
+  { re: /\/lecture\/join-live$/, fn: handleJoinLive },
+  { re: /\/lecture\/presence$/, fn: handlePresence },
+  { re: /\/lecture\/chat\/page$/, fn: handleChatPage },
+  { re: /\/lecture\/chat\/send$/, fn: handleChatSend },
+  { re: /\/lecture\/stage\/set$/, fn: handleStageSet },
+  { re: /\/lecture\/stage\/clear$/, fn: handleStageClear },
+  { re: /\/lecture\/stage\/call$/, fn: handleStageCall },
+  { re: /\/lecture\/hand$/, fn: handleHandSet },
+  { re: /\/lecture\/cant-hear$/, fn: handleCantHear },
+  { re: /\/lecture\/poll\/open$/, fn: handlePollOpen },
+  { re: /\/lecture\/poll\/vote$/, fn: handlePollVote },
+  { re: /\/lecture\/poll\/close$/, fn: handlePollClose },
+  { re: /\/lecture\/quiz\/open$/, fn: handleQuizOpen },
+  { re: /\/lecture\/quiz\/answer$/, fn: handleQuizAnswer },
+  { re: /\/lecture\/quiz\/close$/, fn: handleQuizClose },
+  { re: /\/lecture\/mark$/, fn: handleMark },
+  { re: /\/lecture\/profile\/get$/, fn: handleProfileGet },
+  { re: /\/lecture\/profile\/set$/, fn: handleProfileSet },
+  { re: /\/lecture\/classroom\/state$/, fn: handleClassroomState },
+  { re: /\/lecture\/notes\/list$/, fn: handleNotesList },
+  { re: /\/lecture\/notes\/get$/, fn: handleNoteGet },
+  { re: /\/lecture\/notes\/draft$/, fn: handleNoteDraft },
+  { re: /\/lecture\/notes\/attend$/, fn: handleNoteAttend },
+  { re: /\/lecture\/notes\/release$/, fn: handleNoteRelease },
+  { re: /\/lecture\/notes\/keypoint$/, fn: handleKeypointSet },
+  { re: /\/lecture\/notes\/transcript$/, fn: handleTranscriptCorrect },
+  { re: /\/lecture\/notes\/question$/, fn: handleNoteQuestion },
+  { re: /\/lecture\/notes\/listen$/, fn: handleListenTick },
+  { re: /\/lecture\/notes\/attempt$/, fn: handleNoteAttempt },
+  { re: /\/lecture\/notes\/checks$/, fn: handleCheckSet },
+  { re: /\/lecture\/notes\/check-answer$/, fn: handleCheckAnswer },
+  { re: /\/lecture\/classroom\/cancel$/, fn: handleClassroomCancel },
+  { re: /\/lecture\/classroom\/refund$/, fn: handleClassroomRefund },
+  { re: /\/lecture\/classroom\/members$/, fn: handleClassroomMembers },
+  { re: /\/lecture\/classroom\/member-set$/, fn: handleClassroomSetMember },
+  { re: /\/lecture\/classroom\/window$/, fn: handleClassroomSetWindow },
+  { re: /\/lecture\/classroom\/status$/, fn: handleClassroomSetStatus },
+  { re: /\/lecture\/classroom\/invite-create$/, fn: handleClassroomInviteCreate },
+  { re: /\/lecture\/classroom\/invite-revoke$/, fn: handleClassroomInviteRevoke },
+  { re: /\/lecture\/classroom\/invite-claim$/, fn: handleClassroomClaim },
+  { re: /\/lecture\/classroom\/leave$/, fn: handleClassroomLeave },
+  { re: /\/lecture\/classroom$/, fn: handleClassroomGet },
+  { re: /\/lecture\/classroom-create$/, fn: handleClassroomCreate },
+  { re: /\/lecture\/classrooms$/, fn: handleClassroomsList },
+  { re: /\/lecture\/bootstrap$/, fn: handleLectureBootstrap },
   { re: /\/notifications\/subscribe$/, fn: handleNotificationsSubscribe },
   { re: /\/notifications\/unsubscribe$/, fn: handleNotificationsUnsubscribe },
   { re: /\/notifications\/preferences$/, fn: handleNotificationsPreferences },

@@ -29,8 +29,8 @@ import {
   closeLiveEvent,
   liveEventError,
 } from '../utils/liveEventsApi';
-import { Loader2, Send, RefreshCw, Clock, Users, MessageCircle, ShieldAlert, Smile } from '../components/Icons';
-import { useParams } from 'react-router-dom';
+import { Loader2, Send, RefreshCw, Clock, Users, MessageCircle, ShieldAlert, Smile, ChevronLeft } from '../components/Icons';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 
 const CLOSED_NOTICE =
   'This live event has closed. You can still read it, but no new messages or actions can be added.';
@@ -60,6 +60,21 @@ export default function LiveEventRoom() {
   const { session } = useAppContext();
   const { id } = useParams();
   const eventId = id;
+
+  const navigate = useNavigate();
+  const location = useLocation();
+  const handleExit = () => {
+    const origin = location.state?.from;
+    if (origin) {
+      navigate(typeof origin === 'string' ? origin : origin?.pathname || '/community');
+      return;
+    }
+    const idx = typeof window !== 'undefined' && window.history.state && typeof window.history.state.idx === 'number'
+      ? window.history.state.idx
+      : null;
+    if (idx > 0) navigate(-1);
+    else navigate('/community', { replace: true });
+  };
 
   const [event, setEvent] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -255,6 +270,12 @@ export default function LiveEventRoom() {
 
   return (
     <div className="max-w-2xl mx-auto p-4 sm:p-6 lg:p-8">
+      <button
+        onClick={handleExit}
+        className="inline-flex items-center gap-1.5 mb-3 -ml-1 text-xs font-black uppercase tracking-widest text-slate-400 hover:text-polynurse-600 dark:hover:text-polynurse-400 transition-colors"
+      >
+        <ChevronLeft size={16} /> Back
+      </button>
       {/* Header */}
       <div className="mb-5 rounded-2xl border bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 p-4 sm:p-5 shadow-sm">
         <div className="flex items-center gap-2 mb-2">
