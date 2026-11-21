@@ -1236,6 +1236,15 @@ const Rumble = () => {
     const bd = Array.isArray(blitzResult.breakdown) ? blitzResult.breakdown : [];
     const me = bd.find((p) => p.playerId && p.playerId === meId);
     const opp = bd.find((p) => !p.playerId || p.playerId !== meId);
+    const myDisplayName = me?.name || userProfile?.identityName || 'You';
+    const oppDisplayName = opp?.name || (blitzMatch?.practice ? `${opponent} (Tutor)` : opponent || 'Opponent');
+    const winnerId = blitzResult.winnerId || null;
+    const winnerEntry = winnerId ? bd.find((p) => p.playerId === winnerId) : (me?.result === 'win' ? me : opp?.result === 'win' ? opp : null);
+    const loserEntry = winnerEntry ? bd.find((p) => p !== winnerEntry) : null;
+    const winnerName = winnerEntry?.name || (blitzResult.draw ? null : null);
+    const forfeiterName = blitzResult.status === 'abandoned' && ['forfeit', 'grace_expired'].includes(blitzResult.reason)
+      ? (loserEntry?.name || (winnerEntry ? (winnerEntry === me ? oppDisplayName : myDisplayName) : null))
+      : null;
     return {
       status: blitzResult.status,
       reason: blitzResult.reason || null,
@@ -1247,8 +1256,12 @@ const Rumble = () => {
       opp: cardFrom(opp),
       delta: Number(blitzResult.myDelta ?? blitzResult.delta) || 0,
       stake: Number(blitzResult.stake ?? blitzMatch?.stake ?? 0),
+      myDisplayName,
+      oppDisplayName,
+      winnerName: winnerName || (blitzResult.draw ? 'Draw' : null),
+      forfeiterName,
     };
-  }, [blitzResult, meId, blitzMatch]);
+  }, [blitzResult, meId, blitzMatch, userProfile?.identityName, opponent]);
 
   // Fallback when the server review has not arrived (e.g. a very fast settle):
   // the local mirror still shows which questions were missed.
@@ -1892,20 +1905,34 @@ const Rumble = () => {
 
             if (blitzResult.status === 'abandoned') {
               const ABANDON_COPY = {
-                forfeit: ['You Forfeited', 'You left the duel, so your stake is gone and your opponent was refunded theirs.'],
-                grace_expired: ['Opponent Forfeited', `${opponent} dropped out and did not come back inside the ${graceSeconds}s reconnect window. Their stake is gone and yours was refunded.`],
+                forfeit: ['Duel Forfeited', 'The forfeit ended the duel. The forfeiting player lost their stake and the winner was refunded.'],
+                grace_expired: ['Duel Forfeited', `A player dropped out and did not return within the ${graceSeconds}s reconnect window. Their stake was lost and the winner was refunded.`],
                 cancel: ['Battle Voided', 'The duel was cancelled before the clock opened, so both stakes were refunded in full.'],
-                no_show: ['Opponent Never Arrived', `${opponent} never confirmed the wager, so both stakes were refunded in full.`],
+                no_show: ['Opponent Never Arrived', 'A player never confirmed the wager, so both stakes were refunded in full.'],
                 both_away: ['Battle Voided', 'Both players lost connection, so both stakes were refunded in full.'],
                 v63_pre_migration_void: ['Battle Voided', 'This duel was voided by a system upgrade. Nothing was wagered.'],
               };
               const [title, copy] = ABANDON_COPY[r.reason] || ABANDON_COPY.v63_pre_migration_void;
+              const detailRows = [
+                r.forfeiterName ? { label: 'Forfeited', value: r.forfeiterName } : null,
+                r.winnerName ? { label: r.reason === 'forfeit' || r.reason === 'grace_expired' ? 'Winner' : 'Outcome', value: r.winnerName } : null,
+                { label: 'You', value: r.myDisplayName },
+                { label: 'Opponent', value: r.oppDisplayName },
+              ].filter(Boolean);
               return (
                 <motion.div key="blitz-result" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="space-y-6">
                   <div className="p-8 rounded-[2rem] text-center bg-white/5 border border-white/10 space-y-3">
                     <AlertCircle size={40} className="mx-auto text-amber-400" />
                     <h2 className="text-2xl font-black uppercase tracking-tight text-amber-300">{title}</h2>
                     <p className="text-white/60 font-medium text-sm leading-relaxed">{copy}</p>
+                    <div className="mt-4 space-y-2 text-left">
+                      {detailRows.map((row) => (
+                        <div key={row.label} className="flex items-center justify-between gap-3 rounded-xl bg-white/5 border border-white/10 px-4 py-3">
+                          <span className="text-[10px] font-black uppercase tracking-widest text-white/45">{row.label}</span>
+                          <span className="text-sm font-bold text-white text-right break-words">{row.value}</span>
+                        </div>
+                      ))}
+                    </div>
                     <div className="grid grid-cols-2 gap-3 mt-4">
                       <button onClick={() => resetToHub('abandoned-home')} className="py-4 rounded-2xl bg-white/10 font-black uppercase tracking-widest text-xs active:scale-95 transition-all">War Hall</button>
                       <button onClick={() => resetToPicker('abandoned-rematch')} className="py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 font-black uppercase tracking-widest text-xs shadow-xl shadow-indigo-500/20 active:scale-95 transition-all">Fight Again</button>
