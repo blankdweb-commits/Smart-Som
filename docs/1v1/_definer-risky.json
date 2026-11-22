@@ -1,0 +1,945 @@
+[
+  {
+    "name": "_arena_flow_state",
+    "args": "p_events jsonb, p_user uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "_arena_hold",
+    "args": "p_match uuid, p_user uuid, p_stake integer, p_reason text",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "_arena_release",
+    "args": "p_match uuid, p_user uuid, p_amount integer, p_reason text, p_type text, p_meta jsonb",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "_arena_review",
+    "args": "p_match_id uuid, p_user uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "_blitz_rate_check",
+    "args": "p_user_id uuid, p_action text, p_limit integer, p_window_seconds integer",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "_competitive_partials",
+    "args": "p_user uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "_player_profile_obj",
+    "args": "p_viewer uuid, p_user uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "_player_ranks",
+    "args": "",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "_sc_apply",
+    "args": "p_user_id uuid, p_amount integer, p_reason text, p_source text, p_transaction_type text, p_ref_type text, p_ref_id text, p_metadata jsonb, p_client_request_id uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "admin_lecture_refund_begin",
+    "args": "p_actor uuid, p_classroom uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "admin_lecture_refund_settle",
+    "args": "p_actor uuid, p_reference text, p_ok boolean, p_error text",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "admin_set_activation",
+    "args": "p_user_id uuid, p_activated boolean",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": false,
+    "acl": [
+      "postgres=X/postgres",
+      "anon=X/postgres",
+      "authenticated=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "admin_set_role",
+    "args": "p_user_id uuid, p_new_role text",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": false,
+    "acl": [
+      "postgres=X/postgres",
+      "anon=X/postgres",
+      "authenticated=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "anonymous_room_delete_host",
+    "args": "p_group bigint, p_user uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "blitz_duel_answer",
+    "args": "p_user_id uuid, p_match_id uuid, p_question_index integer, p_selected text, p_client_request_id uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "blitz_duel_create",
+    "args": "p_user_id uuid, p_pace integer",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "blitz_duel_flow",
+    "args": "p_user_id uuid, p_match_id uuid, p_active boolean, p_client_request_id uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "blitz_duel_rematch",
+    "args": "p_user_id uuid, p_pace integer",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "blitz_duel_settle",
+    "args": "p_user_id uuid, p_match_id uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "blitz_duel_skip",
+    "args": "p_user_id uuid, p_match_id uuid, p_question_index integer, p_client_request_id uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "blitz_duel_state",
+    "args": "p_user_id uuid, p_match_id uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "bump_group_quiz_streak",
+    "args": "p_group_id bigint, p_user_id uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": false,
+    "acl": [
+      "=X/postgres",
+      "postgres=X/postgres",
+      "anon=X/postgres",
+      "authenticated=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "cast_vote",
+    "args": "p_user_id uuid, p_poll_id bigint, p_option_id bigint",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": false,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "claim_lecture_invite",
+    "args": "p_user uuid, p_code text",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "community_anonymous_grant_membership",
+    "args": "p_group bigint, p_user uuid, p_reference text, p_amount integer, p_tier text",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "community_anonymous_join",
+    "args": "p_group bigint, p_user uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "community_anonymous_leave",
+    "args": "p_group bigint, p_user uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "community_anonymous_redeem_gift",
+    "args": "p_group bigint, p_user uuid, p_code text",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "community_anonymous_spectate_free",
+    "args": "p_group bigint, p_user uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "community_ensure_anonymous_room",
+    "args": "p_user uuid, p_name text",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "community_fight_check",
+    "args": "p_group bigint, p_actor uuid, p_target uuid, p_action text",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "community_membership_touch",
+    "args": "p_group bigint, p_user uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "community_presence_heartbeat",
+    "args": "p_group bigint, p_user uuid, p_session text",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "consume_course_quota",
+    "args": "p_user_id uuid, p_course_key text, p_count integer, p_is_premium boolean, p_request_id uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "consume_course_quota",
+    "args": "p_user_id uuid, p_course_key text, p_count integer, p_is_premium boolean",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "get_course_difficulty_status",
+    "args": "p_user_id uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "=X/postgres",
+      "postgres=X/postgres",
+      "anon=X/postgres",
+      "authenticated=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "get_course_quota_status",
+    "args": "p_user_id uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "get_difficulty_status",
+    "args": "p_user_id uuid, p_course_key text",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "get_difficulty_status",
+    "args": "p_user_id uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "get_one_course_difficulty_status",
+    "args": "p_user_id uuid, p_course_key text",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "=X/postgres",
+      "postgres=X/postgres",
+      "anon=X/postgres",
+      "authenticated=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "lecture_cant_hear_set",
+    "args": "p_user uuid, p_session uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "lecture_chat_page",
+    "args": "p_user uuid, p_classroom uuid, p_session uuid, p_before bigint, p_limit integer",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "lecture_classroom_leave",
+    "args": "p_user uuid, p_classroom uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "lecture_hand_set",
+    "args": "p_user uuid, p_classroom uuid, p_raised boolean",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "lecture_join_live",
+    "args": "p_user uuid, p_classroom uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "lecture_listen_tick",
+    "args": "p_user uuid, p_note uuid, p_seconds integer",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "lecture_note_attempt",
+    "args": "p_user uuid, p_note uuid, p_score integer, p_total integer, p_client_request_id text",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "=X/postgres",
+      "postgres=X/postgres",
+      "anon=X/postgres",
+      "authenticated=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "lecture_note_question",
+    "args": "p_user uuid, p_note uuid, p_offset_seconds integer, p_kind text, p_question text",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "lecture_poll_vote",
+    "args": "p_user uuid, p_poll uuid, p_picked smallint",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "lecture_presence_set",
+    "args": "p_user uuid, p_classroom uuid, p_online boolean",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "lecture_profile_get",
+    "args": "p_user uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "lecture_profile_set",
+    "args": "p_user uuid, p_display_name text, p_photo_url text",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "lecture_quiz_answer",
+    "args": "p_user uuid, p_quiz uuid, p_question uuid, p_picked smallint, p_latency_ms integer",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "license_apply_result",
+    "args": "p_user_id uuid, p_batch_id uuid, p_score integer, p_total integer, p_passed boolean, p_fee_sc integer, p_client_request_id uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "license_ensure",
+    "args": "p_user_id uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "list_active_sessions",
+    "args": "p_user_id uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "=X/postgres",
+      "postgres=X/postgres",
+      "anon=X/postgres",
+      "authenticated=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "loan_accept",
+    "args": "p_user_id uuid, p_loan_id uuid, p_client_request_id uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "loan_cancel",
+    "args": "p_user_id uuid, p_loan_id uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "loan_reject",
+    "args": "p_user_id uuid, p_loan_id uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "loan_repay",
+    "args": "p_user_id uuid, p_loan_id uuid, p_client_request_id uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "loan_shark_buy",
+    "args": "p_user_id uuid, p_client_request_id uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "record_course_difficulty_correct",
+    "args": "p_user_id uuid, p_course_key text, p_difficulty text",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": false,
+    "acl": [
+      "=X/postgres",
+      "postgres=X/postgres",
+      "anon=X/postgres",
+      "authenticated=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "record_difficulty_correct",
+    "args": "p_user_id uuid, p_difficulty text, p_course_key text",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": false,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "record_difficulty_correct",
+    "args": "p_user_id uuid, p_difficulty text",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": false,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "record_question_seen",
+    "args": "p_user_id uuid, p_question_id text, p_correct boolean",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": false,
+    "acl": [
+      "=X/postgres",
+      "postgres=X/postgres",
+      "anon=X/postgres",
+      "authenticated=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "refresh_duel_risk",
+    "args": "p_user_id uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "register_session",
+    "args": "p_user_id uuid, p_session_id text, p_device_identifier text, p_grace_seconds integer",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": false,
+    "acl": [
+      "=X/postgres",
+      "postgres=X/postgres",
+      "anon=X/postgres",
+      "authenticated=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "register_session",
+    "args": "p_user_id uuid, p_session_id text, p_device_identifier text",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": false,
+    "acl": [
+      "=X/postgres",
+      "postgres=X/postgres",
+      "anon=X/postgres",
+      "authenticated=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "register_session_soft",
+    "args": "p_user_id uuid, p_session_id text, p_device_identifier text",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": false,
+    "acl": [
+      "=X/postgres",
+      "postgres=X/postgres",
+      "anon=X/postgres",
+      "authenticated=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "reset_course_quota",
+    "args": "p_user_id uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": false,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "revoke_session",
+    "args": "p_user_id uuid, p_session_id text, p_device_identifier text",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": false,
+    "acl": [
+      "=X/postgres",
+      "postgres=X/postgres",
+      "anon=X/postgres",
+      "authenticated=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "sc_server_adjust",
+    "args": "p_user_id uuid, p_amount integer, p_reason text, p_metadata jsonb, p_client_request_id uuid",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "session_is_active",
+    "args": "p_user_id uuid, p_session_id text",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": false,
+    "acl": [
+      "=X/postgres",
+      "postgres=X/postgres",
+      "anon=X/postgres",
+      "authenticated=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "touch_session",
+    "args": "p_user_id uuid, p_session_id text",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": false,
+    "acl": [
+      "=X/postgres",
+      "postgres=X/postgres",
+      "anon=X/postgres",
+      "authenticated=X/postgres",
+      "service_role=X/postgres"
+    ]
+  },
+  {
+    "name": "wallet_pin_record_failure",
+    "args": "p_user uuid, p_max_attempts integer, p_lock_minutes integer",
+    "hasSearch": true,
+    "hasAuth": false,
+    "takesUser": true,
+    "returnsRows": true,
+    "acl": [
+      "postgres=X/postgres",
+      "service_role=X/postgres"
+    ]
+  }
+]

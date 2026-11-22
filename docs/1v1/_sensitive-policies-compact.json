@@ -1,0 +1,295 @@
+{
+  "rls": [
+    {
+      "relname": "anonymous_spectators",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "relname": "community_posts",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "relname": "duel_waiting",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "relname": "duels",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "relname": "payments",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "relname": "profiles",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "relname": "question_attempts",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "relname": "smart_coin_ledger",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "relname": "study_group_members",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "relname": "study_groups",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "relname": "subscriptions",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "relname": "transactions",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    },
+    {
+      "relname": "user_sessions",
+      "relrowsecurity": true,
+      "relforcerowsecurity": false
+    }
+  ],
+  "pol": [
+    {
+      "t": "community_posts",
+      "n": "posts_admin_moderate",
+      "cmd": "UPDATE",
+      "roles": "{public}",
+      "q": "is_admin()",
+      "w": "is_admin()"
+    },
+    {
+      "t": "community_posts",
+      "n": "posts_read_gated",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "q": "((NOT is_deleted) AND (NOT is_hidden) AND (now() <= community_post_lives_until(community_posts.*)) AND community_post_vi",
+      "w": ""
+    },
+    {
+      "t": "duel_waiting",
+      "n": "duel_waiting_own_update",
+      "cmd": "ALL",
+      "roles": "{public}",
+      "q": "(auth.uid() = user_id)",
+      "w": "(auth.uid() = user_id)"
+    },
+    {
+      "t": "duel_waiting",
+      "n": "duel_waiting_select",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "q": "(auth.uid() IS NOT NULL)",
+      "w": ""
+    },
+    {
+      "t": "duels",
+      "n": "duels_own_select",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "q": "(auth.uid() = user_id)",
+      "w": ""
+    },
+    {
+      "t": "payments",
+      "n": "payments_select_own",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "q": "(auth.uid() = user_id)",
+      "w": ""
+    },
+    {
+      "t": "profiles",
+      "n": "profiles_admin_read_all",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "q": "is_admin()",
+      "w": ""
+    },
+    {
+      "t": "profiles",
+      "n": "profiles_select_own",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "q": "(auth.uid() = id)",
+      "w": ""
+    },
+    {
+      "t": "profiles",
+      "n": "profiles_update_own",
+      "cmd": "UPDATE",
+      "roles": "{public}",
+      "q": "(auth.uid() = id)",
+      "w": "((auth.uid() = id) AND (role = my_role()))"
+    },
+    {
+      "t": "question_attempts",
+      "n": "question_attempts_all_own",
+      "cmd": "ALL",
+      "roles": "{public}",
+      "q": "(auth.uid() = user_id)",
+      "w": "(auth.uid() = user_id)"
+    },
+    {
+      "t": "smart_coin_ledger",
+      "n": "sc_ledger_select_own",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "q": "(auth.uid() = user_id)",
+      "w": ""
+    },
+    {
+      "t": "study_group_members",
+      "n": "members_admin_delete",
+      "cmd": "DELETE",
+      "roles": "{public}",
+      "q": "is_admin()",
+      "w": ""
+    },
+    {
+      "t": "study_group_members",
+      "n": "members_delete_own",
+      "cmd": "DELETE",
+      "roles": "{public}",
+      "q": "((auth.uid() = user_id) AND (EXISTS ( SELECT 1\n   FROM study_groups g\n  WHERE ((g.id = study_group_members.group_id) AND",
+      "w": ""
+    },
+    {
+      "t": "study_group_members",
+      "n": "members_insert_own",
+      "cmd": "INSERT",
+      "roles": "{public}",
+      "q": "",
+      "w": "((auth.uid() = user_id) AND (auth.uid() IS NOT NULL) AND (EXISTS ( SELECT 1\n   FROM study_groups g\n  WHERE ((g.id = stud"
+    },
+    {
+      "t": "study_group_members",
+      "n": "members_read_masked",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "q": "(is_admin() OR (( SELECT auth.uid() AS uid) = user_id) OR (EXISTS ( SELECT 1\n   FROM study_groups g\n  WHERE ((g.id = stu",
+      "w": ""
+    },
+    {
+      "t": "study_groups",
+      "n": "groups_admin_delete",
+      "cmd": "DELETE",
+      "roles": "{public}",
+      "q": "is_admin()",
+      "w": ""
+    },
+    {
+      "t": "study_groups",
+      "n": "groups_admin_update",
+      "cmd": "UPDATE",
+      "roles": "{public}",
+      "q": "is_admin()",
+      "w": "is_admin()"
+    },
+    {
+      "t": "study_groups",
+      "n": "groups_insert_authed",
+      "cmd": "INSERT",
+      "roles": "{public}",
+      "q": "",
+      "w": "((auth.uid() = creator_id) AND (auth.uid() IS NOT NULL) AND (type <> 'anonymous'::text))"
+    },
+    {
+      "t": "study_groups",
+      "n": "groups_owner_delete",
+      "cmd": "DELETE",
+      "roles": "{public}",
+      "q": "((auth.uid() = creator_id) AND (type <> 'anonymous'::text))",
+      "w": ""
+    },
+    {
+      "t": "study_groups",
+      "n": "groups_owner_update",
+      "cmd": "UPDATE",
+      "roles": "{public}",
+      "q": "((auth.uid() = creator_id) AND (type <> 'anonymous'::text))",
+      "w": "((auth.uid() = creator_id) AND (type <> 'anonymous'::text))"
+    },
+    {
+      "t": "study_groups",
+      "n": "groups_public_read_active",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "q": "is_active",
+      "w": ""
+    },
+    {
+      "t": "subscriptions",
+      "n": "subscriptions_admin_all",
+      "cmd": "ALL",
+      "roles": "{public}",
+      "q": "is_admin()",
+      "w": "is_admin()"
+    },
+    {
+      "t": "subscriptions",
+      "n": "subscriptions_select_own",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "q": "(auth.uid() = user_id)",
+      "w": ""
+    },
+    {
+      "t": "transactions",
+      "n": "transactions_select_own",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "q": "(auth.uid() = user_id)",
+      "w": ""
+    },
+    {
+      "t": "user_sessions",
+      "n": "user_sessions_delete_own",
+      "cmd": "DELETE",
+      "roles": "{public}",
+      "q": "(auth.uid() = user_id)",
+      "w": ""
+    },
+    {
+      "t": "user_sessions",
+      "n": "user_sessions_insert_own",
+      "cmd": "INSERT",
+      "roles": "{public}",
+      "q": "",
+      "w": "(auth.uid() = user_id)"
+    },
+    {
+      "t": "user_sessions",
+      "n": "user_sessions_select_own",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "q": "(auth.uid() = user_id)",
+      "w": ""
+    },
+    {
+      "t": "user_sessions",
+      "n": "user_sessions_update_own",
+      "cmd": "UPDATE",
+      "roles": "{public}",
+      "q": "(auth.uid() = user_id)",
+      "w": "(auth.uid() = user_id)"
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+[
+  {
+    "name": "_has_crown",
+    "args": "p_user uuid",
+    "hasAuth": false,
+    "hasSearch": true,
+    "grants": "postgres=X/postgres service_role=X/postgres anon=X/postgres authenticated=X/postgres"
+  },
+  {
+    "name": "admin_set_activation",
+    "args": "p_user_id uuid, p_activated boolean",
+    "hasAuth": false,
+    "hasSearch": true,
+    "grants": "postgres=X/postgres anon=X/postgres authenticated=X/postgres service_role=X/postgres"
+  },
+  {
+    "name": "admin_set_role",
+    "args": "p_user_id uuid, p_new_role text",
+    "hasAuth": false,
+    "hasSearch": true,
+    "grants": "postgres=X/postgres anon=X/postgres authenticated=X/postgres service_role=X/postgres"
+  },
+  {
+    "name": "bump_group_quiz_streak",
+    "args": "p_group_id bigint, p_user_id uuid",
+    "hasAuth": false,
+    "hasSearch": true,
+    "grants": "=X/postgres postgres=X/postgres anon=X/postgres authenticated=X/postgres service_role=X/postgres"
+  },
+  {
+    "name": "get_course_difficulty_status",
+    "args": "p_user_id uuid",
+    "hasAuth": false,
+    "hasSearch": true,
+    "grants": "=X/postgres postgres=X/postgres anon=X/postgres authenticated=X/postgres service_role=X/postgres"
+  },
+  {
+    "name": "get_one_course_difficulty_status",
+    "args": "p_user_id uuid, p_course_key text",
+    "hasAuth": false,
+    "hasSearch": true,
+    "grants": "=X/postgres postgres=X/postgres anon=X/postgres authenticated=X/postgres service_role=X/postgres"
+  },
+  {
+    "name": "lecture_note_attempt",
+    "args": "p_user uuid, p_note uuid, p_score integer, p_total integer, p_client_request_id text",
+    "hasAuth": false,
+    "hasSearch": true,
+    "grants": "=X/postgres postgres=X/postgres anon=X/postgres authenticated=X/postgres service_role=X/postgres"
+  },
+  {
+    "name": "list_active_sessions",
+    "args": "p_user_id uuid",
+    "hasAuth": false,
+    "hasSearch": true,
+    "grants": "=X/postgres postgres=X/postgres anon=X/postgres authenticated=X/postgres service_role=X/postgres"
+  },
+  {
+    "name": "record_course_difficulty_correct",
+    "args": "p_user_id uuid, p_course_key text, p_difficulty text",
+    "hasAuth": false,
+    "hasSearch": true,
+    "grants": "=X/postgres postgres=X/postgres anon=X/postgres authenticated=X/postgres service_role=X/postgres"
+  },
+  {
+    "name": "record_question_seen",
+    "args": "p_user_id uuid, p_question_id text, p_correct boolean",
+    "hasAuth": false,
+    "hasSearch": true,
+    "grants": "=X/postgres postgres=X/postgres anon=X/postgres authenticated=X/postgres service_role=X/postgres"
+  },
+  {
+    "name": "register_session",
+    "args": "p_user_id uuid, p_session_id text, p_device_identifier text, p_grace_seconds integer",
+    "hasAuth": false,
+    "hasSearch": true,
+    "grants": "=X/postgres postgres=X/postgres anon=X/postgres authenticated=X/postgres service_role=X/postgres"
+  },
+  {
+    "name": "register_session",
+    "args": "p_user_id uuid, p_session_id text, p_device_identifier text",
+    "hasAuth": false,
+    "hasSearch": true,
+    "grants": "=X/postgres postgres=X/postgres anon=X/postgres authenticated=X/postgres service_role=X/postgres"
+  },
+  {
+    "name": "register_session_soft",
+    "args": "p_user_id uuid, p_session_id text, p_device_identifier text",
+    "hasAuth": false,
+    "hasSearch": true,
+    "grants": "=X/postgres postgres=X/postgres anon=X/postgres authenticated=X/postgres service_role=X/postgres"
+  },
+  {
+    "name": "revoke_session",
+    "args": "p_user_id uuid, p_session_id text, p_device_identifier text",
+    "hasAuth": false,
+    "hasSearch": true,
+    "grants": "=X/postgres postgres=X/postgres anon=X/postgres authenticated=X/postgres service_role=X/postgres"
+  },
+  {
+    "name": "session_is_active",
+    "args": "p_user_id uuid, p_session_id text",
+    "hasAuth": false,
+    "hasSearch": true,
+    "grants": "=X/postgres postgres=X/postgres anon=X/postgres authenticated=X/postgres service_role=X/postgres"
+  },
+  {
+    "name": "touch_session",
+    "args": "p_user_id uuid, p_session_id text",
+    "hasAuth": false,
+    "hasSearch": true,
+    "grants": "=X/postgres postgres=X/postgres anon=X/postgres authenticated=X/postgres service_role=X/postgres"
+  }
+]

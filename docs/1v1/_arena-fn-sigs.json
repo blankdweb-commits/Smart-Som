@@ -1,0 +1,86 @@
+[
+  {
+    "proname": "arena_answer",
+    "args": "p_match_id uuid, p_question_index integer, p_selected text, p_double boolean, p_skipped boolean"
+  },
+  {
+    "proname": "arena_cancel",
+    "args": "p_match_id uuid"
+  },
+  {
+    "proname": "arena_challenge_status",
+    "args": "p_user_ids uuid[]"
+  },
+  {
+    "proname": "arena_challenge_targets",
+    "args": "p_limit integer, p_offset integer"
+  },
+  {
+    "proname": "arena_create_match",
+    "args": "p_mode text, p_stake integer, p_opponent_id uuid, p_bot text, p_practice boolean"
+  },
+  {
+    "proname": "arena_enqueue",
+    "args": "p_mode text, p_stake integer, p_format text"
+  },
+  {
+    "proname": "arena_flow",
+    "args": "p_match_id uuid, p_active boolean, p_pace integer, p_client_request_id uuid"
+  },
+  {
+    "proname": "arena_forfeit",
+    "args": "p_match_id uuid"
+  },
+  {
+    "proname": "arena_heartbeat",
+    "args": "p_match_id uuid"
+  },
+  {
+    "proname": "arena_invite",
+    "args": "p_to_user uuid, p_stake integer"
+  },
+  {
+    "proname": "arena_invite_cancel",
+    "args": "p_invite_id bigint"
+  },
+  {
+    "proname": "arena_invite_ready",
+    "args": "p_invite_id bigint"
+  },
+  {
+    "proname": "arena_invite_respond",
+    "args": "p_invite_id bigint, p_accept boolean"
+  },
+  {
+    "proname": "arena_invites_list",
+    "args": ""
+  },
+  {
+    "proname": "arena_leave_queue",
+    "args": ""
+  },
+  {
+    "proname": "arena_outcome",
+    "args": "p_match_id uuid"
+  },
+  {
+    "proname": "arena_ready",
+    "args": "p_match_id uuid"
+  },
+  {
+    "proname": "arena_roster",
+    "args": "p_stake integer, p_format text, p_query text"
+  },
+  {
+    "proname": "arena_settle",
+    "args": "p_match_id uuid"
+  },
+  {
+    "proname": "arena_start",
+    "args": "p_match_id uuid"
+  },
+  {
+    "proname": "arena_state",
+    "args": "p_match_id uuid"
+  }
+]

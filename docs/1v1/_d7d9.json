@@ -1,0 +1,159 @@
+{
+  "realtime": {
+    "ok": true,
+    "status": 201,
+    "body": [
+      {
+        "schemaname": "public",
+        "tablename": "campaign_totals"
+      },
+      {
+        "schemaname": "public",
+        "tablename": "community_comment_likes"
+      },
+      {
+        "schemaname": "public",
+        "tablename": "community_comments"
+      },
+      {
+        "schemaname": "public",
+        "tablename": "community_post_likes"
+      },
+      {
+        "schemaname": "public",
+        "tablename": "community_posts"
+      },
+      {
+        "schemaname": "public",
+        "tablename": "duel_waiting"
+      },
+      {
+        "schemaname": "public",
+        "tablename": "duels"
+      },
+      {
+        "schemaname": "public",
+        "tablename": "question_attempts"
+      },
+      {
+        "schemaname": "public",
+        "tablename": "smart_coin_ledger"
+      },
+      {
+        "schemaname": "public",
+        "tablename": "study_group_members"
+      },
+      {
+        "schemaname": "public",
+        "tablename": "study_groups"
+      },
+      {
+        "schemaname": "public",
+        "tablename": "user_sessions"
+      }
+    ]
+  },
+  "storage_policies": {
+    "ok": true,
+    "status": 201,
+    "body": [
+      {
+        "policyname": "avatars_owner_write",
+        "cmd": "INSERT",
+        "roles": "{public}",
+        "qual": null,
+        "with_check": "((bucket_id = 'avatars'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))"
+      },
+      {
+        "policyname": "avatars_public_read",
+        "cmd": "SELECT",
+        "roles": "{public}",
+        "qual": "(bucket_id = 'avatars'::text)",
+        "with_check": null
+      },
+      {
+        "policyname": "branding_public_read",
+        "cmd": "SELECT",
+        "roles": "{public}",
+        "qual": "(bucket_id = 'branding'::text)",
+        "with_check": null
+      },
+      {
+        "policyname": "sounds_public_read",
+        "cmd": "SELECT",
+        "roles": "{public}",
+        "qual": "(bucket_id = 'sounds'::text)",
+        "with_check": null
+      },
+      {
+        "policyname": "sounds_service_write",
+        "cmd": "INSERT",
+        "roles": "{public}",
+        "qual": null,
+        "with_check": "((bucket_id = 'sounds'::text) AND (COALESCE(((current_setting('request.jwt.claims'::text, true))::jsonb ->> 'role'::text), ''::text) = 'service_role'::text))"
+      },
+      {
+        "policyname": "uploads_owner_all",
+        "cmd": "ALL",
+        "roles": "{public}",
+        "qual": "((bucket_id = ANY (ARRAY['uploads'::text, 'receipts'::text, 'disputes-proof'::text])) AND ((auth.uid())::text = (storage.foldername(name))[1]))",
+        "with_check": "((bucket_id = ANY (ARRAY['uploads'::text, 'receipts'::text, 'disputes-proof'::text])) AND ((auth.uid())::text = (storage.foldername(name))[1]))"
+      },
+      {
+        "policyname": "uploads_public_read",
+        "cmd": "SELECT",
+        "roles": "{public}",
+        "qual": "(bucket_id = 'uploads'::text)",
+        "with_check": null
+      }
+    ]
+  },
+  "buckets": {
+    "ok": true,
+    "status": 201,
+    "body": [
+      {
+        "id": "avatars",
+        "name": "avatars",
+        "public": true,
+        "file_size_limit": null,
+        "allowed_mime_types": null
+      },
+      {
+        "id": "branding",
+        "name": "branding",
+        "public": true,
+        "file_size_limit": null,
+        "allowed_mime_types": null
+      },
+      {
+        "id": "disputes-proof",
+        "name": "disputes-proof",
+        "public": false,
+        "file_size_limit": null,
+        "allowed_mime_types": null
+      },
+      {
+        "id": "receipts",
+        "name": "receipts",
+        "public": false,
+        "file_size_limit": null,
+        "allowed_mime_types": null
+      },
+      {
+        "id": "sounds",
+        "name": "sounds",
+        "public": true,
+        "file_size_limit": null,
+        "allowed_mime_types": null
+      },
+      {
+        "id": "uploads",
+        "name": "uploads",
+        "public": true,
+        "file_size_limit": null,
+        "allowed_mime_types": null
+      }
+    ]
+  }
+}

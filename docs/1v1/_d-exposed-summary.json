@@ -1,0 +1,98 @@
+[
+  {
+    "name": "_has_crown",
+    "hasAuth": false,
+    "admin": false,
+    "takesUser": true
+  },
+  {
+    "name": "admin_set_activation",
+    "hasAuth": false,
+    "admin": true,
+    "takesUser": true
+  },
+  {
+    "name": "admin_set_role",
+    "hasAuth": false,
+    "admin": true,
+    "takesUser": true
+  },
+  {
+    "name": "bump_group_quiz_streak",
+    "hasAuth": false,
+    "admin": false,
+    "takesUser": true
+  },
+  {
+    "name": "get_course_difficulty_status",
+    "hasAuth": false,
+    "admin": false,
+    "takesUser": true
+  },
+  {
+    "name": "get_one_course_difficulty_status",
+    "hasAuth": false,
+    "admin": false,
+    "takesUser": true
+  },
+  {
+    "name": "lecture_note_attempt",
+    "hasAuth": false,
+    "admin": false,
+    "takesUser": true
+  },
+  {
+    "name": "list_active_sessions",
+    "hasAuth": false,
+    "admin": false,
+    "takesUser": true
+  },
+  {
+    "name": "record_course_difficulty_correct",
+    "hasAuth": false,
+    "admin": false,
+    "takesUser": true
+  },
+  {
+    "name": "record_question_seen",
+    "hasAuth": false,
+    "admin": false,
+    "takesUser": true
+  },
+  {
+    "name": "register_session",
+    "hasAuth": false,
+    "admin": false,
+    "takesUser": true
+  },
+  {
+    "name": "register_session",
+    "hasAuth": false,
+    "admin": false,
+    "takesUser": true
+  },
+  {
+    "name": "register_session_soft",
+    "hasAuth": false,
+    "admin": false,
+    "takesUser": true
+  },
+  {
+    "name": "revoke_session",
+    "hasAuth": false,
+    "admin": false,
+    "takesUser": true
+  },
+  {
+    "name": "session_is_active",
+    "hasAuth": false,
+    "admin": false,
+    "takesUser": true
+  },
+  {
+    "name": "touch_session",
+    "hasAuth": false,
+    "admin": false,
+    "takesUser": true
+  }
+]
