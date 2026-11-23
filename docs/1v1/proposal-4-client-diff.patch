@@ -1,0 +1,39 @@
+# DRAFT ONLY - NOT APPLIED
+# Proposal #4 revised: Guests can play Practice only.
+# Requires product decision: anonymous Supabase sign-in (Option A) vs no-DB demo (Option B).
+# Live reality 2026-11-23: anonymous sign-ins disabled, anon users 0, anon has no arena RPC EXECUTE.
+# Practice currently calls arena_create_match RPC as anon/unauthenticated and will fail.
+
+--- a/src/components/RequireAuth.jsx
++++ b/src/components/RequireAuth.jsx
+@@
+-  if (!session) {
+-    return <Navigate to="/login" replace state={{ from: location }} />;
+-  }
++  if (!session) {
++    return <Navigate to="/login" replace state={{ from: location }} />;
++  }
++  // DRAFT (Option A only): block anonymous sessions from real-account routes.
++  // Do NOT apply until guest-practice mechanism is chosen and server-side guards exist.
++  // if (session?.user?.is_anonymous) {
++  //   return <Navigate to="/signup" replace state={{ from: location, reason: 'guest-real-account-required' }} />;
++  // }
+
+--- a/src/pages/Rumble.jsx
++++ b/src/pages/Rumble.jsx
+@@
+-  const showSignInCard = !session && (location.state?.fromRoot || location.pathname === '/rumble');
++  // DRAFT: if guest practice is enabled via anonymous sign-in, allow Practice-only
++  // for session.user.is_anonymous, but keep ranked/stakes/wallet/SC/profile writes blocked.
++  const isGuest = !!session?.user?.is_anonymous;
++  const showSignInCard = !session && (location.state?.fromRoot || location.pathname === '/rumble');
++  // TODO (Option A): show "Try Practice as guest" CTA that creates anonymous session,
++  // then restrict UI: hide/disable ranked queue, invites, stakes, wallet, rematch ranking, etc.
+
+--- a/src/context/AppContext.jsx
++++ b/src/context/AppContext.jsx
+@@
+-  const arenaCreateMatch = useCallback(async ({ stake, opponentId = null, bot = null, practice = false, course = null }) => {
++  // DRAFT (Option A): allow anonymous authenticated user only for practice bot + stake 0.
++  // Server must enforce same rule; do not rely on client.
++  const arenaCreateMatch = useCallback(async ({ stake, opponentId = null, bot = null, practice = false, course = null }) => {

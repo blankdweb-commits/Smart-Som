@@ -1,0 +1,4 @@
+-- DRAFT ONLY - DO NOT APPLY ON LIVE
+-- Rollback for Proposal #4 Option A draft. Must restore exact live policies/grants/function defs.
+-- Before any apply, snapshot live defs with pg_get_functiondef/pg_policies/role_table_grants.
+-- This placeholder does not restore live state.

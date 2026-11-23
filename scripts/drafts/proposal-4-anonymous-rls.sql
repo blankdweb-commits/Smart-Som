@@ -1,0 +1,44 @@
+-- DRAFT ONLY - DO NOT APPLY ON LIVE
+-- Proposal #4 (revised 2026-11-23): Guest Practice only.
+--
+-- PRODUCT DECISION (user-approved):
+-- - Guests (no session OR is_anonymous=true): PRACTICE ONLY.
+--   No stakes, no ranking, no SC changes, no leaderboard/profile writes.
+-- - Real account required for: ranked Arena, stakes, wallet/SC, payments,
+--   friends, marketplace, lectures, profile updates.
+--
+-- LIVE REALITY (read-only checks 2026-11-23, ref urhcvdcpxhxmmnavkcvd):
+-- - auth config: external.anonymous_users=false; auth.users anon=0/non_anon=60.
+-- - arena_create_match/arena_enqueue/arena_answer/... EXECUTE grants: authenticated/postgres/service_role only; anon has none.
+-- - /rumble is public route (src/App.jsx:150), but RequireAuth is session-only (src/components/RequireAuth.jsx).
+-- - Practice today: src/pages/Rumble.jsx:558-568 startVsBot() -> arenaCreateMatch({stake:0,bot,practice:true,course})
+--   -> src/context/AppContext.jsx:960-971 arena_create_match RPC. With no session this uses anon role and fails
+--   (anon lacks EXECUTE; function expects auth.uid()). Therefore guest Practice does NOT work today.
+--
+-- MECHANISM - DO NOT INVENT / NEEDS PRODUCT+SECURITY DECISION:
+-- Option A (preferred if product wants true guests): enable Supabase anonymous sign-ins, create an anonymous session
+--   on "Try Practice" click, then allow ONLY practice RPC path for is_anonymous users. Requires:
+--   - explicit is_anonymous gates in RequireAuth-sensitive routes and in AppContext bootstrap.
+--   - arena_create_match/practice path to accept authenticated anonymous user BUT enforce:
+--     stake==0, practice==true, bot required, no escrow, no SC ledger writes, no ranking/profile/leaderboard writes.
+--   - RLS/grants deny anonymous writes to profiles/wallet/ledger/matches-as-ranked etc.
+--   - rate limiting/abuse controls (anon sessions cheap to create).
+-- Option B (no anonymous auth): keep guests signed out; do NOT allow RPC practice. Offer demo-only local UI
+--   with no DB writes and no scoring persistence. This conflicts with "play Practice" if play means real match RPC.
+-- STOP/ASK: choose A or B before implementation. This draft assumes Option A only as a placeholder shape.
+--
+-- DRAFT SQL SHAPE (Option A) - NOT APPLY-READY:
+-- 1) Helper:
+-- create or replace function public.is_real_user()
+-- returns boolean language sql stable as $$
+--   select auth.uid() is not null
+--     and coalesce((auth.jwt()->>'is_anonymous')::boolean,false)=false;
+-- $$;
+--
+-- 2) arena_create_match / _arena_create_match_core: if caller is anonymous, allow only when
+--    p_practice=true AND p_stake=0 AND p_bot is not null; reject otherwise. Ensure no wallet/escrow/rank writes.
+-- 3) arena RPC grants: keep anon EXECUTE revoked; anonymous signed-in users come through authenticated role.
+-- 4) Profiles/wallet/ledger/receipts/payments/question_attempts ranking paths: RLS/policies require is_real_user().
+-- 5) Public/guest-allowed read surfaces must be explicit views/RPCs with minimal columns.
+--
+-- GRADING RULE: guest Practice must use same DB grading functions/rules; no client-side grading bypass.
