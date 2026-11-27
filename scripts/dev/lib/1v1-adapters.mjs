@@ -7,6 +7,7 @@ export const LIVE_SUBJECTS = new Set(['Anatomy & Physiology','Foundation of Nurs
 export function normText(s){ return String(s ?? '').replace(/\r\n/g,'\n').replace(/[ \t]+/g,' ').trim(); }
 export function normKey(s){ return normText(s).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); }
 export function md5(s){ return crypto.createHash('md5').update(s).digest('hex'); }
+export function sha256(s){ return crypto.createHash('sha256').update(s).digest('hex'); }
 export function sha256File(p){ return crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex'); }
 
 export function readJsonFile(file){
@@ -193,13 +194,11 @@ export function validateAdapted(a){
 }
 
 export function contentHash(a){
-  // stable hash over normalized content used for NOT EXISTS/identity
-  const payload = JSON.stringify({
-    q: normKey(a.question_text),
-    A: normKey(a.options?.A), B: normKey(a.options?.B), C: normKey(a.options?.C), D: normKey(a.options?.D),
-    ans: a.correct_answer,
-    exp: normKey(a.explanation),
-    subject: normText(a.subject),
-  });
-  return md5(payload);
+  // Live formula (scripts/seed-blitz-duel-questions.mjs):
+  // sha256( question_text.trim().toLowerCase() + '|' + A|B|C|D trimmed-lowercased )
+  const o=a.options||{};
+  return sha256(
+    normText(a.question_text).trim().toLowerCase() + '|' +
+    LIVE_OPTION_KEYS.map(k=>normText(o[k] ?? '').trim().toLowerCase()).join('|')
+  );
 }

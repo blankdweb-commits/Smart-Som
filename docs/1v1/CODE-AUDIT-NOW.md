@@ -30,22 +30,30 @@ Scope: read-only code audit. No DB changes, no app behavior changes.
 
 **No `_has_crown` / `has_crown` RPC call found in `src/` or `api/` JS/TS/JSX files.** Crown appears on other users' profiles through SQL views (`community_profiles`).
 
-## 4c. Proposal #2 function callers / auth.uid() impact
+## 4c. Proposal #2 function callers / auth.uid() impact (Round 3 full search)
 
-Inspected live defs: `register_session` (2 overloads), `register_session_soft`, `revoke_session`, `session_is_active`, `touch_session`, `list_active_sessions`, `sc_transfer`, `_has_crown`. All SECURITY DEFINER, anon/auth execute currently true for session functions; `sc_transfer` anon false/auth true.
+Search scope: whole repo (src/, api/, supabase/, scripts/, docs - including rpc('name'), template strings, SQL files), excluding node_modules/dist/.git and live-def dumps. Live DB: searched pg_proc.prosrc of all non-internal public/auth/extensions functions for calls to these names; checked pg_trigger, public views/matviews, pg_policies, cron.job. **No runtime client callers found in src/api; no DB internal callers/triggers/views/policies/cron hits found.** This does not prove impossibility of dynamic/external callers; classify conservatively.
 
-| Function | Live args | Client/api/edge callers found | Other SQL callers | Auth.uid() risk if added |
-|---|---|---|---|---|
-| `register_session(p_user_id,p_session_id,p_device_identifier[,p_grace_seconds])` | 3 & 4 arg | **No direct JS/TS caller found in src/api** (rg). | Unknown without full SQL body scan; session management likely called by client RPC. | **HIGH - likely breaks client session registration** if client passes user_id not matching auth.uid() in any edge case, or if called before JWT available. Needs caller audit in app runtime. |
-| `register_session_soft(...)` | 3 arg | No JS/TS caller found. | Unknown. | Same. |
-| `revoke_session(...)` | 3 arg | No JS/TS caller found. | Unknown. | **HIGH** - could break logout/session cleanup if called with mismatched context. |
-| `session_is_active(p_user_id,p_session_id)` | 2 arg | No JS/TS caller found. | Used by other SQL? not confirmed. | **MEDIUM/HIGH** - probing/read path. |
-| `touch_session(...)` | 2 arg | No JS/TS caller found. | Unknown. | **HIGH** - heartbeat/update path. |
-| `list_active_sessions(p_user_id)` | 1 arg | No JS/TS caller found. | Unknown. | **MEDIUM** - read path. |
-| `_has_crown(p_user uuid)` | 1 arg | No src/api callers; SQL view callers: `community_profiles` | views call it with profile row user id | **CRITICAL if auth.uid() required** - would break other-user crown display in community views. Do NOT add auth.uid()=p_user; if hardening, keep as internal definer readable by view owner or check access pattern carefully. |
-| `sc_transfer(p_to_user,p_amount,p_request)` | 3 arg | No direct caller found in src/api by name grep; likely used by wallet flows. | Unknown. | **HIGH** - money movement; must bind to auth.uid() as sender but caller audit needed. |
+| Function | Live def / grants | Repo callers | DB callers (prosrc/triggers/views/policies/cron) | User id passed | Runs with user JWT / service-role / cron? | Break if auth.uid() check added? | Class |
+|---|---|---|---|---|---|---|---|
+| register_session(p_user_id,p_session_id,p_device_identifier) | SECDEF, anon/auth EXECUTE true, no auth.uid() | No src/api/runtime caller found by grep | none found | caller-supplied p_user_id | expected user JWT client RPC; unknown | **unknown/high** - would break legitimate client if any caller mismatches; safe if caller always passes own id and has JWT | NEEDS REVIEW |
+| register_session(p_user_id,p_session_id,p_device_identifier,p_grace_seconds) | same | no | none found | own intended | user JWT | unknown/high | NEEDS REVIEW |
+| register_session_soft(...) | SECDEF, anon/auth true | no | none found | own intended | user JWT | unknown/high | NEEDS REVIEW |
+| revoke_session(...) | SECDEF, anon/auth true | no | none found | own intended | user JWT | unknown/high | NEEDS REVIEW |
+| session_is_active(p_user_id,p_session_id) | SECDEF STABLE, anon/auth true | no | none found | own intended | user JWT | unknown/high (read) | NEEDS REVIEW |
+| touch_session(p_user_id,p_session_id) | SECDEF, anon/auth true | no | none found | own intended | user JWT | unknown/high | NEEDS REVIEW |
+| list_active_sessions(p_user_id) | SECDEF STABLE, anon/auth true | no | none found | own intended | user JWT | unknown/high | NEEDS REVIEW |
+| bump_group_quiz_streak(p_group_id,p_user_id) | SECDEF, anon/auth true, no auth.uid(); checks membership exists | no JS caller found | none found | caller-supplied p_user_id | user JWT expected | **medium** - can be hardened to auth.uid()=p_user_id but confirm group quiz flow | NEEDS REVIEW |
+| get_course_difficulty_status(p_user_id) | SECDEF, anon/auth true | no | none found | own intended | user JWT | unknown | NEEDS REVIEW |
+| get_one_course_difficulty_status(p_user_id,p_course_key) | SECDEF, anon/auth true | no | none found | own intended | user JWT | unknown | NEEDS REVIEW |
+| record_course_difficulty_correct(p_user_id,p_course_key,p_difficulty) | SECDEF, anon/auth true | no | none found | own intended | user JWT | unknown | NEEDS REVIEW |
+| record_question_seen(p_user_id,p_question_id,p_correct) | SECDEF, anon/auth true | no | none found | own intended | user JWT | unknown | NEEDS REVIEW |
+| lecture_note_attempt(p_user,p_note,p_score,p_total,p_client_request_id) | SECDEF, anon/auth true | no | none found | own intended | user JWT | unknown | NEEDS REVIEW |
+| admin_set_activation(p_user_id,p_activated) | SECDEF, anon/auth true but has is_admin() guard | no JS caller found | none found | target user, admin-only | admin JWT | **low if also require auth.uid() not null**; but no JS caller found - confirm admin UI path | NEEDS REVIEW |
+| admin_set_role(p_user_id,p_new_role) | SECDEF, anon/auth true but has is_admin()+role guard | no JS caller found | none found | target user, admin-only | admin JWT | low if auth.uid() not null | NEEDS REVIEW |
+| sc_transfer(p_to_user,p_amount,p_request) | SECDEF, auth EXECUTE only (anon false), **already uses auth.uid() as sender** | no direct rpc name found by grep; wallet flows likely call it | none found | sender=auth.uid() (internal), recipient param | user JWT | **no** for sender binding (already bound); adding redundant check ok | SAFE TO HARDEN (already hardened) |
 
-**Gaps:** No JS/TS RPC names found does not prove no callers; could be dynamic or in unsearched files. Full SQL cross-function caller scan not completed. Before applying Proposal #2, do live `pg_proc` body search for each function name and trace all client RPC usage.
+**Notes:** "No JS caller found" came from repo grep including `rpc('...')` and plain names; dynamic string construction still possible. DB search covered pg_proc.prosrc/triggers/views/policies/cron - none found. Because caller graph is incomplete, session/difficulty/admin functions are **NEEDS REVIEW**, not auto-hardened. `_has_crown` removed from Proposal #2 hardening scope (community views depend on it; see section 5/proposal doc).
 
 ## 4d. Practice for visitor with no session
 
