@@ -1,0 +1,46 @@
+# DRAFT ONLY - NOT APPLIED
+# B3: Challenge course rule client diff. No new realtime channels, no polling.
+# Reuses existing ChallengeContext invite poll/ready handoff and Rumble invite list.
+
+--- a/src/context/AppContext.jsx
++++ b/src/context/AppContext.jsx
+@@
+-  const arenaInvite = useCallback(async ({ userId, stake = 2 }) =>
+-    arenaRpc('arena_invite', { p_to_user: userId, p_stake: stake }),
+-    [arenaRpc]);
++  // B3: challenger course is carried on invite. Server validates/stores it.
++  const arenaInvite = useCallback(async ({ userId, stake = 2, course = null }) =>
++    arenaRpc('arena_invite', { p_to_user: userId, p_stake: stake, p_course: course }),
++    [arenaRpc]);
+
+--- a/src/pages/Rumble.jsx
++++ b/src/pages/Rumble.jsx
+@@ inviteScholar()
+-    const res = await arenaInvite({ userId: scholar.userId, stake: ARENA_STAKE });
++    const res = await arenaInvite({ userId: scholar.userId, stake: ARENA_STAKE, course: selectedCourse });
+@@ outgoing pending UI
+- <span>Challenged {iv.name || 'a scholar'} to {iv.stake} SC - nothing held yet</span>
++ <span>{iv.course || selectedCourse} - waiting for {iv.name || 'a scholar'} to confirm</span>
+@@ incoming invite accept
+- onClick={() => answerInvite(iv, true)}
++ onClick={() => openInviteCoursePrompt(iv)} // show prompt if iv.course differs from selectedCourse
++
++/* Prompt (modal/bottom sheet, no new screen):
++  title: "Course challenge"
++  body: "<Challenger> challenged you to <course>." 
++        if different: "Your picked course is <selectedCourse>. Switch to <course> to play."
++  buttons (44px min height, 11px+ text, dark navy):
++    "Switch to <course> and play" -> setSelectedCourse(iv.course); answerInvite(iv,true)
++    "Decline"
++  If course same or no local pick: show Accept/Decline as before.
++*/
+@@ versus/countdown/match header
+- display selectedCourse
++ display activeMatchCourse (from match state/res.course), which for challenge is challenger's stored invite course.
+
+--- a/src/context/ChallengeContext.jsx
++++ b/src/context/ChallengeContext.jsx
+@@
+ // No new realtime channels, no polling changes.
+ // Visible invite payload should include course from arena_invites_list.
+ // Popup text: "challenged you to {stake} SC in {course}".

@@ -1,0 +1,15 @@
+-- PENDING USER OK - DO NOT APPLY
+-- FON mapping candidate (Round 4 addendum A). Not included in v117 draft yet.
+-- Decision needed: send "FON OK" or "FON HIDE".
+--
+-- Evidence (live read-only, 2026-11-23):
+-- public.questions subject_id='Fundamentals of Nursing': 715 active, 97 inactive, 715 shape-valid active.
+-- exam_framework: NULL for these rows (not NMCN). Other courses are NMCN.
+-- No other FON-like subject_ids found. blitz_duel_questions has Foundation of Nursing=500.
+-- Duplicate-by-text vs blitz FON: 0.
+-- Arena functions currently filter exam_framework='NMCN' in _arena_board, _cm_serve_questions, arena_answer, _arena_bot_turn, submit_competitive_answer.
+--
+-- Candidate mapping if approved:
+-- FON -> subject_id in ('Fundamentals of Nursing','Foundation of Nursing') AND (exam_framework='NMCN' OR exam_framework IS NULL) for Fundamentals of Nursing only.
+-- All other courses remain exam_framework='NMCN'.
+-- Must update _arena_board, _arena_create_match_core board path, _cm_serve_questions, arena_answer, _arena_bot_turn, submit_competitive_answer, and any review/explanation fetch consistently. No row UPDATE.

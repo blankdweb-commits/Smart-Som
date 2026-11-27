@@ -123,3 +123,56 @@ order by ordinal_position;
 - **HIGH**: No disposable DB validation; static review only.
 - **MEDIUM**: v118 grant tightening may affect consumers of `v_competitive_base`.
 - **MEDIUM**: Rollback fidelity not text-proven identical to live.
+
+
+## 7) Round 3 hardening applied to drafts (still DO NOT RUN)
+
+- v117: wrapped in `BEGIN; ... COMMIT;`, explicit REVOKE/GRANT after CREATE, post-check DO block aborts if overload count != 1 or anon can execute target functions.
+- v117 rollback: wrapped in BEGIN/COMMIT with explicit grants. **Still needs byte-for-byte live-def restore proof** (see 6e below).
+- v118 rollback: restores explicit v_competitive_base grants from live snapshot (`docs/1v1/_live-v_competitive_base-grants.json`).
+
+## 8) Optional dry-run in transaction ending ROLLBACK (NEEDS USER APPROVAL)
+
+**DO NOT RUN without explicit user approval.** This is a rehearsal only.
+
+- **Script requirement:** The SQL file must contain **no COMMIT**. For dry run, use a copy of the migration with final `COMMIT;` replaced by `ROLLBACK;`, or wrap execution in an outer transaction that rolls back.
+- **Locks:** CREATE OR REPLACE FUNCTION takes locks on function objects; DROP FUNCTION/ALTER TABLE/CREATE INDEX can take heavier locks (including relation locks on `arena_queue`/affected tables). Can block concurrent arena RPCs/queries briefly.
+- **Exact command (example, DO NOT RUN):**
+  ```powershell
+  # NEEDS USER APPROVAL - DO NOT RUN
+  # Copy migration, replace final COMMIT with ROLLBACK for rehearsal
+  Copy-Item scripts/migration-v117-arena-course-filter.sql scripts/_dryrun-v117.sql
+  (Get-Content scripts/_dryrun-v117.sql -Raw) -replace '\bCOMMIT;\s*$','ROLLBACK;' | Set-Content scripts/_dryrun-v117.sql -NoNewline
+  psql "$LIVE_DB_URL" -v ON_ERROR_STOP=1 -f scripts/_dryrun-v117.sql
+  Remove-Item scripts/_dryrun-v117.sql
+  ```
+- **After dry run:** verify signatures unchanged and no partial state. Do not trust dry run as full production proof.
+
+
+## 9) Round 4 addendum
+
+### v117 rollback rebuilt (step 1)
+- Rebuilt from live `pg_get_functiondef`/proacl/owner snapshot `docs/1v1/_live-v117-fns-now.json` by script (not hand-edited).
+- Covers 6 core functions touched by v117: `_arena_board(p_count integer)`, `_arena_create_match_core(...5 args)`, `arena_create_match(...5 args)`, `arena_enqueue(p_mode text, p_stake integer, p_format text)`, `arena_invite(p_to_user uuid, p_stake integer)`, `arena_invite_respond(p_invite_id bigint, p_accept boolean)`.
+- Static proof: `docs/1v1/_v117-rollback-def-check.json` - all 6 identical=true.
+- Rollback has `BEGIN;...COMMIT;`, drops v117 new signatures if present, recreates old defs verbatim, restores owner/SECDEF/search_path/grants. **No data-delete statements; leaves v117-added columns in place.**
+
+### Rollback does not undo (updated)
+- Any rows/matches created while v117 live; any `arena_queue.course` / `competitive_matches.course` / `arena_invites.course` columns and their data remain in place.
+- No free-plan PITR restore.
+
+### FON hold (addendum A)
+- Evidence only in `docs/1v1/FON-EVIDENCE.md`. **No v117 mapping change applied.** Candidate drafted in `scripts/drafts/v117-fon-block.sql` marked PENDING USER OK. Await "FON OK" or "FON HIDE".
+
+### Superseded 20261107 migration
+- `supabase/migrations/20261107000000_1v1_courses.sql` header marked DO NOT APPLY (superseded by v117).
+- Preflight SELECT before any 1v1 migration work:
+```sql
+select
+  exists(select 1 from information_schema.columns where table_schema='public' and table_name='competitive_matches' and column_name='course') as cm_course,
+  exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='_arena_board' and pg_get_function_identity_arguments(p.oid)='p_count integer, p_course text') as board_course_sig;
+-- Expect false/false on live until v117 applied; if true, stop and inspect.
+```
+
+### Dry run script
+- Updated `scripts/drafts/dryrun-v117-v118.sql` (write-only, not run). No finalize-tx statement anywhere. Includes fingerprint capture/compare, B5 invite course checks placeholders, FON pending note. NEEDS USER APPROVAL before run.
