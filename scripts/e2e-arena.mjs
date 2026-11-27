@@ -48,6 +48,14 @@ const PROJECT_REF = (URL || '').replace('https://', '').split('.')[0];
 
 const admin = createClient(URL, SERVICE, { auth: { persistSession: false } });
 
+// Guard: refuse live project unless explicitly allowed.
+const LIVE_REF = 'urhcvdcpxhxmmnavkcvd';
+if (PROJECT_REF === LIVE_REF && process.env.E2E_ALLOW_LIVE !== '1') {
+  console.error('REFUSING: e2e:arena targets live project ref ' + LIVE_REF + '. Set E2E_ALLOW_LIVE=1 to override intentionally.');
+  process.exit(2);
+}
+
+
 const results = [];
 const log = (step, ok, detail = '') => {
   results.push({ step, ok, detail });
