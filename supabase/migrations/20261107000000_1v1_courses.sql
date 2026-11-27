@@ -1,4 +1,3 @@
--- DO NOT APPLY: superseded by v117. The Blitz bank has only 3 subjects and cannot serve all 5 courses. See docs/1v1/EARLIER-MIGRATIONS.md
 -- 1v1 courses: board + grading read blitz_duel_questions filtered by subject=course.
 -- NOT APPLIED. Test on a second free Supabase project first.
 -- Before applying, rebase arena_enqueue / arena_create_match bodies against
