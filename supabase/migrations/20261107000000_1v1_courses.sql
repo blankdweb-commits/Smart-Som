@@ -1,3 +1,4 @@
+-- SUPERSEDED by scripts/migration-v119 and v120 (same blitz_duel_questions basis; adds in-flight match handling, full grading path and grants hardening). Do not apply.
 -- 1v1 courses: board + grading read blitz_duel_questions filtered by subject=course.
 -- NOT APPLIED. Test on a second free Supabase project first.
 -- Before applying, rebase arena_enqueue / arena_create_match bodies against
