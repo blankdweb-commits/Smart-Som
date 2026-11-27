@@ -1,3 +1,4 @@
+-- OBSOLETE - v117 paused. The 1v1 bank is blitz_duel_questions. See docs/1v1/SALVAGE.md
 -- PENDING USER OK - DO NOT APPLY
 -- FON mapping candidate (Round 4 addendum A). Not included in v117 draft yet.
 -- Decision needed: send "FON OK" or "FON HIDE".

@@ -1,3 +1,4 @@
+-- PAUSED - not the basis. The 1v1 bank is blitz_duel_questions. See docs/1v1/SALVAGE.md
 -- DRAFT ONLY - DO NOT APPLY ON LIVE
 -- Rebuilt Round 4: generated from live pg_get_functiondef/proacl snapshot (2026-11-23).
 -- Source: docs/1v1/_live-v117-fns-now.json

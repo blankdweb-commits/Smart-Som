@@ -1,3 +1,4 @@
+-- PAUSED - not the basis. The 1v1 bank is blitz_duel_questions. See docs/1v1/SALVAGE.md
 BEGIN;
 
 -- migration-v117-arena-course-filter.sql
