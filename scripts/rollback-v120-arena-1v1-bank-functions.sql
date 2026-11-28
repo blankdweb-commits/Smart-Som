@@ -1,20 +1,20 @@
--- rollback-v120-arena-1v1-bank-functions.sql
--- STAGE B DRAFT. Restores live (fresh pg_get_functiondef + proacl + owner + secdef + volatility + search_path).
--- Drops new helper _arena_course_subject. Drops v120 signatures. Restores old signatures + return types.
--- Added nullable columns stay (no data deletion). No DML on existing rows. One transaction.
+-- Rollback for scripts/migration-v120-arena-1v1-bank-functions.sql
+-- Generated from live pg_get_functiondef snapshots saved in docs/1v1/_live-*.sql.
+-- Refresh these _live-* defs from a fresh live SQL gateway before applying in a new environment; do not hand-edit function bodies.
 BEGIN;
 
-DROP FUNCTION IF EXISTS public._arena_board(integer,text);
-DROP FUNCTION IF EXISTS public._cm_serve_questions(jsonb);
-DROP FUNCTION IF EXISTS public._arena_create_match_core(text,integer,uuid,text,boolean,text);
-DROP FUNCTION IF EXISTS public.arena_create_match(text,integer,uuid,text,boolean,text);
-DROP FUNCTION IF EXISTS public.arena_enqueue(text,integer,text,text);
-DROP FUNCTION IF EXISTS public.arena_invite(uuid,integer,text);
-DROP FUNCTION IF EXISTS public.arena_invite_respond(bigint,boolean);
-DROP FUNCTION IF EXISTS public.arena_invites_list();
-DROP FUNCTION IF EXISTS public.arena_answer(uuid,integer,text,boolean,boolean);
-DROP FUNCTION IF EXISTS public._arena_bot_turn(uuid,integer);
 DROP FUNCTION IF EXISTS public._arena_course_subject(text);
+
+DROP FUNCTION IF EXISTS public._arena_board(integer, text);
+DROP FUNCTION IF EXISTS public._arena_create_match_core(text, integer, uuid, text, boolean, text);
+DROP FUNCTION IF EXISTS public.arena_create_match(text, integer, uuid, text, boolean, text);
+DROP FUNCTION IF EXISTS public.arena_enqueue(text, integer, text, text);
+DROP FUNCTION IF EXISTS public.arena_invite(uuid, integer, text);
+DROP FUNCTION IF EXISTS public.arena_invite_respond(bigint, boolean);
+DROP FUNCTION IF EXISTS public._cm_serve_questions(jsonb);
+DROP FUNCTION IF EXISTS public.arena_invites_list();
+DROP FUNCTION IF EXISTS public.arena_answer(uuid, integer, text, boolean, boolean);
+DROP FUNCTION IF EXISTS public._arena_bot_turn(uuid, integer);
 
 CREATE OR REPLACE FUNCTION public._arena_board(p_count integer DEFAULT 40)
  RETURNS jsonb
@@ -71,63 +71,7 @@ begin
     from unnest(v_ids) with ordinality as x(id, ord)
   );
 end;
-$function$
-ALTER FUNCTION public._arena_board(integer) OWNER TO postgres;
-REVOKE ALL ON FUNCTION public._arena_board(integer) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public._arena_board(integer) TO postgres;
-GRANT EXECUTE ON FUNCTION public._arena_board(integer) TO service_role;
-
-CREATE OR REPLACE FUNCTION public._cm_serve_questions(p_ids jsonb)
- RETURNS jsonb
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-declare
-  v_out jsonb := '[]'::jsonb;
-  v_ids text[];
-  v_row record;
-  v_i int := 0;
-begin
-  v_ids := (select array_agg(v) from jsonb_array_elements_text(p_ids) v);
-  if v_ids is null or array_length(v_ids, 1) = 0 then
-    return null;
-  end if;
-
-  for v_row in
-    select q.id::text as id, q.difficulty, q.question_type, q.question_text, q.options
-    from public.questions q
-    where q.id::text = any(v_ids)
-      and q.exam_framework = 'NMCN'
-      and q.is_active
-      and q.question_text is not null
-      and q.correct_answer is not null
-      and q.options is not null
-      and jsonb_typeof(q.options) = 'array'
-      and jsonb_array_length(q.options) >= 2
-    order by array_position(v_ids, q.id::text)
-  loop
-    v_out := v_out || jsonb_build_object(
-      'index', v_i,
-      'id', v_row.id,
-      'difficulty', v_row.difficulty,
-      'questionType', v_row.question_type,
-      'question', v_row.question_text,
-      'options', v_row.options
-    );
-    v_i := v_i + 1;
-  end loop;
-
-  if v_i <> array_length(v_ids, 1) then
-    return null;
-  end if;
-  return v_out;
-end;
-$function$
-ALTER FUNCTION public._cm_serve_questions(jsonb) OWNER TO postgres;
-REVOKE ALL ON FUNCTION public._cm_serve_questions(jsonb) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public._cm_serve_questions(jsonb) TO postgres;
-GRANT EXECUTE ON FUNCTION public._cm_serve_questions(jsonb) TO service_role;
+$function$;
 
 CREATE OR REPLACE FUNCTION public._arena_create_match_core(p_mode text DEFAULT 'duel'::text, p_stake integer DEFAULT 0, p_opponent_id uuid DEFAULT NULL::uuid, p_bot text DEFAULT NULL::text, p_practice boolean DEFAULT false)
  RETURNS jsonb
@@ -339,11 +283,7 @@ begin
                             'balance', coalesce((select smart_coins from public.profiles where id = v_user), 0),
                             'questions', v_questions);
 end;
-$function$
-ALTER FUNCTION public._arena_create_match_core(text,integer,uuid,text,boolean) OWNER TO postgres;
-REVOKE ALL ON FUNCTION public._arena_create_match_core(text,integer,uuid,text,boolean) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public._arena_create_match_core(text,integer,uuid,text,boolean) TO postgres;
-GRANT EXECUTE ON FUNCTION public._arena_create_match_core(text,integer,uuid,text,boolean) TO service_role;
+$function$;
 
 CREATE OR REPLACE FUNCTION public.arena_create_match(p_mode text DEFAULT 'duel'::text, p_stake integer DEFAULT 0, p_opponent_id uuid DEFAULT NULL::uuid, p_bot text DEFAULT NULL::text, p_practice boolean DEFAULT false)
  RETURNS jsonb
@@ -382,12 +322,7 @@ begin
 
   return v_core;
 end;
-$function$
-ALTER FUNCTION public.arena_create_match(text,integer,uuid,text,boolean) OWNER TO postgres;
-REVOKE ALL ON FUNCTION public.arena_create_match(text,integer,uuid,text,boolean) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.arena_create_match(text,integer,uuid,text,boolean) TO postgres;
-GRANT EXECUTE ON FUNCTION public.arena_create_match(text,integer,uuid,text,boolean) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.arena_create_match(text,integer,uuid,text,boolean) TO service_role;
+$function$;
 
 CREATE OR REPLACE FUNCTION public.arena_enqueue(p_mode text DEFAULT 'duel'::text, p_stake integer DEFAULT 0, p_format text DEFAULT 'blitz'::text)
  RETURNS jsonb
@@ -483,12 +418,7 @@ begin
 
   return v_res;
 end;
-$function$
-ALTER FUNCTION public.arena_enqueue(text,integer,text) OWNER TO postgres;
-REVOKE ALL ON FUNCTION public.arena_enqueue(text,integer,text) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.arena_enqueue(text,integer,text) TO postgres;
-GRANT EXECUTE ON FUNCTION public.arena_enqueue(text,integer,text) TO service_role;
-GRANT EXECUTE ON FUNCTION public.arena_enqueue(text,integer,text) TO authenticated;
+$function$;
 
 CREATE OR REPLACE FUNCTION public.arena_invite(p_to_user uuid, p_stake integer DEFAULT 2)
  RETURNS jsonb
@@ -582,12 +512,7 @@ begin
                             'toName', public._person_name(p_to_user, 'pseudonym'),
                             'toUserId', p_to_user);
 end;
-$function$
-ALTER FUNCTION public.arena_invite(uuid,integer) OWNER TO postgres;
-REVOKE ALL ON FUNCTION public.arena_invite(uuid,integer) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.arena_invite(uuid,integer) TO postgres;
-GRANT EXECUTE ON FUNCTION public.arena_invite(uuid,integer) TO service_role;
-GRANT EXECUTE ON FUNCTION public.arena_invite(uuid,integer) TO authenticated;
+$function$;
 
 CREATE OR REPLACE FUNCTION public.arena_invite_respond(p_invite_id bigint, p_accept boolean DEFAULT true)
  RETURNS jsonb
@@ -665,12 +590,55 @@ begin
   -- the match without a second round trip.
   return v_res || jsonb_build_object('ok', true, 'inviteId', p_invite_id);
 end;
-$function$
-ALTER FUNCTION public.arena_invite_respond(bigint,boolean) OWNER TO postgres;
-REVOKE ALL ON FUNCTION public.arena_invite_respond(bigint,boolean) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.arena_invite_respond(bigint,boolean) TO postgres;
-GRANT EXECUTE ON FUNCTION public.arena_invite_respond(bigint,boolean) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.arena_invite_respond(bigint,boolean) TO service_role;
+$function$;
+
+CREATE OR REPLACE FUNCTION public._cm_serve_questions(p_ids jsonb)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare
+  v_out jsonb := '[]'::jsonb;
+  v_ids text[];
+  v_row record;
+  v_i int := 0;
+begin
+  v_ids := (select array_agg(v) from jsonb_array_elements_text(p_ids) v);
+  if v_ids is null or array_length(v_ids, 1) = 0 then
+    return null;
+  end if;
+
+  for v_row in
+    select q.id::text as id, q.difficulty, q.question_type, q.question_text, q.options
+    from public.questions q
+    where q.id::text = any(v_ids)
+      and q.exam_framework = 'NMCN'
+      and q.is_active
+      and q.question_text is not null
+      and q.correct_answer is not null
+      and q.options is not null
+      and jsonb_typeof(q.options) = 'array'
+      and jsonb_array_length(q.options) >= 2
+    order by array_position(v_ids, q.id::text)
+  loop
+    v_out := v_out || jsonb_build_object(
+      'index', v_i,
+      'id', v_row.id,
+      'difficulty', v_row.difficulty,
+      'questionType', v_row.question_type,
+      'question', v_row.question_text,
+      'options', v_row.options
+    );
+    v_i := v_i + 1;
+  end loop;
+
+  if v_i <> array_length(v_ids, 1) then
+    return null;
+  end if;
+  return v_out;
+end;
+$function$;
 
 CREATE OR REPLACE FUNCTION public.arena_invites_list()
  RETURNS jsonb
@@ -773,12 +741,7 @@ begin
     ), '[]'::jsonb)
   );
 end;
-$function$
-ALTER FUNCTION public.arena_invites_list() OWNER TO postgres;
-REVOKE ALL ON FUNCTION public.arena_invites_list() FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.arena_invites_list() TO postgres;
-GRANT EXECUTE ON FUNCTION public.arena_invites_list() TO authenticated;
-GRANT EXECUTE ON FUNCTION public.arena_invites_list() TO service_role;
+$function$;
 
 CREATE OR REPLACE FUNCTION public.arena_answer(p_match_id uuid, p_question_index integer, p_selected text DEFAULT NULL::text, p_double boolean DEFAULT false, p_skipped boolean DEFAULT false)
  RETURNS jsonb
@@ -892,12 +855,7 @@ begin
     'botTurn', v_bot_turn,
     'remainingMs', (extract(epoch from (v_m.ends_at - now())) * 1000)::bigint);
 end;
-$function$
-ALTER FUNCTION public.arena_answer(uuid,integer,text,boolean,boolean) OWNER TO postgres;
-REVOKE ALL ON FUNCTION public.arena_answer(uuid,integer,text,boolean,boolean) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.arena_answer(uuid,integer,text,boolean,boolean) TO postgres;
-GRANT EXECUTE ON FUNCTION public.arena_answer(uuid,integer,text,boolean,boolean) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.arena_answer(uuid,integer,text,boolean,boolean) TO service_role;
+$function$;
 
 CREATE OR REPLACE FUNCTION public._arena_bot_turn(p_match_id uuid, p_index integer)
  RETURNS jsonb
@@ -1003,10 +961,6 @@ begin
   return jsonb_build_object('ok', true, 'points', v_points,
                             'correct', v_is_correct, 'skipped', v_skip);
 end;
-$function$
-ALTER FUNCTION public._arena_bot_turn(uuid,integer) OWNER TO postgres;
-REVOKE ALL ON FUNCTION public._arena_bot_turn(uuid,integer) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public._arena_bot_turn(uuid,integer) TO postgres;
-GRANT EXECUTE ON FUNCTION public._arena_bot_turn(uuid,integer) TO service_role;
+$function$;
 
 COMMIT;

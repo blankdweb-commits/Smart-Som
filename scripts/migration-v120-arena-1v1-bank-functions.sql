@@ -54,6 +54,7 @@ AS $$
     ELSE NULL
   END;
 $$;
+ALTER FUNCTION public._arena_course_subject(text) OWNER TO postgres;
 REVOKE ALL ON FUNCTION public._arena_course_subject(text) FROM PUBLIC, anon, authenticated, service_role;
 
 -- 2. Board: resolve subject, 40 random rows, no repeated normalized question text, NO correct answers.
@@ -81,7 +82,7 @@ BEGIN
              (floor(random()*1000000000))::int AS within_subject,
              row_number() OVER (PARTITION BY c.diff_rank ORDER BY c.id) AS rn_by_diff
       FROM (
-        SELECT DISTINCT ON (lower(trim(q.question_text)))
+        SELECT DISTINCT ON (regexp_replace(lower(trim(q.question_text)), E'\\s+', ' ', 'g'))
           q.id,
           CASE lower(coalesce(q.difficulty,''))
             WHEN 'easy' THEN 0 WHEN 'moderate' THEN 1 WHEN 'hard' THEN 2 WHEN 'expert' THEN 3 ELSE 0 END AS diff_rank,
@@ -93,7 +94,7 @@ BEGIN
           AND q.options IS NOT NULL AND jsonb_typeof(q.options) = 'object'
           AND length(coalesce(q.options->>'A',''))>0 AND length(coalesce(q.options->>'B',''))>0
           AND length(coalesce(q.options->>'C',''))>0 AND length(coalesce(q.options->>'D',''))>0
-        ORDER BY lower(trim(q.question_text)), q.id
+        ORDER BY regexp_replace(lower(trim(q.question_text)), E'\\s+', ' ', 'g'), q.id
       ) c
     ) z
     LEFT JOIN (SELECT t.fill_rank, t.want FROM (VALUES (0,8),(1,12),(2,12),(3,8)) AS t(fill_rank,want)) t ON t.fill_rank = z.diff_rank
@@ -105,6 +106,7 @@ BEGIN
   RETURN (SELECT coalesce(jsonb_agg(x.id::text ORDER BY x.ord),'[]'::jsonb) FROM unnest(v_ids) WITH ORDINALITY AS x(id, ord));
 END;
 $$;
+ALTER FUNCTION public._arena_board(integer, text) OWNER TO postgres;
 REVOKE ALL ON FUNCTION public._arena_board(integer, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public._arena_board(integer, text) TO service_role;  -- live proacl: postgres + service_role
 
@@ -167,6 +169,7 @@ BEGIN
   RETURN v_out;
 END;
 $$;
+ALTER FUNCTION public._cm_serve_questions(jsonb) OWNER TO postgres;
 REVOKE ALL ON FUNCTION public._cm_serve_questions(jsonb) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public._cm_serve_questions(jsonb) TO service_role;  -- live proacl: postgres + service_role
 
@@ -286,6 +289,7 @@ begin
     'questionCount',jsonb_array_length(v_qids),'course',v_course,'balance',coalesce((select smart_coins from public.profiles where id=v_user),0),'questions',v_questions);
 end;
 $$;
+ALTER FUNCTION public._arena_create_match_core(text, integer, uuid, text, boolean, text) OWNER TO postgres;
 REVOKE ALL ON FUNCTION public._arena_create_match_core(text, integer, uuid, text, boolean, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public._arena_create_match_core(text, integer, uuid, text, boolean, text) TO service_role;  -- live: postgres + service_role
 
@@ -307,6 +311,7 @@ begin
   return v_core;
 end;
 $$;
+ALTER FUNCTION public.arena_create_match(text, integer, uuid, text, boolean, text) OWNER TO postgres;
 REVOKE ALL ON FUNCTION public.arena_create_match(text, integer, uuid, text, boolean, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.arena_create_match(text, integer, uuid, text, boolean, text) TO authenticated, service_role;  -- live: postgres + authenticated + service_role
 
@@ -354,6 +359,7 @@ begin
   return v_res;
 end;
 $$;
+ALTER FUNCTION public.arena_enqueue(text, integer, text, text) OWNER TO postgres;
 REVOKE ALL ON FUNCTION public.arena_enqueue(text, integer, text, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.arena_enqueue(text, integer, text, text) TO authenticated, service_role;  -- live: postgres + service_role + authenticated
 
@@ -389,6 +395,7 @@ begin
   return jsonb_build_object('ok',true,'inviteId',v_id,'stake',v_stake,'minCoins',v_min,'course',v_course,'toName',public._person_name(p_to_user,'pseudonym'),'toUserId',p_to_user);
 end;
 $$;
+ALTER FUNCTION public.arena_invite(uuid, integer, text) OWNER TO postgres;
 REVOKE ALL ON FUNCTION public.arena_invite(uuid, integer, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.arena_invite(uuid, integer, text) TO authenticated, service_role;  -- live: postgres + service_role + authenticated
 
@@ -418,6 +425,7 @@ begin
   return v_res || jsonb_build_object('ok',true,'inviteId',p_invite_id);
 end;
 $$;
+ALTER FUNCTION public.arena_invite_respond(bigint, boolean) OWNER TO postgres;
 REVOKE ALL ON FUNCTION public.arena_invite_respond(bigint, boolean) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.arena_invite_respond(bigint, boolean) TO authenticated, service_role;  -- live: postgres + authenticated + service_role
 
@@ -437,6 +445,7 @@ begin
     'ready',coalesce((select jsonb_agg(obj) from (select jsonb_build_object('inviteId',i.id,'matchId',i.match_id,'stake',i.stake,'acceptedAt',i.responded_at,'userId',i.to_user,'name',case when public._arena_pair_dueled(v_user,i.to_user) then public._person_name(i.to_user,'real') else public._person_name(i.to_user,'pseudonym') end,'course',i.course) obj from (select i.id,i.match_id,i.stake,i.responded_at,i.to_user,i.course from public.arena_invites i where i.from_user=v_user and i.status='accepted' and i.match_id is not null and i.joined_at is null and i.responded_at > now()-interval '10 minutes' order by i.responded_at asc) i) t),'[]'::jsonb));
 end;
 $$;
+ALTER FUNCTION public.arena_invites_list() OWNER TO postgres;
 REVOKE ALL ON FUNCTION public.arena_invites_list() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.arena_invites_list() TO authenticated, service_role;  -- live: postgres + authenticated + service_role
 
@@ -487,6 +496,7 @@ begin
   return jsonb_build_object('ok',true,'matchId',p_match_id,'questionIndex',p_question_index,'isCorrect',v_is_correct,'skipped',v_skip,'multiplier',v_mult,'points',v_points,'double',(v_mult=2),'replay',not v_first,'myScore',public._arena_score(p_match_id,v_user),'botTurn',v_bot_turn,'remainingMs',(extract(epoch from (v_m.ends_at-now()))*1000)::bigint);
 end;
 $$;
+ALTER FUNCTION public.arena_answer(uuid, integer, text, boolean, boolean) OWNER TO postgres;
 REVOKE ALL ON FUNCTION public.arena_answer(uuid, integer, text, boolean, boolean) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.arena_answer(uuid, integer, text, boolean, boolean) TO authenticated, service_role;  -- live: postgres + authenticated + service_role
 
@@ -530,6 +540,7 @@ begin
   return jsonb_build_object('ok',true,'points',v_points,'correct',v_is_correct,'skipped',v_skip);
 end;
 $$;
+ALTER FUNCTION public._arena_bot_turn(uuid, integer) OWNER TO postgres;
 REVOKE ALL ON FUNCTION public._arena_bot_turn(uuid, integer) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public._arena_bot_turn(uuid, integer) TO service_role;  -- live: postgres + service_role
 

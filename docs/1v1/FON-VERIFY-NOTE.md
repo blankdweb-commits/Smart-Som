@@ -1,13 +1,23 @@
-# FON-VERIFY-NOTE (B1a)
+﻿# FON-VERIFY-NOTE (B1a)
 
-## verify_before_use
+Read-only. Changed nothing. Source file `src/data/flashcards/1v1-questions/Foundation_Tournament_Pool_500.json`. Live check read-only (service-role SELECT on `public.blitz_duel_questions`, subject `Foundation of Nursing`). Short stems only (80 chars); nothing else printed.
 
-- Type: array
-- Length: 42
-- Item keys: `question_number`, `topic`, `note`
-- Flags specific questions by `question_number` (not a general note).
-- Cross-check: 42 flagged; **42 correspond to live `Foundation of Nursing` rows** (normalized question match; source `Foundation_Tournament_Pool_500.json`); live FON count=500; notInFile=0; notInLive=0.
-- No changes made. (Stage B B1a: change nothing.)
+## `verify_before_use` structure
+
+- **Type**: `array`
+- **Length**: `42`
+- **Top-level file keys**: `title`, `total_questions`, `questions`, `verify_before_use`
+- **Item keys**: `question_number` (int), `topic` (string), `note` (string) - nothing else
+- **Flags specific questions by number**: YES. Every item has `question_number`. It is NOT a general note. It does not itself mark the question removed; it flags items for human verification before use.
+
+## Cross-check (counts only)
+
+- flagged items total: **42**
+- flagged items matching a live `Foundation of Nursing` row in `public.blitz_duel_questions` (normalized question_text match; live FON rows sourced from this file): **42**
+- not in file: **0**
+- not in live: **0**
+- live `Foundation of Nursing` count: **500**
+- These are advisory verification notes; in this stage nothing is removed (v120 only reads live rows; v119 does not re-seed already-live FON).
 
 ## Items (each cut to 80 characters)
 
