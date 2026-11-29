@@ -903,14 +903,20 @@ const [scEarnedTotal, setScEarnedTotal] = useState(0);
     if (!session) return null;
     try {
       const { data, error } = await supabase.rpc(fn, params);
-      if (error || !data?.ok) {
-        console.warn(`Arena ${fn} failed:`, error?.message || data?.error);
+      if (error) {
+        const code = error?.code || 'RPC_ERROR';
+        const isMissingFn = code === 'PGRST202' || /function .* does not exist|could not find the function/i.test(error?.message || '');
+        console.warn(`Arena ${fn} failed:`, error?.message || code);
+        return { ok: false, error: isMissingFn ? 'PGRST202' : code, message: error?.message || '' };
+      }
+      if (!data?.ok) {
+        console.warn(`Arena ${fn} failed:`, data?.error);
         return data || null;
       }
       return data;
     } catch (err) {
       console.warn(`Arena ${fn} failed:`, err?.message);
-      return null;
+      return { ok: false, error: 'NETWORK_OR_RPC', message: err?.message || '' };
     }
   }, [session]);
 
@@ -1068,8 +1074,10 @@ const [scEarnedTotal, setScEarnedTotal] = useState(0);
 // The stake default is 2, matching ARENA_STAKE on the client and the server's
 // own default. It used to be 0 here, which silently disagreed with the SQL
 // default and with every caller.
-const arenaInvite = useCallback(async ({ userId, stake = 2 }) =>
-  arenaRpc('arena_invite', { p_to_user: userId, p_stake: Number(stake) || 0 }),
+const arenaCourses = useCallback(() => arenaRpc('arena_courses', {}), [arenaRpc]);
+const arenaHistory = useCallback((limit = 10) => arenaRpc('arena_history', { p_limit: Number(limit) || 10 }), [arenaRpc]);
+const arenaInvite = useCallback(async ({ userId, stake = 2, course = null }) =>
+  arenaRpc('arena_invite', course ? { p_to_user: userId, p_stake: Number(stake) || 0, p_course: course } : { p_to_user: userId, p_stake: Number(stake) || 0 }),
 [arenaRpc]);
 
 const arenaInvites = useCallback(async () => {
@@ -2714,7 +2722,7 @@ useEffect(() => {
       finalizeDuel,
       arenaCreateMatch, arenaReady, arenaStart, arenaAnswer, arenaHeartbeat,
       arenaForfeit, arenaCancel, arenaSettle, arenaState, arenaOutcome, arenaFlow,
-      arenaEnqueue, arenaLeaveQueue, arenaRoster, refreshSmartCoins, scEarnedTotal,
+      arenaEnqueue, arenaLeaveQueue, arenaRoster, arenaCourses, arenaHistory, refreshSmartCoins, scEarnedTotal,
     arenaInvite, arenaInvites, arenaInviteRespond, arenaInviteCancel,
       arenaInviteReady, arenaChallengeTargets, arenaChallengeStatus,
       claimChallengeReward, getMyReferral, applyReferral,

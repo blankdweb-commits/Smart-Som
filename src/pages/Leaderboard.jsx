@@ -72,13 +72,13 @@ const HERO = {
 
 const Leaderboard = () => {
   const navigate = useNavigate();
-  const { session, arenaInvite, arenaChallengeTargets } = useAppContext();
+  const { session, arenaChallengeTargets } = useAppContext();
   const [params, setParams] = useSearchParams();
 
   const myId = session?.user?.id || null;
   const tab = TABS.some((t) => t.key === params.get('tab')) ? params.get('tab') : 'ranking';
 
-  const [challengeBusy, setChallengeBusy] = useState(null);
+  const [challengeBusy] = useState(null);
   const [notice, setNotice] = useState(null);
 
   // ---- challenge eligibility + the stake the arena is actually running ----
@@ -123,29 +123,16 @@ const Leaderboard = () => {
     else setParams({ tab: key }, { replace: true });
   }, [setParams]);
 
-  // Sending a challenge moves NO coins - escrow only happens server-side inside
-  // arena_invite_respond when the other person accepts. We send the invite and
-  // send the user to the Arena, where the incoming-invite popup lives.
-  //
-  // The `?challenge=` handoff is how a friend card and the ranking row agree on
-  // a destination: the Arena preselects that scholar instead of dumping the user
-  // on a list they then have to find the person on again.
-  const sendChallenge = useCallback(async (target) => {
+  // Leaderboard sends the player to the Arena course picker first. The challenger
+  // must pick the course, then Rumble sends the invite with p_course so both
+  // players are locked to the same server-owned course.
+  const sendChallenge = useCallback((target) => {
     const userId = target?.userId ?? target?.user_id ?? null;
-    if (!userId || challengeBusy) return;
-    setChallengeBusy(userId);
-    setNotice(null);
-    const res = await arenaInvite({ userId, stake });
-    setChallengeBusy(null);
-    if (res?.ok) {
-      setNotice(`Challenge sent to ${target.displayName || target.name || 'that scholar'}. It is held only if they accept.`);
-      navigate(`/rumble?challenge=${userId}`);
-      return;
-    }
-    setNotice(BLOCKED_COPY[res?.error]
-      ? `Cannot challenge right now — ${BLOCKED_COPY[res.error].toLowerCase()}.`
-      : 'That challenge could not be sent right now.');
-  }, [arenaInvite, challengeBusy, navigate, stake]);
+    if (!userId) return;
+    const name = target.displayName || target.name || 'that scholar';
+    setNotice(`Pick a course to challenge ${name}.`);
+    navigate(`/rumble?challenge=${encodeURIComponent(userId)}&name=${encodeURIComponent(name)}`);
+  }, [navigate]);
 
   const hero = HERO[tab];
   const walletView = params.get('view') === 'loans' ? 'loans' : 'wallet';

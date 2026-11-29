@@ -56,7 +56,10 @@ const ARENA_ERROR_COPY = {
   INVALID_STAKE: 'That stake is not allowed.',
   PRACTICE_NEEDS_BOT: 'Free practice is only available against a tutor bot.',
   ALREADY_IN_MATCH: 'You are already in a duel. Finish or cancel it first.',
-  NETWORK_OR_RPC: 'Could not reach the arena. Check your connection and try again.',
+  INVALID_COURSE: 'Pick a course and try again, or refresh the page.',
+  NO_QUESTIONS: 'This course has no questions yet. Pick another one.',
+  PGRST202: '1v1 is being updated. Refresh and try again.',
+  NETWORK_OR_RPC: 'Something went wrong. Try again.',
 };
 
 // Tutor bots. Practice is FREE (stake 0): no escrow, no history row, no verified
@@ -1511,6 +1514,9 @@ const Rumble = () => {
                 <ChevronLeft size={16} /> Arena
               </button>
               <div>
+              {phaseError && (
+                <div className="rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-[11px] font-bold text-amber-200">{ARENA_ERROR_COPY[phaseError] || ARENA_ERROR_COPY.NETWORK_OR_RPC}</div>
+              )}
                 <h2 className="text-2xl font-black uppercase tracking-tight">Practise vs a bot</h2>
                 <p className="text-slate-400 font-medium mt-1 text-sm">Same 40-question board, same clock, same scoring. No coins.</p>
               </div>
@@ -1725,14 +1731,9 @@ const Rumble = () => {
                   practice is the guaranteed fallback. */}
               {phaseError && (
                 <div className="rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-[11px] font-bold text-amber-200">
-                  {ARENA_ERROR_COPY[phaseError] || 'That did not go through.'}
+                  {ARENA_ERROR_COPY[phaseError] || ARENA_ERROR_COPY.NETWORK_OR_RPC}
                   {phaseError !== 'NO_OPPONENT_FOUND' && (
-                    <button
-                      onClick={() => setPhaseError(null)}
-                      className="ml-2 underline underline-offset-2 hover:text-white"
-                    >
-                      Dismiss
-                    </button>
+                    <button onClick={() => setPhaseError(null)} className="ml-2 underline underline-offset-2 hover:text-white">Dismiss</button>
                   )}
                 </div>
               )}
@@ -1749,6 +1750,9 @@ const Rumble = () => {
           {/* ---- searching for an opponent ------------------------------- */}
           {phase === 'blitz-waiting' && (
             <motion.div key="blitz-waiting" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-col items-center justify-center min-h-[45vh] gap-5 text-center">
+              {phaseError && (
+                <div className="rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-[11px] font-bold text-amber-200">{ARENA_ERROR_COPY[phaseError] || ARENA_ERROR_COPY.NETWORK_OR_RPC}</div>
+              )}
               <div className="flex items-center gap-2 text-amber-400">
                 <Zap size={16} fill="currentColor" />
                 <span className="text-[10px] font-black uppercase tracking-[0.25em]">Blitz Duel · 40 NMCN · 90s</span>
