@@ -10,6 +10,7 @@ import { supabase } from "../utils/supabase";
 import { motion, AnimatePresence } from "framer-motion";
 import { Brain, Zap, Star, ChevronLeft, ArrowRight, Users, AlertCircle, RefreshCw, Trophy, Award, Shield, User, Volume2, VolumeX, X, Search, Swords } from "../components/Icons";
 import { useMatchRealtime } from "../hooks/useMatchRealtime";
+import useArenaSettle from "../hooks/useArenaSettle";
 import { BLOCKED_COPY } from "../data/challengeCopy";
 import { COURSES, COURSE_KEY } from "../data/courses";
 // ---------------------------------------------------------------------------
@@ -270,7 +271,6 @@ const Rumble = () => {
 
   const matchIdRef = useRef(null);
   const lastOptionRef = useRef(null);
-  const settleDoneRef = useRef(false);
   const paceShownIndexRef = useRef(-1);
   const paceSkipForRef = useRef(-1);
   // A poll that lands WHILE our own toggle is still in flight can carry the
@@ -399,7 +399,7 @@ const Rumble = () => {
     setFlowSecondsLeft(preferredPace);
     paceShownIndexRef.current = -1;
     paceSkipForRef.current = -1;
-    settleDoneRef.current = false;
+    resetSettle(mid);
     if (oppLabel) setOpponent(oppLabel);
 
     const ready = await arenaReady(mid);
@@ -425,7 +425,6 @@ const Rumble = () => {
       } else if (st.status === 'ready') {
         goPhase('blitz-countdown', 'reconciled-ready'); setCountdown(3);
       } else if (st.status === 'completed' || st.status === 'abandoned') {
-        settleDoneRef.current = true;
         const res = await arenaSettle(mid);
         finishArena(res);
       } else {
@@ -470,7 +469,6 @@ const Rumble = () => {
     } else if (st.status === 'ready') {
       goPhase('blitz-countdown', 'resume-ready'); setCountdown(3);
     } else if (st.status === 'completed' || st.status === 'abandoned') {
-      settleDoneRef.current = true;
       const res = await arenaSettle(mid);
       finishArena(res);
     } else {
@@ -692,7 +690,6 @@ const Rumble = () => {
         if (!st || stopped) return;
         if (st.status === 'ready') { goPhase('blitz-countdown', 'opponent-ready'); setCountdown(3); }
         else if (st.status === 'completed' || st.status === 'abandoned') {
-          settleDoneRef.current = true;
           const res = await arenaSettle(st.matchId);
           finishArena(res);
         }
@@ -857,11 +854,10 @@ const Rumble = () => {
     const tick = () => {
       const remain = Math.max(0, ends - Date.now());
       setBlitzTimeLeft(remain);
-      if (remain <= 0 && !settleDoneRef.current) {
-        settleDoneRef.current = true;
+      if (remain <= 0 && settleState === 'idle') {
         setQuestionStatus('FINISHED');
         preloadRef.current = null;
-        setTimeout(() => settleArena(), 3000);
+        settleArena();
       }
     };
     tick();
@@ -913,19 +909,18 @@ const Rumble = () => {
     try { sendMatch({ type: 'end', id: meId }); } catch { /* ignore */ }
   }, [arenaState, applyArenaState, fetchHistory, refreshSmartCoins, syncAchievements, sendMatch, meId, goPhase]);
 
+  const { settleState, startSettle, resetSettle } = useArenaSettle({
+    settle: arenaSettle,
+    fallbackState: async (mid) => await arenaState(mid),
+    onConfirmed: async (res) => { await finishArena(res); },
+  });
+
   const settleArena = useCallback(async (midArg) => {
     const mid = midArg || matchIdRef.current;
-    if (!mid || settleDoneRef.current) return;
-    settleDoneRef.current = true;
-    const res = await arenaSettle(mid);
-    if (res?.ok) { await finishArena(res); return; }
-    if (res?.error === 'BLITZ_NOT_ENDED' && res.remainingMs != null) {
-      setBlitzTimeLeft(Number(res.remainingMs) || 0);
-      settleDoneRef.current = false;
-      return;
-    }
-    settleDoneRef.current = false;
-  }, [arenaSettle, finishArena]);
+    if (!mid) return;
+    const endsAt = blitzMatch?.endsAt || (endTimeRef.current ? new Date(endTimeRef.current).toISOString() : null);
+    await startSettle({ matchId: mid, endsAt });
+  }, [startSettle, blitzMatch?.endsAt]);
 
   // Voluntary forfeit: immediate, no grace. The leaver loses the stake and the
   // other player is refunded - both decided server-side.
@@ -934,7 +929,7 @@ const Rumble = () => {
     setForfeitArmed(false);
     if (!mid) return;
     const res = await arenaForfeit(mid);
-    if (res?.ok) { settleDoneRef.current = true; await finishArena(res); }
+    if (res?.ok) { await finishArena(res); }
   }, [arenaForfeit, finishArena]);
 
   // Reconnect resume: rejoin the SAME battle from the server, never reset.
@@ -983,7 +978,6 @@ const Rumble = () => {
         } else if (st.status === 'ready') {
           goPhase('blitz-countdown', 'reconnect-ready'); setCountdown(3);
         } else if (st.status === 'completed' || st.status === 'abandoned') {
-          settleDoneRef.current = true;
           const res = await arenaSettle(st.matchId);
           if (live) await finishArena(res);
         } else {
@@ -1167,7 +1161,7 @@ const Rumble = () => {
   ensureAudioRef.current = ensureAudio;
   const clearMatch = useCallback(() => {
     matchIdRef.current = null;
-    settleDoneRef.current = false;
+    resetSettle(null);
     setBlitzMatch(null);
     setBlitzQuestions([]);
     setBlitzIndex(0);

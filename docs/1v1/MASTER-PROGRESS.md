@@ -10,3 +10,6 @@
 - M1 backup: C:\polynurse-backup\20261129-0038-m1\ (9 files)
 - Markers: ArenaMatchResult false, confirmingScore false, DEMO_QUESTIONS false, COURSE_KEY true, challenge= true, invite course arg false, corruptTop true
 - Diffs: ChallengePopup Bin 7971->16312, AppContext 20+/6-, Leaderboard 11+/24-
+
+## M1
+- S0: DONE - removed 6 dangling `settleDoneRef` usages in `src/pages/Rumble.jsx`; `eslint --rule "no-undef: error"` 0 errors (5 warnings), `check-encoding` OK, `vite build` to `C:\polynurse-build\dist` green. Backup: `C:\polynurse-backup\20261205-1318-wire\`.
