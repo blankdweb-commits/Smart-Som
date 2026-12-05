@@ -1,0 +1,294 @@
+{
+  "checked_at": "2026-11-21T18:52:10.148Z",
+  "manifest": 57,
+  "liveFound": 57,
+  "missing": [],
+  "badDomain": [],
+  "live": [
+    {
+      "id": "8a83b0b0-2649-4f11-a22a-b49b9bd66473",
+      "email": "stu1793992658868@apextest.local",
+      "created_at": "2026-11-06T19:17:42.607296Z"
+    },
+    {
+      "id": "042ad0c7-a9b8-496b-a66a-f9972cca0eca",
+      "email": "lec1793992656352@apextest.local",
+      "created_at": "2026-11-06T19:17:40.379568Z"
+    },
+    {
+      "id": "5a09623f-0242-432c-a910-ab662e6dde96",
+      "email": "stu1793992524159@apextest.local",
+      "created_at": "2026-11-06T19:15:27.91808Z"
+    },
+    {
+      "id": "f4a89164-878b-4bc9-a236-6e696dca39bc",
+      "email": "lec1793992521234@apextest.local",
+      "created_at": "2026-11-06T19:15:25.534595Z"
+    },
+    {
+      "id": "6a119503-237f-4d2f-9964-93b375c07b6f",
+      "email": "stu1793992422722@apextest.local",
+      "created_at": "2026-11-06T19:13:46.449307Z"
+    },
+    {
+      "id": "ff7cbdce-7119-4245-a99a-eb7506459fc7",
+      "email": "lec1793992420400@apextest.local",
+      "created_at": "2026-11-06T19:13:44.478222Z"
+    },
+    {
+      "id": "a4b12319-819c-456c-97a8-02fd520dbd9a",
+      "email": "anon-v5488044612d-88044612@apextest.local",
+      "created_at": "2026-11-06T18:07:01.985554Z"
+    },
+    {
+      "id": "385b0d06-c1d4-4da2-8913-191460758fa7",
+      "email": "anon-v5488044612c-88044612@apextest.local",
+      "created_at": "2026-11-06T18:07:00.976095Z"
+    },
+    {
+      "id": "0ed4a062-f12f-45ee-9f53-68cca22df4fb",
+      "email": "anon-v5488044612b-88044612@apextest.local",
+      "created_at": "2026-11-06T18:06:59.743005Z"
+    },
+    {
+      "id": "c6305fae-4b4d-4cfd-a828-7f5ab3328e36",
+      "email": "anon-v5488044612a-88044612@apextest.local",
+      "created_at": "2026-11-06T18:06:58.478701Z"
+    },
+    {
+      "id": "ff26db86-cbaf-4b97-a0a8-773dafe375a0",
+      "email": "anon-v5488044612t-88044612@apextest.local",
+      "created_at": "2026-11-06T18:06:57.020186Z"
+    },
+    {
+      "id": "1edca5bc-37c7-402b-8390-7163b4105758",
+      "email": "anon-vote9-88044612@apextest.local",
+      "created_at": "2026-11-06T18:04:08.886825Z"
+    },
+    {
+      "id": "ec0f4c7d-8eeb-44b7-924a-7d5034b93442",
+      "email": "anon-vote8-88044612@apextest.local",
+      "created_at": "2026-11-06T18:04:08.530822Z"
+    },
+    {
+      "id": "ecaf5468-cc7e-4655-9436-31d7182be975",
+      "email": "anon-vote7-88044612@apextest.local",
+      "created_at": "2026-11-06T18:04:07.968101Z"
+    },
+    {
+      "id": "9da10703-bb60-4c0a-bf5e-1eb68435ec69",
+      "email": "anon-vote6-88044612@apextest.local",
+      "created_at": "2026-11-06T18:04:07.58528Z"
+    },
+    {
+      "id": "797b0974-ad6d-41d3-961c-a8760265c089",
+      "email": "anon-vote5-88044612@apextest.local",
+      "created_at": "2026-11-06T18:04:07.004269Z"
+    },
+    {
+      "id": "9399e345-0b72-480d-8d4e-28a7a3f4273c",
+      "email": "anon-vote4-88044612@apextest.local",
+      "created_at": "2026-11-06T18:04:06.655769Z"
+    },
+    {
+      "id": "1322543c-52cc-4c52-8d32-b4fb823060d3",
+      "email": "anon-vote3-88044612@apextest.local",
+      "created_at": "2026-11-06T18:04:06.306294Z"
+    },
+    {
+      "id": "41e82b2a-b0ca-4f47-b0b5-5edc92d1d746",
+      "email": "anon-vote2-88044612@apextest.local",
+      "created_at": "2026-11-06T18:04:05.680702Z"
+    },
+    {
+      "id": "622744ce-1f94-4273-adee-e5a80c53d993",
+      "email": "anon-vote1-88044612@apextest.local",
+      "created_at": "2026-11-06T18:04:05.288452Z"
+    },
+    {
+      "id": "057ba2a6-83cd-46ad-9bbb-910ed175ce14",
+      "email": "anon-vote0-88044612@apextest.local",
+      "created_at": "2026-11-06T18:04:04.929353Z"
+    },
+    {
+      "id": "9c110154-10f9-4b79-a654-aa248409cbcc",
+      "email": "anon-waitidle-88044612@apextest.local",
+      "created_at": "2026-11-06T18:03:57.757753Z"
+    },
+    {
+      "id": "14c64cae-d906-431a-a482-0fef73b28d72",
+      "email": "anon-waitowner-88044612@apextest.local",
+      "created_at": "2026-11-06T18:03:57.324149Z"
+    },
+    {
+      "id": "adc2b599-361c-4e50-a6e8-feb21e0672aa",
+      "email": "anon-endedidle-88044612@apextest.local",
+      "created_at": "2026-11-06T18:03:52.468248Z"
+    },
+    {
+      "id": "33b5f7ec-c303-49b5-9d4f-f7901776b5ba",
+      "email": "anon-endedowner-88044612@apextest.local",
+      "created_at": "2026-11-06T18:03:51.96526Z"
+    },
+    {
+      "id": "ee22929a-7a95-4d18-9549-5d001c7ac6a8",
+      "email": "anon-spectator-88044612@apextest.local",
+      "created_at": "2026-11-06T18:02:01.45269Z"
+    },
+    {
+      "id": "860518b1-9c53-4c24-b5d4-44daa576a1c7",
+      "email": "anon-creator-88044612@apextest.local",
+      "created_at": "2026-11-06T18:01:56.446934Z"
+    },
+    {
+      "id": "40d9aebd-83f7-4625-a034-455a59d2f399",
+      "email": "anon-fulljoin-88044612@apextest.local",
+      "created_at": "2026-11-06T18:00:56.629286Z"
+    },
+    {
+      "id": "4d5fcc47-f1ab-4af4-ad2b-9d9a7a0cb6a3",
+      "email": "anon-lockjoin-88044612@apextest.local",
+      "created_at": "2026-11-06T18:00:54.832563Z"
+    },
+    {
+      "id": "84df2f2d-5f62-4808-bb38-8caa2a993d0f",
+      "email": "anon-u2-88044612@apextest.local",
+      "created_at": "2026-11-06T18:00:53.014187Z"
+    },
+    {
+      "id": "92b312d2-9bcd-4ccf-8fe7-83e3009007ad",
+      "email": "anon-u1-88044612@apextest.local",
+      "created_at": "2026-11-06T18:00:52.300542Z"
+    },
+    {
+      "id": "a2807bcd-335d-4d77-8c85-680582673167",
+      "email": "anon-outsider-88044612@apextest.local",
+      "created_at": "2026-11-06T18:00:51.601597Z"
+    },
+    {
+      "id": "b85e38b8-b295-45d8-949c-426ad43cd113",
+      "email": "anon-owner-88044612@apextest.local",
+      "created_at": "2026-11-06T18:00:49.837845Z"
+    },
+    {
+      "id": "dd516926-072c-4eda-af9a-8292e007e7f3",
+      "email": "eph87985308@apextest.local",
+      "created_at": "2026-11-06T17:59:57.796721Z"
+    },
+    {
+      "id": "0ca2803d-9e0c-4321-a5ba-9eb1e761323a",
+      "email": "anon-vote9-87653788@apextest.local",
+      "created_at": "2026-11-06T17:57:47.535785Z"
+    },
+    {
+      "id": "307f4cac-493c-41bd-bccf-272e6e1e3cb4",
+      "email": "anon-vote8-87653788@apextest.local",
+      "created_at": "2026-11-06T17:57:47.101894Z"
+    },
+    {
+      "id": "ede3650e-6d19-44f5-8ed1-b2dd8cd997d2",
+      "email": "anon-vote7-87653788@apextest.local",
+      "created_at": "2026-11-06T17:57:46.521723Z"
+    },
+    {
+      "id": "d83a5d94-2700-47fd-b7a1-ece429a287e6",
+      "email": "anon-vote6-87653788@apextest.local",
+      "created_at": "2026-11-06T17:57:45.862922Z"
+    },
+    {
+      "id": "886865c5-76ba-4741-a317-bc774deddf1a",
+      "email": "anon-vote5-87653788@apextest.local",
+      "created_at": "2026-11-06T17:57:45.339873Z"
+    },
+    {
+      "id": "8cde267d-d152-4cb9-a9b8-1ee960778a17",
+      "email": "anon-vote4-87653788@apextest.local",
+      "created_at": "2026-11-06T17:57:44.976571Z"
+    },
+    {
+      "id": "893d2c75-b99c-49fc-a6dd-c1ee4556547b",
+      "email": "anon-vote3-87653788@apextest.local",
+      "created_at": "2026-11-06T17:57:43.896455Z"
+    },
+    {
+      "id": "941dbaa2-6fdf-4f87-9b85-9ba7174a821c",
+      "email": "anon-vote2-87653788@apextest.local",
+      "created_at": "2026-11-06T17:57:43.418421Z"
+    },
+    {
+      "id": "96e51e46-30ee-4712-b2b1-41544b46b900",
+      "email": "anon-vote1-87653788@apextest.local",
+      "created_at": "2026-11-06T17:57:43.013125Z"
+    },
+    {
+      "id": "2984bd27-7124-4ce9-9762-4e39f9107f92",
+      "email": "anon-vote0-87653788@apextest.local",
+      "created_at": "2026-11-06T17:57:41.389212Z"
+    },
+    {
+      "id": "e63f0fa2-31ca-42b8-8f0f-5dc2e143da75",
+      "email": "anon-waitidle-87653788@apextest.local",
+      "created_at": "2026-11-06T17:57:34.490526Z"
+    },
+    {
+      "id": "a5420f98-0263-49a0-a05e-ad21994b40a5",
+      "email": "anon-waitowner-87653788@apextest.local",
+      "created_at": "2026-11-06T17:57:31.97729Z"
+    },
+    {
+      "id": "dc2806f4-d9d4-44af-97ca-d140362fca15",
+      "email": "anon-endedidle-87653788@apextest.local",
+      "created_at": "2026-11-06T17:57:27.531091Z"
+    },
+    {
+      "id": "c73cbd72-f399-4f11-b135-28ad336b5ef7",
+      "email": "anon-endedowner-87653788@apextest.local",
+      "created_at": "2026-11-06T17:57:27.095726Z"
+    },
+    {
+      "id": "603b9a19-62d3-4664-96e5-acb8dd4b703f",
+      "email": "anon-spectator-87653788@apextest.local",
+      "created_at": "2026-11-06T17:55:34.241179Z"
+    },
+    {
+      "id": "b5cbb963-93ac-4509-abca-11bf3eb5df13",
+      "email": "anon-creator-87653788@apextest.local",
+      "created_at": "2026-11-06T17:55:25.43128Z"
+    },
+    {
+      "id": "abb83246-47a4-4c2e-95b5-4a28df67fd57",
+      "email": "anon-fulljoin-87653788@apextest.local",
+      "created_at": "2026-11-06T17:54:24.245801Z"
+    },
+    {
+      "id": "d289d6a3-eb86-4c9b-a78a-2fb380e46d27",
+      "email": "anon-lockjoin-87653788@apextest.local",
+      "created_at": "2026-11-06T17:54:22.928973Z"
+    },
+    {
+      "id": "23f39f5b-cee2-4cf7-a4b4-399bd58a66b4",
+      "email": "anon-u2-87653788@apextest.local",
+      "created_at": "2026-11-06T17:54:21.125547Z"
+    },
+    {
+      "id": "0d58ec4a-5ffa-402d-a893-6a81df38187a",
+      "email": "anon-u1-87653788@apextest.local",
+      "created_at": "2026-11-06T17:54:20.388167Z"
+    },
+    {
+      "id": "92eeb8d4-029c-4312-964a-6d5342fa07a8",
+      "email": "anon-outsider-87653788@apextest.local",
+      "created_at": "2026-11-06T17:54:19.578954Z"
+    },
+    {
+      "id": "607d921c-3740-4e1b-83e6-5452f090bc2a",
+      "email": "anon-owner-87653788@apextest.local",
+      "created_at": "2026-11-06T17:54:18.209182Z"
+    },
+    {
+      "id": "4ce42934-a34c-4727-b540-c7265af13107",
+      "email": "apextest@test.com",
+      "created_at": "2026-10-16T13:26:14.304053Z"
+    }
+  ]
+}

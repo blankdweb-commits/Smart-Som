@@ -1,0 +1,47 @@
+{
+  "profile_id_refs": {
+    "ok": true,
+    "status": 201,
+    "body": [
+      {
+        "n": 60
+      }
+    ]
+  },
+  "has_crown_def": {
+    "ok": true,
+    "status": 201,
+    "body": [
+      {
+        "def": "CREATE OR REPLACE FUNCTION public._has_crown(p_user uuid)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\n  select exists (\n    select 1 from public.user_cosmetics uc\n      join public.marketplace_products mp on mp.sku = uc.sku\n     where uc.user_id = p_user\n       and uc.sku = 'crown-001'\n       and uc.equipped\n  );\n$function$\n"
+      }
+    ]
+  },
+  "community_profile_visible": {
+    "ok": true,
+    "status": 201,
+    "body": [
+      {
+        "id": "0703cfb7-2584-4c4f-bc5f-4fe2b37287c9",
+        "display_name": "Scholar",
+        "year": null,
+        "has_crown": false,
+        "avatar_url": ""
+      },
+      {
+        "id": "2304234c-e3a4-4b48-8cd4-56a1ca97a281",
+        "display_name": "Scholar",
+        "year": null,
+        "has_crown": false,
+        "avatar_url": ""
+      },
+      {
+        "id": "4b2db827-146a-4bfb-9a4c-ef698a225bc5",
+        "display_name": "Scholar",
+        "year": null,
+        "has_crown": false,
+        "avatar_url": ""
+      }
+    ]
+  }
+}

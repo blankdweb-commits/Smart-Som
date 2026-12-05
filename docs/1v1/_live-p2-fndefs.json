@@ -1,0 +1,144 @@
+{
+  "admin_set_activation": [
+    {
+      "args": "p_user_id uuid, p_activated boolean",
+      "secdef": true,
+      "anon": true,
+      "auth": true,
+      "def": "CREATE OR REPLACE FUNCTION public.admin_set_activation(p_user_id uuid, p_activated boolean)\n RETURNS void\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\ndeclare\n  v_target_role public.profiles.role%type;\nbegin\n  if not public.is_admin() then\n    raise exception 'Not authorized: admin role required';\n  end if;\n\n  select role into v_target_role\n    from public.profiles\n    where id = p_user_id;\n  if not found then\n    raise exception 'User not found';\n  end if;\n\n  if v_target_role = 'super_admin' then\n    raise exception 'Cannot modify a super admin';\n  end if;\n\n  update public.profiles\n     set is_activated = coalesce(p_activated, false)\n   where id = p_user_id;\nend;\n$function$\n"
+    }
+  ],
+  "admin_set_role": [
+    {
+      "args": "p_user_id uuid, p_new_role text",
+      "secdef": true,
+      "anon": true,
+      "auth": true,
+      "def": "CREATE OR REPLACE FUNCTION public.admin_set_role(p_user_id uuid, p_new_role text)\n RETURNS void\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\ndeclare\n  v_target_role public.profiles.role%type;\n  v_caller_role text := public.my_role();\nbegin\n  if not public.is_admin() then\n    raise exception 'Not authorized: admin role required';\n  end if;\n\n  if p_new_role not in ('student', 'admin', 'super_admin') then\n    raise exception 'Invalid role: %', p_new_role;\n  end if;\n\n  select role into v_target_role\n    from public.profiles\n    where id = p_user_id;\n  if not found then\n    raise exception 'User not found';\n  end if;\n\n  if v_target_role = 'super_admin' then\n    raise exception 'Cannot modify a super admin';\n  end if;\n\n  if p_new_role = 'super_admin' and v_caller_role <> 'super_admin' then\n    raise exception 'Only a super admin can grant the super admin role';\n  end if;\n\n  update public.profiles\n     set role = p_new_role,\n         is_activated = case\n           when p_new_role in ('admin', 'super_admin') then true\n           else is_activated\n         end\n   where id = p_user_id;\nend;\n$function$\n"
+    }
+  ],
+  "bump_group_quiz_streak": [
+    {
+      "args": "p_group_id bigint, p_user_id uuid",
+      "secdef": true,
+      "anon": true,
+      "auth": true,
+      "def": "CREATE OR REPLACE FUNCTION public.bump_group_quiz_streak(p_group_id bigint, p_user_id uuid)\n RETURNS integer\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\ndeclare\n  v_last date;\n  v_today date := current_date;\n  v_yesterday date := current_date - 1;\n  v_new integer;\n  v_exists boolean;\nbegin\n  select exists (\n    select 1 from public.study_group_members\n    where group_id = p_group_id and user_id = p_user_id\n  ) into v_exists;\n\n  if not v_exists then\n    return null;\n  end if;\n\n  select group_quiz_last_date into v_last\n  from public.study_group_members\n  where group_id = p_group_id and user_id = p_user_id;\n\n  if v_last is null then\n    v_new := 1;\n  elsif v_last = v_today then\n    v_new := null; -- already advanced today for this group\n  elsif v_last = v_yesterday then\n    v_new := 1 + coalesce((select group_quiz_streak from public.study_group_members where group_id = p_group_id and user_id = p_user_id), 0);\n  else\n    v_new := 1; -- missed a day -> reset\n  end if;\n\n  if v_new is not null then\n    update public.study_group_members\n    set group_quiz_streak = v_new,\n        group_quiz_last_date = v_today,\n        group_quiz_last_activity = now()\n    where group_id = p_group_id and user_id = p_user_id;\n  end if;\n\n  return v_new;\nend;\n$function$\n"
+    }
+  ],
+  "get_course_difficulty_status": [
+    {
+      "args": "p_user_id uuid",
+      "secdef": true,
+      "anon": true,
+      "auth": true,
+      "def": "CREATE OR REPLACE FUNCTION public.get_course_difficulty_status(p_user_id uuid)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\ndeclare\n  result jsonb;\nbegin\n  select jsonb_object_agg(course_key, (\n    select jsonb_object_agg(difficulty, correct_count)\n      from public.user_course_difficulty sub\n     where sub.user_id = outer_row.user_id and sub.course_key = outer_row.course_key\n  ))\n    into result\n    from (select distinct user_id, course_key from public.user_course_difficulty where user_id = p_user_id) outer_row;\n  return coalesce(result, '{}'::jsonb);\nend;\n$function$\n"
+    }
+  ],
+  "get_one_course_difficulty_status": [
+    {
+      "args": "p_user_id uuid, p_course_key text",
+      "secdef": true,
+      "anon": true,
+      "auth": true,
+      "def": "CREATE OR REPLACE FUNCTION public.get_one_course_difficulty_status(p_user_id uuid, p_course_key text)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\ndeclare\n  result jsonb;\nbegin\n  select jsonb_object_agg(difficulty, correct_count)\n    into result\n    from public.user_course_difficulty\n   where user_id = p_user_id and course_key = p_course_key;\n  return coalesce(result, '{}'::jsonb);\nend;\n$function$\n"
+    }
+  ],
+  "lecture_note_attempt": [
+    {
+      "args": "p_user uuid, p_note uuid, p_score integer, p_total integer, p_client_request_id text",
+      "secdef": true,
+      "anon": true,
+      "auth": true,
+      "def": "CREATE OR REPLACE FUNCTION public.lecture_note_attempt(p_user uuid, p_note uuid, p_score integer, p_total integer, p_client_request_id text)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\ndeclare\n  v_note public.lecture_notes;\n  v_id bigint;\nbegin\n  select * into v_note from public.lecture_notes where id = p_note;\n  if v_note.id is null then\n    return jsonb_build_object('ok', false, 'error', 'NOTE_NOT_FOUND');\n  end if;\n  if not exists (select 1 from public.lecture_classroom_members m\n     where m.classroom_id = v_note.classroom_id and m.user_id = p_user\n       and m.status = 'active') then\n    return jsonb_build_object('ok', false, 'error', 'NOT_A_MEMBER');\n  end if;\n  if coalesce(p_total, 0) < 1 or coalesce(p_score, 0) < 0 or coalesce(p_score, 0) > coalesce(p_total, 0) then\n    return jsonb_build_object('ok', false, 'error', 'INVALID_ATTEMPT');\n  end if;\n\n  insert into public.note_attempts\n    (note_id, user_id, score, total, client_request_id)\n  values (p_note, p_user, coalesce(p_score, 0), coalesce(p_total, 0), btrim(coalesce(p_client_request_id, 'x1')))\n  on conflict (note_id, user_id, client_request_id) do nothing\n  returning id into v_id;\n\n  return jsonb_build_object('ok', true, 'attemptId', v_id);\nend;\n$function$\n"
+    }
+  ],
+  "list_active_sessions": [
+    {
+      "args": "p_user_id uuid",
+      "secdef": true,
+      "anon": true,
+      "auth": true,
+      "def": "CREATE OR REPLACE FUNCTION public.list_active_sessions(p_user_id uuid)\n RETURNS TABLE(id bigint, device_identifier text, is_active boolean, last_seen timestamp with time zone, created_at timestamp with time zone, session_display text, current boolean)\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nbegin\n  return query\n  select\n    s.id,\n    coalesce(s.device_identifier, ''),\n    s.is_active,\n    s.last_seen,\n    s.created_at,\n    left(coalesce(s.device_identifier, s.session_id), 12),\n    false\n  from public.user_sessions s\n  where s.user_id = p_user_id\n    and s.is_active = true\n  order by s.last_seen desc;\nend;\n$function$\n"
+    }
+  ],
+  "record_course_difficulty_correct": [
+    {
+      "args": "p_user_id uuid, p_course_key text, p_difficulty text",
+      "secdef": true,
+      "anon": true,
+      "auth": true,
+      "def": "CREATE OR REPLACE FUNCTION public.record_course_difficulty_correct(p_user_id uuid, p_course_key text, p_difficulty text)\n RETURNS void\n LANGUAGE sql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\n  insert into public.user_course_difficulty (user_id, course_key, difficulty, correct_count, unlocked_at, updated_at)\n  values (p_user_id, p_course_key, p_difficulty, 1, null, now())\n  on conflict (user_id, course_key, difficulty) do update set\n    correct_count = public.user_course_difficulty.correct_count + 1,\n    updated_at = now();\n$function$\n"
+    }
+  ],
+  "record_question_seen": [
+    {
+      "args": "p_user_id uuid, p_question_id text, p_correct boolean",
+      "secdef": true,
+      "anon": true,
+      "auth": true,
+      "def": "CREATE OR REPLACE FUNCTION public.record_question_seen(p_user_id uuid, p_question_id text, p_correct boolean)\n RETURNS void\n LANGUAGE sql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\n  insert into public.user_question_history\n    (user_id, question_id, times_seen, last_seen, last_answered, last_result,\n     correct_count, attempt_count, updated_at)\n  values\n    (p_user_id, p_question_id, 1, now(), now(), p_correct,\n     case when p_correct then 1 else 0 end, 1, now())\n  on conflict (user_id, question_id) do update set\n    times_seen = public.user_question_history.times_seen + 1,\n    last_seen = now(),\n    last_answered = now(),\n    last_result = p_correct,\n    correct_count = public.user_question_history.correct_count + case when p_correct then 1 else 0 end,\n    attempt_count = public.user_question_history.attempt_count + 1,\n    updated_at = now();\n$function$\n"
+    }
+  ],
+  "register_session": [
+    {
+      "args": "p_user_id uuid, p_session_id text, p_device_identifier text",
+      "secdef": true,
+      "anon": true,
+      "auth": true,
+      "def": "CREATE OR REPLACE FUNCTION public.register_session(p_user_id uuid, p_session_id text, p_device_identifier text DEFAULT ''::text)\n RETURNS bigint\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\ndeclare\n  new_id bigint;\nbegin\n  -- Revoke any prior active sessions for this user (force single-device).\n  update public.user_sessions\n     set is_active = false, revoked_at = now()\n   where user_id = p_user_id and is_active = true;\n\n  insert into public.user_sessions (user_id, session_id, device_identifier)\n  values (p_user_id, p_session_id, coalesce(p_device_identifier, ''))\n  returning id into new_id;\n\n  return new_id;\nend;\n$function$\n"
+    },
+    {
+      "args": "p_user_id uuid, p_session_id text, p_device_identifier text, p_grace_seconds integer",
+      "secdef": true,
+      "anon": true,
+      "auth": true,
+      "def": "CREATE OR REPLACE FUNCTION public.register_session(p_user_id uuid, p_session_id text, p_device_identifier text DEFAULT ''::text, p_grace_seconds integer DEFAULT 600)\n RETURNS bigint\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\ndeclare\n  new_id bigint;\nbegin\n  -- Revoke only devices that have gone quiet for longer than the grace window.\n  update public.user_sessions\n     set is_active = false, revoked_at = now()\n   where user_id = p_user_id\n     and is_active = true\n     and session_id <> p_session_id\n     and last_seen < now() - make_interval(secs => p_grace_seconds);\n\n  -- This device always registers/touches as active.\n  insert into public.user_sessions (user_id, session_id, device_identifier, is_active, last_seen)\n  values (p_user_id, p_session_id, coalesce(p_device_identifier, ''), true, now())\n  on conflict (session_id) do update\n    set is_active = true, last_seen = now(),\n        device_identifier = coalesce(excluded.device_identifier, public.user_sessions.device_identifier)\n  returning id into new_id;\n\n  return new_id;\nend;\n$function$\n"
+    }
+  ],
+  "register_session_soft": [
+    {
+      "args": "p_user_id uuid, p_session_id text, p_device_identifier text",
+      "secdef": true,
+      "anon": true,
+      "auth": true,
+      "def": "CREATE OR REPLACE FUNCTION public.register_session_soft(p_user_id uuid, p_session_id text, p_device_identifier text DEFAULT ''::text)\n RETURNS bigint\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\ndeclare\n  row_id bigint;\nbegin\n  insert into public.user_sessions (user_id, session_id, device_identifier, is_active, last_seen)\n  values (p_user_id, p_session_id, coalesce(p_device_identifier, ''), true, now())\n  on conflict (session_id) do update\n    set is_active = true, last_seen = now(),\n        device_identifier = coalesce(excluded.device_identifier, public.user_sessions.device_identifier)\n  returning id into row_id;\n\n  return row_id;\nend;\n$function$\n"
+    }
+  ],
+  "revoke_session": [
+    {
+      "args": "p_user_id uuid, p_session_id text, p_device_identifier text",
+      "secdef": true,
+      "anon": true,
+      "auth": true,
+      "def": "CREATE OR REPLACE FUNCTION public.revoke_session(p_user_id uuid, p_session_id text, p_device_identifier text DEFAULT ''::text)\n RETURNS void\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nbegin\n  update public.user_sessions\n     set is_active = false, revoked_at = now()\n   where user_id = p_user_id\n     and (\n       p_session_id <> '' and session_id = p_session_id\n       or (p_session_id = '' and p_device_identifier <> '' and device_identifier = p_device_identifier)\n     );\nend;\n$function$\n"
+    }
+  ],
+  "sc_transfer": [
+    {
+      "args": "p_to_user uuid, p_amount integer, p_request uuid",
+      "secdef": true,
+      "anon": false,
+      "auth": true,
+      "def": "CREATE OR REPLACE FUNCTION public.sc_transfer(p_to_user uuid, p_amount integer, p_request uuid DEFAULT NULL::uuid)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\ndeclare\n  v_me uuid := auth.uid();\n  v_cfg jsonb;\n  v_min int; v_max int; v_daily int; v_hourly int; v_fee int;\n  v_req uuid := coalesce(p_request, gen_random_uuid());\n  v_to_prof public.profiles%rowtype;\n  v_day_total int; v_hour_count int;\n  v_out jsonb; v_in jsonb;\nbegin\n  if v_me is null then\n    return jsonb_build_object('ok', false, 'error', 'UNAUTHENTICATED');\n  end if;\n\n  v_cfg := coalesce((select c.value from public.server_config c where c.key = 'transfers'),\n                    '{\"min_sc\":1,\"max_sc\":200,\"daily_cap_sc\":500,\"hourly_count\":10,\"fee_sc\":0}'::jsonb);\n  if coalesce((v_cfg ->> 'enabled')::boolean, true) is not true then\n    return jsonb_build_object('ok', false, 'error', 'TRANSFERS_DISABLED');\n  end if;\n\n  v_min := coalesce((v_cfg ->> 'min_sc')::int, 1);\n  v_max := coalesce((v_cfg ->> 'max_sc')::int, 200);\n  v_daily := coalesce((v_cfg ->> 'daily_cap_sc')::int, 500);\n  v_hourly := coalesce((v_cfg ->> 'hourly_count')::int, 10);\n  v_fee := coalesce((v_cfg ->> 'fee_sc')::int, 0);\n\n  if p_to_user is null then\n    return jsonb_build_object('ok', false, 'error', 'INVALID_RECIPIENT');\n  end if;\n  if p_to_user = v_me then\n    return jsonb_build_object('ok', false, 'error', 'SELF_TRANSFER');\n  end if;\n  if p_amount is null or p_amount < v_min or p_amount > v_max then\n    return jsonb_build_object('ok', false, 'error', 'INVALID_AMOUNT',\n                              'min', v_min, 'max', v_max);\n  end if;\n\n  select * into v_to_prof from public.profiles where id = p_to_user;\n  if v_to_prof.id is null or not v_to_prof.is_activated then\n    return jsonb_build_object('ok', false, 'error', 'RECIPIENT_NOT_ELIGIBLE');\n  end if;\n\n  -- Caps are counted from the LEDGER, which only records verified movements, so\n  -- a failed or replayed transfer can never consume allowance.\n  select coalesce(sum(greatest(-l.amount, 0)), 0) into v_day_total\n    from public.smart_coin_ledger l\n   where l.user_id = v_me\n     and l.reason = 'sc_transfer_out'\n     and l.status = 'verified'\n     and l.created_at >= date_trunc('day', now());\n  if v_day_total + p_amount > v_daily then\n    return jsonb_build_object('ok', false, 'error', 'DAILY_CAP_REACHED',\n                              'cap', v_daily, 'sentToday', v_day_total);\n  end if;\n\n  select count(*) into v_hour_count\n    from public.smart_coin_ledger l\n   where l.user_id = v_me\n     and l.reason = 'sc_transfer_out'\n     and l.status = 'verified'\n     and l.created_at >= now() - interval '1 hour';\n  if v_hour_count >= v_hourly then\n    return jsonb_build_object('ok', false, 'error', 'HOURLY_CAP_REACHED',\n                              'cap', v_hourly);\n  end if;\n\n  -- Serialise both wallets in a fixed order so two concurrent transfers between\n  -- the same pair cannot deadlock.\n  perform pg_advisory_xact_lock(hashtext('sc_xfer:' || least(v_me::text, p_to_user::text)));\n  perform pg_advisory_xact_lock(hashtext('sc_xfer:' || greatest(v_me::text, p_to_user::text)));\n\n  v_out := public._sc_apply(v_me, -(p_amount + v_fee), 'sc_transfer_out', 'transfer',\n                            'spend', 'sc_transfer', v_req::text,\n                            jsonb_build_object('to', p_to_user), v_req);\n  -- `_sc_apply` returns the resulting balance under `balanceAfter` (and\n  -- `balanceAfter` is null on an idempotent replay), so read THAT key - asking\n  -- for `balance` silently returns null and the client cannot refresh its pill.\n  if coalesce((v_out ->> 'ok')::boolean, false) is not true then\n    return jsonb_build_object('ok', false, 'error',\n                              coalesce(v_out ->> 'error', 'TRANSFER_FAILED'),\n                              'balance', v_out ->> 'balanceAfter');\n  end if;\n\n  -- The credit uses a DERIVED id, so the two legs are separately idempotent:\n  -- a replayed debit can never mint a second credit.\n  v_in := public._sc_apply(p_to_user, p_amount, 'sc_transfer_in', 'transfer',\n                           'earn', 'sc_transfer', v_req::text,\n                           jsonb_build_object('from', v_me),\n                           md5('sc_transfer_in:' || v_req::text)::uuid);\n  if coalesce((v_in ->> 'ok')::boolean, false) is not true then\n    raise exception 'TRANSFER_CREDIT_FAILED: %', coalesce(v_in ->> 'error', 'unknown');\n  end if;\n\n  return jsonb_build_object('ok', true, 'amount', p_amount, 'fee', v_fee,\n                            'balance', v_out ->> 'balanceAfter',\n                            'toBalance', v_in ->> 'balanceAfter');\nend;\n$function$\n"
+    }
+  ],
+  "session_is_active": [
+    {
+      "args": "p_user_id uuid, p_session_id text",
+      "secdef": true,
+      "anon": true,
+      "auth": true,
+      "def": "CREATE OR REPLACE FUNCTION public.session_is_active(p_user_id uuid, p_session_id text)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\n  select coalesce((\n    select is_active from public.user_sessions\n     where user_id = p_user_id and session_id = p_session_id\n     order by created_at desc limit 1\n  ), false);\n$function$\n"
+    }
+  ],
+  "touch_session": [
+    {
+      "args": "p_user_id uuid, p_session_id text",
+      "secdef": true,
+      "anon": true,
+      "auth": true,
+      "def": "CREATE OR REPLACE FUNCTION public.touch_session(p_user_id uuid, p_session_id text)\n RETURNS void\n LANGUAGE sql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\n  update public.user_sessions set last_seen = now()\n   where user_id = p_user_id and session_id = p_session_id;\n$function$\n"
+    }
+  ]
+}

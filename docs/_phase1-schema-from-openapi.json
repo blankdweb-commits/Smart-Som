@@ -1,0 +1,7646 @@
+[
+  {
+    "table": "community_notice_acks",
+    "columns": [
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "notice_key",
+        "type": "string",
+        "format": "text",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "version",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "accepted_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "campaign_vote_audit",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "campaign_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Foreign Key to `voting_campaigns.id`.<fk table='voting_campaigns' column='id'/>"
+      },
+      {
+        "name": "vote_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Foreign Key to `campaign_votes.id`.<fk table='campaign_votes' column='id'/>"
+      },
+      {
+        "name": "candidate_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Foreign Key to `voting_candidates.id`.<fk table='voting_candidates' column='id'/>"
+      },
+      {
+        "name": "action",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "admin_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "note_questions",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "note_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `lecture_notes.id`.<fk table='lecture_notes' column='id'/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "offset_seconds",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "kind",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "question",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "quiz_results",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "mode",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "difficulty",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "subject",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "score",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "total",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "passed",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "duration_seconds",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "group_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Foreign Key to `study_groups.id`.<fk table='study_groups' column='id'/>"
+      },
+      {
+        "name": "batch_id",
+        "type": "string",
+        "format": "uuid"
+      }
+    ]
+  },
+  {
+    "table": "community_feed",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "author_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "content",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "image_url",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "section",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "group_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Foreign Key to `study_groups.id`.<fk table='study_groups' column='id'/>"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "last_interaction_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "lives_until",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "display_name",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "avatar_url",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "year",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "like_count",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "reply_count",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "share_count",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "liked_by_current_user",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "post_state",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "has_crown",
+        "type": "boolean",
+        "format": "boolean"
+      }
+    ]
+  },
+  {
+    "table": "daily_challenge",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "challenge_date",
+        "type": "string",
+        "format": "date"
+      },
+      {
+        "name": "question_ids",
+        "format": "jsonb"
+      },
+      {
+        "name": "score",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "total",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "completed",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "lecture_seat_bundles",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "classroom_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `lecture_classrooms.id`.<fk table='lecture_classrooms' column='id'/>"
+      },
+      {
+        "name": "buyer_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "seats_total",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "reference",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "refund_state",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "refunded_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "refund_error",
+        "type": "string",
+        "format": "text"
+      }
+    ]
+  },
+  {
+    "table": "payments",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "email",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "amount",
+        "type": "number",
+        "format": "numeric"
+      },
+      {
+        "name": "reference",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "referrals",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "referrer_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "referred_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "reward_sc",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "credited_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "push_subscriptions",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `profiles.id`.<fk table='profiles' column='id'/>"
+      },
+      {
+        "name": "endpoint",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "p256dh",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "auth",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "user_agent",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "vapid_key_hash",
+        "type": "string",
+        "format": "text"
+      }
+    ]
+  },
+  {
+    "table": "lecture_gifts",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "classroom_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `lecture_classrooms.id`.<fk table='lecture_classrooms' column='id'/>"
+      },
+      {
+        "name": "session_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `lecture_sessions.id`.<fk table='lecture_sessions' column='id'/>"
+      },
+      {
+        "name": "giver_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "receiver_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "kind",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "request_key",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "difficulty_progress",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "difficulty",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "correct_count",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "unlocked_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "course_key",
+        "type": "string",
+        "format": "text"
+      }
+    ]
+  },
+  {
+    "table": "user_question_history",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "question_id",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "batch_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "times_seen",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "last_seen_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "last_batch_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "last_answered_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "correct_count",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "incorrect_count",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "last_selected_answer",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "last_mode",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "last_difficulty",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "last_exam_framework",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "note_transcript_lines",
+    "columns": [
+      {
+        "name": "note_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `lecture_notes.id`.<fk table='lecture_notes' column='id'/>"
+      },
+      {
+        "name": "line_no",
+        "type": "integer",
+        "format": "integer",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "corrected",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "duels",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "opponent",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "opponent_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "mode",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "stake",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "outcome",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "delta",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "transaction_type",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "client_request_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "lecture_seat_orders",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "classroom_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `lecture_classrooms.id`.<fk table='lecture_classrooms' column='id'/>"
+      },
+      {
+        "name": "buyer_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "product",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "seats_total",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "for_me",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "reference",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "hold_expires_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "paid_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "conversion_events",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "action",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "metadata",
+        "format": "jsonb"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "profile_privacy",
+    "columns": [
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "show_profile_views",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "share_visitor_identity",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "session_listens",
+    "columns": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `lecture_sessions.id`.<fk table='lecture_sessions' column='id'/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "seconds",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "rolled_up",
+        "type": "boolean",
+        "format": "boolean"
+      }
+    ]
+  },
+  {
+    "table": "blitz_duels",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "pace_seconds",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "stake_sc",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "payout_sc",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "question_ids",
+        "type": "array",
+        "format": "text[]"
+      },
+      {
+        "name": "question_count",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "current_index",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "answers",
+        "format": "jsonb"
+      },
+      {
+        "name": "score",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "correct_count",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "wrong_count",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "skip_count",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "flow_events",
+        "format": "jsonb"
+      },
+      {
+        "name": "flow_active",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "bot_plan",
+        "format": "jsonb"
+      },
+      {
+        "name": "bot_score",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "bot_answered",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "settlement",
+        "format": "jsonb"
+      },
+      {
+        "name": "starts_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "ends_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "completed_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "custom_flashcards",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "question",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "answer",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "options",
+        "format": "jsonb"
+      },
+      {
+        "name": "correct_answer",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "subject",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "topic",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "unit",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "difficulty",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "level",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "semester",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "category",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "source",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "hint",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "rationale",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "important",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "is_pending",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "voting_campaigns",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "eligibility_note",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "rules_note",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "starts_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "ends_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "results_public",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "votes_per_user",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "created_by",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "slug",
+        "type": "string",
+        "format": "text"
+      }
+    ]
+  },
+  {
+    "table": "community_post_reactions",
+    "columns": [
+      {
+        "name": "post_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `community_posts.id`.<fk table='community_posts' column='id'/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "emoji",
+        "type": "string",
+        "format": "text",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "user_quiz_progress",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "level_key",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "difficulty",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "score",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "total",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "passed",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "attempts",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "best_score",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "completed_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "user_course_quota",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "course_key",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "questions_used",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "rounds_completed",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "last_round_completed_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "window_expires_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "cooldown_started_at",
+        "type": "string",
+        "format": "timestamp with time zone",
+        "description": "Server-side timestamp when the free-user 30-min cooldown began. NULL = never cooled down. Mirrors the reservation charge (cooldown starts at round launch)."
+      },
+      {
+        "name": "last_round_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Server-issued round/request id that reserved this row. Replaying the same id returns the same outcome; refunds only unwind the matching round."
+      }
+    ]
+  },
+  {
+    "table": "social_loans",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "borrower_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "lender_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "principal_sc",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "interest_pct",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "interest_sc",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "total_due_sc",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "term_days",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "note",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "client_request_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "expires_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "accepted_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "due_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "grace_ends_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "repaid_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "defaulted_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "recovered_sc",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "forfeited_sc",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "disbursement_debit_ledger_id",
+        "type": "integer",
+        "format": "bigint"
+      },
+      {
+        "name": "disbursement_credit_ledger_id",
+        "type": "integer",
+        "format": "bigint"
+      },
+      {
+        "name": "repayment_debit_ledger_id",
+        "type": "integer",
+        "format": "bigint"
+      },
+      {
+        "name": "repayment_credit_ledger_id",
+        "type": "integer",
+        "format": "bigint"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "subscriptions",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `profiles.id`.<fk table='profiles' column='id'/>"
+      },
+      {
+        "name": "plan_id",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "expires_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "grace_until",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "plan",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "amount",
+        "type": "number",
+        "format": "numeric"
+      },
+      {
+        "name": "reference",
+        "type": "string",
+        "format": "text"
+      }
+    ]
+  },
+  {
+    "table": "arena_presence",
+    "columns": [
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "last_seen_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "community_profiles",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "display_name",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "avatar_url",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "year",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "has_crown",
+        "type": "boolean",
+        "format": "boolean"
+      }
+    ]
+  },
+  {
+    "table": "marketplace_categories",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "slug",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "icon",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "sort_order",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "is_active",
+        "type": "boolean",
+        "format": "boolean"
+      }
+    ]
+  },
+  {
+    "table": "anonymous_duels",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "group_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Foreign Key to `study_groups.id`.<fk table='study_groups' column='id'/>"
+      },
+      {
+        "name": "event_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Foreign Key to `anonymous_room_events.id`.<fk table='anonymous_room_events' column='id'/>"
+      },
+      {
+        "name": "a_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "b_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "a_move",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "b_move",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "winner_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "a_alias",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "b_alias",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "decided_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "user_flashcards",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `profiles.id`.<fk table='profiles' column='id'/>"
+      },
+      {
+        "name": "flashcard_id",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "reps",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "interval",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "efactor",
+        "type": "number",
+        "format": "real"
+      },
+      {
+        "name": "next_review",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "review_count",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "mastered",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "last_reviewed_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "times_seen",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "times_correct",
+        "type": "integer",
+        "format": "integer"
+      }
+    ]
+  },
+  {
+    "table": "community_comments",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "post_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `community_posts.id`.<fk table='community_posts' column='id'/>"
+      },
+      {
+        "name": "author_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "parent_comment_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `community_comments.id`.<fk table='community_comments' column='id'/>"
+      },
+      {
+        "name": "content",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "is_hidden",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "is_deleted",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "duel_waiting",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "mode",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "stake",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "format",
+        "type": "string",
+        "format": "text"
+      }
+    ]
+  },
+  {
+    "table": "lecture_quiz_questions",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "quiz_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `lecture_quizzes.id`.<fk table='lecture_quizzes' column='id'/>"
+      },
+      {
+        "name": "sort",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "question",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "options",
+        "type": "array",
+        "format": "text[]"
+      },
+      {
+        "name": "correct_index",
+        "type": "integer",
+        "format": "smallint"
+      },
+      {
+        "name": "timer_seconds",
+        "type": "integer",
+        "format": "integer"
+      }
+    ]
+  },
+  {
+    "table": "player_stats",
+    "columns": [
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "player_score",
+        "type": "integer",
+        "format": "bigint"
+      },
+      {
+        "name": "correct_answers",
+        "type": "integer",
+        "format": "bigint"
+      },
+      {
+        "name": "total_answers",
+        "type": "integer",
+        "format": "bigint"
+      },
+      {
+        "name": "score_achieved_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "feedback_submissions",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "type",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "message",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "admin_note",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "user_achievements",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "achievement_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Foreign Key to `achievements.id`.<fk table='achievements' column='id'/>"
+      },
+      {
+        "name": "unlocked_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "marketplace_purchases",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "product_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Foreign Key to `marketplace_products.id`.<fk table='marketplace_products' column='id'/>"
+      },
+      {
+        "name": "amount",
+        "type": "number",
+        "format": "numeric"
+      },
+      {
+        "name": "reference",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "user_relationships",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "target_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "rel_type",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "responded_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "challenge_completions",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "challenge_key",
+        "type": "string",
+        "format": "text",
+        "description": "Note:\nThis is a Foreign Key to `challenges.key`.<fk table='challenges' column='key'/>"
+      },
+      {
+        "name": "reward_sc",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "client_request_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "claimed_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "questions",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "text",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "course_id",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "subject_id",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "topic_id",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "subtopic_id",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "concept_id",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "difficulty",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "question_type",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "exam_framework",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "question_text",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "options",
+        "format": "jsonb"
+      },
+      {
+        "name": "correct_answer",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "explanation",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "hint",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "source",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "metadata",
+        "format": "jsonb"
+      },
+      {
+        "name": "is_active",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "blitz_duel_rate_limits",
+    "columns": [
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "action",
+        "type": "string",
+        "format": "text",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "window_start",
+        "type": "string",
+        "format": "timestamp with time zone",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "count",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "smart_coin_ledger",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "amount",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "balance_after",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "ref_id",
+        "type": "string",
+        "format": "text",
+        "description": "Optional generic text reference to the triggering record (quiz batch, license attempt, product, ...)."
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "from_user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "to_user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "transaction_type",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "source",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "metadata",
+        "format": "jsonb"
+      },
+      {
+        "name": "ref_type",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "client_request_id",
+        "type": "string",
+        "format": "uuid"
+      }
+    ]
+  },
+  {
+    "table": "campaign_totals",
+    "columns": [
+      {
+        "name": "candidate_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `voting_candidates.id`.<fk table='voting_candidates' column='id'/>"
+      },
+      {
+        "name": "campaign_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Foreign Key to `voting_campaigns.id`.<fk table='voting_campaigns' column='id'/>"
+      },
+      {
+        "name": "votes",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "lecturer_permissions",
+    "columns": [
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "granted_by",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "revoked_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "question_feedback",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "question_id",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "rating",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "arena_invites",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "from_user",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "to_user",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "stake",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "match_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `competitive_matches.id`.<fk table='competitive_matches' column='id'/>"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "responded_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "pushed_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "joined_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "voting_candidates",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "campaign_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Foreign Key to `voting_campaigns.id`.<fk table='voting_campaigns' column='id'/>"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "image_url",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "statement",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "sort_order",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "squad_members",
+    "columns": [
+      {
+        "name": "squad_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `squads.id`.<fk table='squads' column='id'/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "role",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "joined_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "profiles",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "full_name",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "email",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "phone",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "department",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "level",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "streak",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "cards_studied",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "quiz_streak",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "max_quiz_streak",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "milestone",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "matric_number",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "is_activated",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "role",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "last_active_date",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "smart_coins",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "sc_last_payout",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "sc_last_fail_date",
+        "type": "string",
+        "format": "date"
+      },
+      {
+        "name": "flashcard_access",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "flashcard_granted_by",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "flashcard_granted_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "flashcard_revoked_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "is_online",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "last_seen_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "identity_name",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "community_banned_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "referral_code",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "referrer_id",
+        "type": "string",
+        "format": "uuid"
+      }
+    ]
+  },
+  {
+    "table": "study_groups",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "school",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "level",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "focus",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "creator_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "is_verified",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "member_limit",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "is_active",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "type",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "privacy",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "spectator_price",
+        "type": "number",
+        "format": "numeric"
+      },
+      {
+        "name": "minimum_members_to_activate",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "minimum_members_to_remain_active",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "group_state",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "membership_locked",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "founding_member_cap",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "free_spectator_cap",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "member_price",
+        "type": "number",
+        "format": "numeric"
+      },
+      {
+        "name": "event_started_at",
+        "type": "string",
+        "format": "timestamp with time zone",
+        "description": "Server clock at the moment the room transitioned to active. The live-event clock starts here, and only here."
+      },
+      {
+        "name": "event_duration_minutes",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "event_ends_at",
+        "type": "string",
+        "format": "timestamp with time zone",
+        "description": "Authoritative hard deadline. Never moved later. Derived, not stored independently: see study_groups_event_window_check."
+      },
+      {
+        "name": "event_ended_at",
+        "type": "string",
+        "format": "timestamp with time zone",
+        "description": "When the event was marked ended (audit only). Writes are refused by _anon_event_over() whether or not this is set."
+      },
+      {
+        "name": "event_ended_reason",
+        "type": "string",
+        "format": "text",
+        "description": "deadline | moderator | admin | operational. Audit only."
+      }
+    ]
+  },
+  {
+    "table": "anonymous_room_events",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "group_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Foreign Key to `study_groups.id`.<fk table='study_groups' column='id'/>"
+      },
+      {
+        "name": "post_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `community_posts.id`.<fk table='community_posts' column='id'/>"
+      },
+      {
+        "name": "action",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "kind",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "actor_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "actor_alias",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "target_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "target_alias",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "visible_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "lecture_polls",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "classroom_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `lecture_classrooms.id`.<fk table='lecture_classrooms' column='id'/>"
+      },
+      {
+        "name": "session_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `lecture_sessions.id`.<fk table='lecture_sessions' column='id'/>"
+      },
+      {
+        "name": "question",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "options",
+        "type": "array",
+        "format": "text[]"
+      },
+      {
+        "name": "correct_index",
+        "type": "integer",
+        "format": "smallint"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "opened_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "closed_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "loans",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "borrower_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "lender_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "principal_sc",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "interest_pct",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "interest_sc",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "total_due_sc",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "note",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "client_request_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "offered_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "accepted_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "due_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "repaid_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "defaulted_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "recovered_sc",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "forfeited_sc",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "duel_challenges",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "challenger_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "target_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "mode",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "stake",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "responded_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "quiz_levels",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "course_id",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "unit_id",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "topic_id",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "difficulty",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "level_number",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "passing_score",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "question_count",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "is_active",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "squads",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "code",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "owner_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "weekly_target_correct",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "week_start",
+        "type": "string",
+        "format": "date"
+      },
+      {
+        "name": "week_correct",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "anonymous_message_meta",
+    "columns": [
+      {
+        "name": "post_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `community_posts.id`.<fk table='community_posts' column='id'/>"
+      },
+      {
+        "name": "tag",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "is_encoded",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "service_rating_stats",
+    "columns": [
+      {
+        "name": "category",
+        "type": "string",
+        "format": "text",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "rating_count",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "rating_sum",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "r1",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "r2",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "r3",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "r4",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "r5",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "avg_rating",
+        "type": "number",
+        "format": "numeric"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "push_log",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `profiles.id`.<fk table='profiles' column='id'/>"
+      },
+      {
+        "name": "kind",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "sent_date",
+        "type": "string",
+        "format": "date"
+      },
+      {
+        "name": "sent_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "endpoints",
+        "type": "integer",
+        "format": "integer"
+      }
+    ]
+  },
+  {
+    "table": "transactions",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "reference",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "amount",
+        "type": "number",
+        "format": "numeric"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "paid_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "metadata",
+        "format": "jsonb"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "live_events",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "cover_url",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text",
+        "description": "Server-controlled state machine. Transitions are validated by the API handlers; closed/cancelled are terminal."
+      },
+      {
+        "name": "start_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "end_at",
+        "type": "string",
+        "format": "timestamp with time zone",
+        "description": "Authoritative hard deadline. Once an event is live it cannot be moved later — handlers reject any edit that would shift the window after participants have joined."
+      },
+      {
+        "name": "created_by",
+        "type": "string",
+        "format": "uuid",
+        "description": "The verified administrator who created the event. References public.profiles(id).\n\nNote:\nThis is a Foreign Key to `profiles.id`.<fk table='profiles' column='id'/>"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "anonymous_social_actions",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "post_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `community_posts.id`.<fk table='community_posts' column='id'/>"
+      },
+      {
+        "name": "actor_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "actor_alias",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "action",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "target_alias",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "anonymous_membership_gifts",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "group_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Foreign Key to `study_groups.id`.<fk table='study_groups' column='id'/>"
+      },
+      {
+        "name": "buyer_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "code",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "reference",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "amount",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "claimed_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "claimed_by",
+        "type": "string",
+        "format": "uuid"
+      }
+    ]
+  },
+  {
+    "table": "achievements",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "key",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "emoji",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "criteria",
+        "format": "jsonb"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "narrator",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "category",
+        "type": "string",
+        "format": "text"
+      }
+    ]
+  },
+  {
+    "table": "sc_product_catalog",
+    "columns": [
+      {
+        "name": "product_key",
+        "type": "string",
+        "format": "text",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "price",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "is_active",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "squad_rewards",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "squad_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Foreign Key to `squads.id`.<fk table='squads' column='id'/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "week_start",
+        "type": "string",
+        "format": "date"
+      },
+      {
+        "name": "reward_sc",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "credited_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "duel_responses",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "round_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Foreign Key to `duel_rounds.id`.<fk table='duel_rounds' column='id'/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "round_index",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "correct",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "answered",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "license_renewal_attempts",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "started_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "submitted_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "score",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "total",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "passed",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "fee_sc",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "batch_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "client_request_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "lecture_stage_slots",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "session_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `lecture_sessions.id`.<fk table='lecture_sessions' column='id'/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "on_stage",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "muted",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "hand_raised",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "hand_raised_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "called_on",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "joined_live_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "lecture_audit_log",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "classroom_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `lecture_classrooms.id`.<fk table='lecture_classrooms' column='id'/>"
+      },
+      {
+        "name": "actor_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "action",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "target_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "meta",
+        "format": "jsonb"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "subscription_plans",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "price",
+        "type": "number",
+        "format": "numeric"
+      },
+      {
+        "name": "duration_days",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "is_active",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "is_promo",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "slug",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "reference_price",
+        "type": "number",
+        "format": "numeric",
+        "description": "A GENUINE, documented price this plan is discounted from. NULL means there is no substantiated reference and the UI must show no struck-through price. Never populate it with an invented figure."
+      },
+      {
+        "name": "sort_order",
+        "type": "integer",
+        "format": "integer",
+        "description": "Display order on the pricing page. Lower first. The annual plan sorts above the weekly plan deliberately (choice architecture, not a pricing claim)."
+      },
+      {
+        "name": "offer_eligible",
+        "type": "boolean",
+        "format": "boolean",
+        "description": "TRUE only for plans that may be bought while server_config premium_offer is open. Checkout refuses these plans outside the window, so an expired offer genuinely removes the price instead of only hiding a banner."
+      }
+    ]
+  },
+  {
+    "table": "community_reports",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "reporter_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "post_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `community_posts.id`.<fk table='community_posts' column='id'/>"
+      },
+      {
+        "name": "comment_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `community_comments.id`.<fk table='community_comments' column='id'/>"
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "admin_note",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "category",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "details",
+        "type": "string",
+        "format": "text"
+      }
+    ]
+  },
+  {
+    "table": "voting_responses",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "poll_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Foreign Key to `voting_polls.id`.<fk table='voting_polls' column='id'/>"
+      },
+      {
+        "name": "option_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Foreign Key to `voting_options.id`.<fk table='voting_options' column='id'/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "voted_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "competitive_match_answers",
+    "columns": [
+      {
+        "name": "match_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `competitive_matches.id`.<fk table='competitive_matches' column='id'/>"
+      },
+      {
+        "name": "player_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "question_index",
+        "type": "integer",
+        "format": "integer",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "selected_answer",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "is_correct",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "answered_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "multiplier",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "points",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "skipped",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "is_bot",
+        "type": "boolean",
+        "format": "boolean"
+      }
+    ]
+  },
+  {
+    "table": "challenges",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "key",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "emoji",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "metric",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "target",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "reward_sc",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "repeatable",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "ends_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "is_active",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "lecture_quizzes",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "classroom_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `lecture_classrooms.id`.<fk table='lecture_classrooms' column='id'/>"
+      },
+      {
+        "name": "session_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `lecture_sessions.id`.<fk table='lecture_sessions' column='id'/>"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "opened_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "closed_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "lecture_cant_hear",
+    "columns": [
+      {
+        "name": "session_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `lecture_sessions.id`.<fk table='lecture_sessions' column='id'/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "social_sc_requests",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "requester_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "recipient_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "amount",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "note",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "client_request_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "responded_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "expires_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "charge_ledger_id",
+        "type": "integer",
+        "format": "bigint"
+      },
+      {
+        "name": "credit_ledger_id",
+        "type": "integer",
+        "format": "bigint"
+      }
+    ]
+  },
+  {
+    "table": "competitive_stats",
+    "columns": [
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "one_v_one_wins",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "one_v_one_matches",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "three_v_three_wins",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "three_v_three_matches",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "competitive_wins",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "competitive_matches",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "risk_score",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "risk_tier",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "last_match_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "notification_preferences",
+    "columns": [
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "room_messages",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "member_joins",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "social",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "duels",
+        "type": "boolean",
+        "format": "boolean"
+      }
+    ]
+  },
+  {
+    "table": "community_posts",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "author_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "content",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "image_url",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "is_hidden",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "is_deleted",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "section",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "group_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Foreign Key to `study_groups.id`.<fk table='study_groups' column='id'/>"
+      },
+      {
+        "name": "last_interaction_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "last_interaction_by",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "grace_until",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "reply_to_post_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `community_posts.id`.<fk table='community_posts' column='id'/>"
+      },
+      {
+        "name": "expires_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "base_expires_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "upvote_adjust_applied",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "downvote_adjust_applied",
+        "type": "boolean",
+        "format": "boolean"
+      }
+    ]
+  },
+  {
+    "table": "lecture_notes",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "classroom_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `lecture_classrooms.id`.<fk table='lecture_classrooms' column='id'/>"
+      },
+      {
+        "name": "session_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `lecture_sessions.id`.<fk table='lecture_sessions' column='id'/>"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "recorded_by",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "audio_url",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "duration_seconds",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "transcript_status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "released_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "window_days",
+        "type": "integer",
+        "format": "smallint"
+      },
+      {
+        "name": "expires_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "listen_seconds_total",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "listener_count_total",
+        "type": "integer",
+        "format": "integer"
+      }
+    ]
+  },
+  {
+    "table": "service_ratings",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "category",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "rating",
+        "type": "integer",
+        "format": "smallint"
+      },
+      {
+        "name": "options",
+        "type": "array",
+        "format": "text[]"
+      },
+      {
+        "name": "comment",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "lecture_classrooms",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "owner_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "subject",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "cover_url",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "ticket_price_kobo",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "replay_window_days",
+        "type": "integer",
+        "format": "smallint"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "cancelled_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "cancelled_reason",
+        "type": "string",
+        "format": "text"
+      }
+    ]
+  },
+  {
+    "table": "user_course_difficulty",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "course_key",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "difficulty",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "correct_count",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "unlocked_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "community_post_shares",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "post_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `community_posts.id`.<fk table='community_posts' column='id'/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "testimonials",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "quote",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "level",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "image_url",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "category",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "loan_profiles",
+    "columns": [
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "shark_license",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "shark_license_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "defaults_count",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "loans_taken",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "loans_repaid",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "quiz_batch_questions",
+    "columns": [
+      {
+        "name": "batch_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `quiz_batches.id`.<fk table='quiz_batches' column='id'/>"
+      },
+      {
+        "name": "question_id",
+        "type": "string",
+        "format": "text",
+        "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `questions.id`.<fk table='questions' column='id'/>"
+      },
+      {
+        "name": "sequence",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "time_limit_seconds",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "answered",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "selected_answer",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "correct",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "answered_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "elapsed_ms",
+        "type": "integer",
+        "format": "integer"
+      }
+    ]
+  },
+  {
+    "table": "server_config",
+    "columns": [
+      {
+        "name": "key",
+        "type": "string",
+        "format": "text",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "value",
+        "format": "jsonb"
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "room_members",
+    "columns": [
+      {
+        "name": "room_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `quiz_rooms.id`.<fk table='quiz_rooms' column='id'/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "joined_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "marketplace_sellers",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "business_name",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "contact_email",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "is_verified",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "verification_status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "verified_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "community_post_likes",
+    "columns": [
+      {
+        "name": "post_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `community_posts.id`.<fk table='community_posts' column='id'/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "learning_analytics",
+    "columns": [
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `profiles.id`.<fk table='profiles' column='id'/>"
+      },
+      {
+        "name": "weak_topics",
+        "format": "jsonb"
+      },
+      {
+        "name": "recommended_revision",
+        "format": "jsonb"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "weak_concepts",
+        "format": "jsonb"
+      },
+      {
+        "name": "total_attempts",
+        "type": "integer",
+        "format": "integer"
+      }
+    ]
+  },
+  {
+    "table": "lecture_classroom_invites",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "classroom_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `lecture_classrooms.id`.<fk table='lecture_classrooms' column='id'/>"
+      },
+      {
+        "name": "kind",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "code",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "max_uses",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "used_count",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "revoked",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "expires_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "created_by",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "bundle_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `lecture_seat_bundles.id`.<fk table='lecture_seat_bundles' column='id'/>"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "anonymous_social_prefs",
+    "columns": [
+      {
+        "name": "owner_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "peer_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "blocked",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "community_post_votes",
+    "columns": [
+      {
+        "name": "post_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `community_posts.id`.<fk table='community_posts' column='id'/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "value",
+        "type": "integer",
+        "format": "smallint"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "voting_polls",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "creator_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "question",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "closing_date",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "is_featured",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "approved_by",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "approved_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "study_group_members",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "group_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Foreign Key to `study_groups.id`.<fk table='study_groups' column='id'/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "role",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "joined_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "group_quiz_streak",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "group_quiz_last_date",
+        "type": "string",
+        "format": "date"
+      },
+      {
+        "name": "group_quiz_last_activity",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "last_activity_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "warning_sent_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "social_reports",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "reporter_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "reported_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "context_type",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "context_id",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "reason",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "details",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "resolution_note",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "reviewed_by",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "reviewed_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "profile_views",
+    "columns": [
+      {
+        "name": "viewer_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "profile_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "view_count",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "viewed_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "anonymous_presence",
+    "columns": [
+      {
+        "name": "group_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `study_groups.id`.<fk table='study_groups' column='id'/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "session_id",
+        "type": "string",
+        "format": "text",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "last_seen_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "generated_questions",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "subject",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "niche",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "difficulty",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "question_text",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "options",
+        "format": "jsonb"
+      },
+      {
+        "name": "correct_answer",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "explanation",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "voting_options",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "poll_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Foreign Key to `voting_polls.id`.<fk table='voting_polls' column='id'/>"
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "sort_order",
+        "type": "integer",
+        "format": "integer"
+      }
+    ]
+  },
+  {
+    "table": "player_score_awards",
+    "columns": [
+      {
+        "name": "batch_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `quiz_batches.id`.<fk table='quiz_batches' column='id'/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "player_score_delta",
+        "type": "integer",
+        "format": "bigint"
+      },
+      {
+        "name": "correct_delta",
+        "type": "integer",
+        "format": "bigint"
+      },
+      {
+        "name": "total_delta",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "awarded_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "sc_credited",
+        "type": "integer",
+        "format": "integer"
+      }
+    ]
+  },
+  {
+    "table": "marketplace_products",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "seller_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Foreign Key to `marketplace_sellers.id`.<fk table='marketplace_sellers' column='id'/>"
+      },
+      {
+        "name": "category_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Foreign Key to `marketplace_categories.id`.<fk table='marketplace_categories' column='id'/>"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "slug",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "price",
+        "type": "number",
+        "format": "numeric"
+      },
+      {
+        "name": "currency",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "access_type",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "content_url",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "is_published",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "is_featured",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "is_archived",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "kind",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "slot",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "sku",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "cosmetic_config",
+        "format": "jsonb"
+      },
+      {
+        "name": "sc_price",
+        "type": "integer",
+        "format": "integer"
+      }
+    ]
+  },
+  {
+    "table": "v_competitive_base",
+    "columns": [
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "sc_balance",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "parts",
+        "format": "jsonb"
+      }
+    ]
+  },
+  {
+    "table": "arena_queue",
+    "columns": [
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "mode",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "stake",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "format",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "anonymous_event_reactions",
+    "columns": [
+      {
+        "name": "event_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `anonymous_room_events.id`.<fk table='anonymous_room_events' column='id'/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "emoji",
+        "type": "string",
+        "format": "text",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "quiz_rooms",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "code",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "host_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "is_active",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "expires_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "lecture_messages",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "classroom_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `lecture_classrooms.id`.<fk table='lecture_classrooms' column='id'/>"
+      },
+      {
+        "name": "session_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `lecture_sessions.id`.<fk table='lecture_sessions' column='id'/>"
+      },
+      {
+        "name": "kind",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "author_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "offset_seconds",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "duel_reactions",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "round_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Foreign Key to `duel_rounds.id`.<fk table='duel_rounds' column='id'/>"
+      },
+      {
+        "name": "from_user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "emoji",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "note_listens",
+    "columns": [
+      {
+        "name": "note_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `lecture_notes.id`.<fk table='lecture_notes' column='id'/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "seconds",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "rolled_up",
+        "type": "boolean",
+        "format": "boolean"
+      }
+    ]
+  },
+  {
+    "table": "user_cosmetics",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "sku",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "slot",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "equipped",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "acquired_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "sc_price",
+        "type": "integer",
+        "format": "integer"
+      }
+    ]
+  },
+  {
+    "table": "live_event_reactions",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "message_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `live_event_messages.id`.<fk table='live_event_messages' column='id'/>"
+      },
+      {
+        "name": "event_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `live_events.id`.<fk table='live_events' column='id'/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `profiles.id`.<fk table='profiles' column='id'/>"
+      },
+      {
+        "name": "emoji",
+        "type": "string",
+        "format": "text",
+        "description": "Single emoji reaction; one per (message, user, emoji)."
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "lecture_quiz_answers",
+    "columns": [
+      {
+        "name": "quiz_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `lecture_quizzes.id`.<fk table='lecture_quizzes' column='id'/>"
+      },
+      {
+        "name": "question_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `lecture_quiz_questions.id`.<fk table='lecture_quiz_questions' column='id'/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "picked",
+        "type": "integer",
+        "format": "smallint"
+      },
+      {
+        "name": "correct",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "latency_ms",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "answered_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "campaign_votes",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "campaign_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Foreign Key to `voting_campaigns.id`.<fk table='voting_campaigns' column='id'/>"
+      },
+      {
+        "name": "candidate_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Foreign Key to `voting_candidates.id`.<fk table='voting_candidates' column='id'/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "client_request_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "voted_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "quiz_batches",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "mode",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "exam_framework",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "course_key",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "difficulty_distribution",
+        "format": "jsonb"
+      },
+      {
+        "name": "question_ids",
+        "type": "array",
+        "format": "text[]"
+      },
+      {
+        "name": "total_questions",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "expires_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "started_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "completed_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "metadata",
+        "format": "jsonb"
+      }
+    ]
+  },
+  {
+    "table": "anonymous_combat_events",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "group_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Foreign Key to `study_groups.id`.<fk table='study_groups' column='id'/>"
+      },
+      {
+        "name": "actor_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "target_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "action",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "quiz_questions",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "level_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `quiz_levels.id`.<fk table='quiz_levels' column='id'/>"
+      },
+      {
+        "name": "question",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "options",
+        "format": "jsonb"
+      },
+      {
+        "name": "correct_answer",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "rationale",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "explanation",
+        "type": "string",
+        "format": "text"
+      }
+    ]
+  },
+  {
+    "table": "worldbank_loans",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "principal",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "interest_pct",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "interest_sc",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "due_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "client_request_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "repaid_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "wallet_pins",
+    "columns": [
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "pin_hash",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "failed_attempts",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "locked_until",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "last_failed_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "arena_match_events",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "match_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `competitive_matches.id`.<fk table='competitive_matches' column='id'/>"
+      },
+      {
+        "name": "actor_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "kind",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "meta",
+        "format": "jsonb"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "exams",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `profiles.id`.<fk table='profiles' column='id'/>"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "date",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "subject",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "time",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "topics",
+        "format": "jsonb"
+      },
+      {
+        "name": "readiness",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "venue",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "lecturer",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "type",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "priority",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "notes",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "study_materials",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "reminders",
+        "format": "jsonb"
+      }
+    ]
+  },
+  {
+    "table": "user_blocks",
+    "columns": [
+      {
+        "name": "blocker_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "blocked_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "app_settings",
+    "columns": [
+      {
+        "name": "key",
+        "type": "string",
+        "format": "text",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "admin_audit_log",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "admin_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "action",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "metadata",
+        "format": "jsonb"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "user_sessions",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "session_id",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "device_identifier",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "is_active",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "last_seen",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "revoked_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "anonymous_spectators",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "group_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Foreign Key to `study_groups.id`.<fk table='study_groups' column='id'/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "reference",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "amount",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "revoked_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "tier",
+        "type": "string",
+        "format": "text"
+      }
+    ]
+  },
+  {
+    "table": "blitz_duel_questions",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "text",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "question_text",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "options",
+        "format": "jsonb"
+      },
+      {
+        "name": "correct_answer",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "explanation",
+        "format": "jsonb"
+      },
+      {
+        "name": "subject",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "topic",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "difficulty",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "cognitive_level",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "category",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "source",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "content_hash",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "anonymous_encoded_messages",
+    "columns": [
+      {
+        "name": "post_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `community_posts.id`.<fk table='community_posts' column='id'/>"
+      },
+      {
+        "name": "cipher_text",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "recipient_user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "revealed_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "revealed_by",
+        "type": "string",
+        "format": "uuid"
+      }
+    ]
+  },
+  {
+    "table": "community_comment_likes",
+    "columns": [
+      {
+        "name": "comment_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `community_comments.id`.<fk table='community_comments' column='id'/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "lecture_classroom_members",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "classroom_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `lecture_classrooms.id`.<fk table='lecture_classrooms' column='id'/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "role",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "seat_reference",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "last_heartbeat_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "blocked_reason",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "away_since",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "nursing_licenses",
+    "columns": [
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "issued_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "expires_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "renewed_count",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "lecture_sessions",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "classroom_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `lecture_classrooms.id`.<fk table='lecture_classrooms' column='id'/>"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "started_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "ended_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "duration_seconds",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "recorded_url",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "cant_hear_count",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "listen_seconds_total",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "listener_count_total",
+        "type": "integer",
+        "format": "integer"
+      }
+    ]
+  },
+  {
+    "table": "note_attempts",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "note_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `lecture_notes.id`.<fk table='lecture_notes' column='id'/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "score",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "total",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "client_request_id",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "question_attempts",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "question_id",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "question",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "topic",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "subject",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "correct",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "timed_out",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "mode",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "difficulty",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "batch_id",
+        "type": "string",
+        "format": "uuid"
+      }
+    ]
+  },
+  {
+    "table": "anonymous_memberships",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "group_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Foreign Key to `study_groups.id`.<fk table='study_groups' column='id'/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "reference",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "amount",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "tier",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "revoked_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "lecture_marks",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "session_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `lecture_sessions.id`.<fk table='lecture_sessions' column='id'/>"
+      },
+      {
+        "name": "author_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "offset_seconds",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "competitive_matches",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "match_type",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "stake",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "framework",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "creator_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "opponent_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "question_ids",
+        "format": "jsonb"
+      },
+      {
+        "name": "question_count",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "winner_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "outcome",
+        "format": "jsonb"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "started_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "completed_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "format",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "starts_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "ends_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "opponent_bot",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "creator_ready",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "opponent_ready",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "ready_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "duration_seconds",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "wager_creator_held",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "wager_opponent_held",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "escrow_amount",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "wager_released",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "last_seen_creator_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "last_seen_opponent_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "disconnected_creator_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "disconnected_opponent_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "abandoned_by",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "abandon_reason",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "grace_seconds",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "bot_will_win",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "flow_events",
+        "format": "jsonb"
+      }
+    ]
+  },
+  {
+    "table": "lecture_poll_votes",
+    "columns": [
+      {
+        "name": "poll_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `lecture_polls.id`.<fk table='lecture_polls' column='id'/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "picked_index",
+        "type": "integer",
+        "format": "smallint"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "anonymous_room_member_prefs",
+    "columns": [
+      {
+        "name": "owner_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "declining_interactions",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "lecture_profiles",
+    "columns": [
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "display_name",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "photo_url",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "photo_ready",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "updated_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "live_event_messages",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "event_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `live_events.id`.<fk table='live_events' column='id'/>"
+      },
+      {
+        "name": "author_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Foreign Key to `profiles.id`.<fk table='profiles' column='id'/>"
+      },
+      {
+        "name": "author_alias",
+        "type": "string",
+        "format": "text",
+        "description": "Pseudonymous display name (defaults to \"Anonymous Member\"). Never the real identity."
+      },
+      {
+        "name": "content",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "anonymous_room_identities",
+    "columns": [
+      {
+        "name": "group_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `study_groups.id`.<fk table='study_groups' column='id'/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "alias",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "visit_key",
+        "type": "string",
+        "format": "text"
+      }
+    ]
+  },
+  {
+    "table": "notifications",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "kind",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "actor_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "payload",
+        "format": "jsonb"
+      },
+      {
+        "name": "read",
+        "type": "boolean",
+        "format": "boolean"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "anonymous_fights",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "group_id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Foreign Key to `study_groups.id`.<fk table='study_groups' column='id'/>"
+      },
+      {
+        "name": "a_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "b_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "started_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "note_key_points",
+    "columns": [
+      {
+        "name": "note_id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `lecture_notes.id`.<fk table='lecture_notes' column='id'/>"
+      },
+      {
+        "name": "offset_seconds",
+        "type": "integer",
+        "format": "integer",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  },
+  {
+    "table": "duel_rounds",
+    "columns": [
+      {
+        "name": "id",
+        "type": "integer",
+        "format": "bigint",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "mode",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "stake",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "opponent_a",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "opponent_b",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "question_ids",
+        "format": "jsonb"
+      },
+      {
+        "name": "round_seconds",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "started_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "completed_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "winner",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "a_score",
+        "type": "integer",
+        "format": "integer"
+      },
+      {
+        "name": "b_score",
+        "type": "integer",
+        "format": "integer"
+      }
+    ]
+  },
+  {
+    "table": "social_activity_events",
+    "columns": [
+      {
+        "name": "id",
+        "type": "string",
+        "format": "uuid",
+        "description": "Note:\nThis is a Primary Key.<pk/>"
+      },
+      {
+        "name": "user_id",
+        "type": "string",
+        "format": "uuid"
+      },
+      {
+        "name": "kind",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "detail",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "emoji",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "event_key",
+        "type": "string",
+        "format": "text"
+      },
+      {
+        "name": "metadata",
+        "format": "jsonb"
+      },
+      {
+        "name": "occurred_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      },
+      {
+        "name": "created_at",
+        "type": "string",
+        "format": "timestamp with time zone"
+      }
+    ]
+  }
+]

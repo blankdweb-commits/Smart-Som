@@ -72,10 +72,13 @@ export const getAuthUser = async () => {
 };
 
 // Storage Helpers
-export const uploadFile = async (bucket, path, file) => {
-  if (!supabase) return null;
+export const uploadFile = async (bucket, path, file, options = {}) => {
+  if (!supabase) throw new Error('Storage is not configured');
   const { data, error } = await supabase.storage.from(bucket).upload(path, file, {
-    upsert: true
+    upsert: false,
+    cacheControl: options.cacheControl ?? '3600',
+    contentType: options.contentType || file?.type || undefined,
+    ...options,
   });
   if (error) throw error;
   return data;
@@ -85,6 +88,41 @@ export const getPublicUrl = (bucket, path) => {
   if (!supabase) return '';
   const { data } = supabase.storage.from(bucket).getPublicUrl(path);
   return data.publicUrl;
+};
+
+export const removeFiles = async (bucket, paths) => {
+  if (!supabase || !paths?.length) return;
+  const { error } = await supabase.storage.from(bucket).remove(paths);
+  if (error) throw error;
+};
+
+const STORAGE_PUBLIC_PREFIX = '/storage/v1/object/public/';
+const STORAGE_OBJECT_PREFIX = '/storage/v1/object/';
+export const resolveStorageUrl = (value, { bucket = 'uploads' } = {}) => {
+  if (!value || typeof value !== 'string') return '';
+  const raw = value.trim();
+  if (!raw) return '';
+  if (/^https?:\/\//i.test(raw)) return raw;
+  if (raw.startsWith(STORAGE_PUBLIC_PREFIX)) {
+    return supabaseUrl ? `${supabaseUrl}${raw}` : raw;
+  }
+  if (raw.startsWith(STORAGE_OBJECT_PREFIX)) {
+    // Handle malformed /storage/v1/object/<bucket>/... (missing /public/)
+    const rest = raw.slice(STORAGE_OBJECT_PREFIX.length).replace(/^public\//, '');
+    const normalized = `${STORAGE_PUBLIC_PREFIX}${rest}`;
+    return supabaseUrl ? `${supabaseUrl}${normalized}` : normalized;
+  }
+  const clean = raw.replace(/^\/+/, '');
+  if (clean.startsWith(`${bucket}/`)) return getPublicUrl(bucket, clean.slice(bucket.length + 1));
+  return getPublicUrl(bucket, clean);
+};
+
+export const isStoragePath = (value) => {
+  if (!value || typeof value !== 'string') return false;
+  const raw = value.trim();
+  if (!raw || /^https?:\/\//i.test(raw)) return false;
+  if (raw.startsWith(STORAGE_PUBLIC_PREFIX) || raw.startsWith(STORAGE_OBJECT_PREFIX)) return false;
+  return true;
 };
 
 // Helper to check if Supabase is properly configured

@@ -1,0 +1,132 @@
+[
+  {
+    "table_name": "v_competitive_base",
+    "grantee": "anon",
+    "privilege_type": "DELETE"
+  },
+  {
+    "table_name": "v_competitive_base",
+    "grantee": "anon",
+    "privilege_type": "INSERT"
+  },
+  {
+    "table_name": "v_competitive_base",
+    "grantee": "anon",
+    "privilege_type": "REFERENCES"
+  },
+  {
+    "table_name": "v_competitive_base",
+    "grantee": "anon",
+    "privilege_type": "TRIGGER"
+  },
+  {
+    "table_name": "v_competitive_base",
+    "grantee": "anon",
+    "privilege_type": "TRUNCATE"
+  },
+  {
+    "table_name": "v_competitive_base",
+    "grantee": "anon",
+    "privilege_type": "UPDATE"
+  },
+  {
+    "table_name": "v_competitive_base",
+    "grantee": "authenticated",
+    "privilege_type": "DELETE"
+  },
+  {
+    "table_name": "v_competitive_base",
+    "grantee": "authenticated",
+    "privilege_type": "INSERT"
+  },
+  {
+    "table_name": "v_competitive_base",
+    "grantee": "authenticated",
+    "privilege_type": "REFERENCES"
+  },
+  {
+    "table_name": "v_competitive_base",
+    "grantee": "authenticated",
+    "privilege_type": "TRIGGER"
+  },
+  {
+    "table_name": "v_competitive_base",
+    "grantee": "authenticated",
+    "privilege_type": "TRUNCATE"
+  },
+  {
+    "table_name": "v_competitive_base",
+    "grantee": "authenticated",
+    "privilege_type": "UPDATE"
+  },
+  {
+    "table_name": "v_competitive_base",
+    "grantee": "postgres",
+    "privilege_type": "DELETE"
+  },
+  {
+    "table_name": "v_competitive_base",
+    "grantee": "postgres",
+    "privilege_type": "INSERT"
+  },
+  {
+    "table_name": "v_competitive_base",
+    "grantee": "postgres",
+    "privilege_type": "REFERENCES"
+  },
+  {
+    "table_name": "v_competitive_base",
+    "grantee": "postgres",
+    "privilege_type": "SELECT"
+  },
+  {
+    "table_name": "v_competitive_base",
+    "grantee": "postgres",
+    "privilege_type": "TRIGGER"
+  },
+  {
+    "table_name": "v_competitive_base",
+    "grantee": "postgres",
+    "privilege_type": "TRUNCATE"
+  },
+  {
+    "table_name": "v_competitive_base",
+    "grantee": "postgres",
+    "privilege_type": "UPDATE"
+  },
+  {
+    "table_name": "v_competitive_base",
+    "grantee": "service_role",
+    "privilege_type": "DELETE"
+  },
+  {
+    "table_name": "v_competitive_base",
+    "grantee": "service_role",
+    "privilege_type": "INSERT"
+  },
+  {
+    "table_name": "v_competitive_base",
+    "grantee": "service_role",
+    "privilege_type": "REFERENCES"
+  },
+  {
+    "table_name": "v_competitive_base",
+    "grantee": "service_role",
+    "privilege_type": "SELECT"
+  },
+  {
+    "table_name": "v_competitive_base",
+    "grantee": "service_role",
+    "privilege_type": "TRIGGER"
+  },
+  {
+    "table_name": "v_competitive_base",
+    "grantee": "service_role",
+    "privilege_type": "TRUNCATE"
+  },
+  {
+    "table_name": "v_competitive_base",
+    "grantee": "service_role",
+    "privilege_type": "UPDATE"
+  }
+]

@@ -1,0 +1,56 @@
+[
+  {
+    "fn": "_arena_board(p_count integer)",
+    "liveFound": true,
+    "defSame": true,
+    "ownerSame": true,
+    "secdefSame": true,
+    "volSame": true,
+    "cfgSame": false
+  },
+  {
+    "fn": "_arena_create_match_core(p_mode text, p_stake integer, p_opponent_id uuid, p_bot text, p_practice boolean)",
+    "liveFound": true,
+    "defSame": true,
+    "ownerSame": true,
+    "secdefSame": true,
+    "volSame": true,
+    "cfgSame": false
+  },
+  {
+    "fn": "arena_create_match(p_mode text, p_stake integer, p_opponent_id uuid, p_bot text, p_practice boolean)",
+    "liveFound": true,
+    "defSame": true,
+    "ownerSame": true,
+    "secdefSame": true,
+    "volSame": true,
+    "cfgSame": false
+  },
+  {
+    "fn": "arena_enqueue(p_mode text, p_stake integer, p_format text)",
+    "liveFound": true,
+    "defSame": true,
+    "ownerSame": true,
+    "secdefSame": true,
+    "volSame": true,
+    "cfgSame": false
+  },
+  {
+    "fn": "arena_invite(p_to_user uuid, p_stake integer)",
+    "liveFound": true,
+    "defSame": true,
+    "ownerSame": true,
+    "secdefSame": true,
+    "volSame": true,
+    "cfgSame": false
+  },
+  {
+    "fn": "arena_invite_respond(p_invite_id bigint, p_accept boolean)",
+    "liveFound": true,
+    "defSame": true,
+    "ownerSame": true,
+    "secdefSame": true,
+    "volSame": true,
+    "cfgSame": false
+  }
+]

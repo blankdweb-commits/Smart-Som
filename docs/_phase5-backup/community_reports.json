@@ -1,0 +1,28 @@
+[
+  {
+    "id": "8cf4da1a-27a4-4a98-9faa-a060f52970f4",
+    "reporter_id": "0d58ec4a-5ffa-402d-a893-6a81df38187a",
+    "post_id": "b79343fd-da27-4c11-bd65-89a0458d983d",
+    "comment_id": null,
+    "reason": "e2e report 87653788",
+    "status": "pending",
+    "admin_note": null,
+    "created_at": "2026-11-06T17:54:59.098864+00:00",
+    "updated_at": "2026-11-06T17:54:59.098864+00:00",
+    "category": "harassment",
+    "details": null
+  },
+  {
+    "id": "a90de608-43a5-4c53-8ca2-793246e1eb77",
+    "reporter_id": "92b312d2-9bcd-4ccf-8fe7-83e3009007ad",
+    "post_id": "9bdc93ea-6871-4d5e-b400-91f43a793c13",
+    "comment_id": null,
+    "reason": "e2e report 88044612",
+    "status": "pending",
+    "admin_note": null,
+    "created_at": "2026-11-06T18:01:29.834352+00:00",
+    "updated_at": "2026-11-06T18:01:29.834352+00:00",
+    "category": "harassment",
+    "details": null
+  }
+]

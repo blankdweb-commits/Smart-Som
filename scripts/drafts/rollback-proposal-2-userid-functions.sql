@@ -1,0 +1,2 @@
+-- DRAFT ONLY - NEEDS REVIEW - DO NOT APPLY
+-- Restore exact live defs from docs/1v1/_live-fndefs-proposal2.sql / pg_get_functiondef snapshot.

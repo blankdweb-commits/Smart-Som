@@ -1,0 +1,2401 @@
+[
+  {
+    "id": "9ce0f5be-4b24-4454-b4f3-3c4777292fe0",
+    "email": "chukwuemekastephanie728@gmail.com",
+    "created_at": "2026-11-14T20:56:47.719063Z",
+    "last_sign_in_at": "2026-11-14T20:56:47.867782Z",
+    "email_confirmed_at": "2026-11-14T20:56:47.852826Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Chukwuemeka Stephanie",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "chukwuemekastephanie728@gmail.com",
+      "email_verified": true,
+      "full_name": "Chukwuemeka Stephanie",
+      "phone_verified": false,
+      "sub": "9ce0f5be-4b24-4454-b4f3-3c4777292fe0"
+    }
+  },
+  {
+    "id": "bf04a5da-343d-41f5-8f2b-a36238a751d3",
+    "email": "favournmoyem2@gmail.com",
+    "created_at": "2026-11-06T20:48:03.156761Z",
+    "last_sign_in_at": "2026-11-06T20:48:03.259993Z",
+    "email_confirmed_at": "2026-11-06T20:48:03.246133Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Favour Nmoyem",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "favournmoyem2@gmail.com",
+      "email_verified": true,
+      "full_name": "Favour Nmoyem",
+      "phone_verified": false,
+      "sub": "bf04a5da-343d-41f5-8f2b-a36238a751d3"
+    }
+  },
+  {
+    "id": "8a83b0b0-2649-4f11-a22a-b49b9bd66473",
+    "email": "stu1793992658868@apextest.local",
+    "created_at": "2026-11-06T19:17:42.607296Z",
+    "last_sign_in_at": "2026-11-06T19:17:43.393647Z",
+    "email_confirmed_at": "2026-11-06T19:17:42.612492Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "",
+    "is_activated": true,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true
+    }
+  },
+  {
+    "id": "042ad0c7-a9b8-496b-a66a-f9972cca0eca",
+    "email": "lec1793992656352@apextest.local",
+    "created_at": "2026-11-06T19:17:40.379568Z",
+    "last_sign_in_at": "2026-11-06T19:17:41.871822Z",
+    "email_confirmed_at": "2026-11-06T19:17:40.432922Z",
+    "providers": [
+      "email"
+    ],
+    "role": "admin",
+    "display_name": "",
+    "is_activated": true,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true
+    }
+  },
+  {
+    "id": "5a09623f-0242-432c-a910-ab662e6dde96",
+    "email": "stu1793992524159@apextest.local",
+    "created_at": "2026-11-06T19:15:27.91808Z",
+    "last_sign_in_at": "2026-11-06T19:15:28.796011Z",
+    "email_confirmed_at": "2026-11-06T19:15:27.927444Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "",
+    "is_activated": true,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true
+    }
+  },
+  {
+    "id": "f4a89164-878b-4bc9-a236-6e696dca39bc",
+    "email": "lec1793992521234@apextest.local",
+    "created_at": "2026-11-06T19:15:25.534595Z",
+    "last_sign_in_at": "2026-11-06T19:15:27.298083Z",
+    "email_confirmed_at": "2026-11-06T19:15:25.631755Z",
+    "providers": [
+      "email"
+    ],
+    "role": "admin",
+    "display_name": "",
+    "is_activated": true,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true
+    }
+  },
+  {
+    "id": "6a119503-237f-4d2f-9964-93b375c07b6f",
+    "email": "stu1793992422722@apextest.local",
+    "created_at": "2026-11-06T19:13:46.449307Z",
+    "last_sign_in_at": "2026-11-06T19:13:47.256024Z",
+    "email_confirmed_at": "2026-11-06T19:13:46.456307Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "",
+    "is_activated": true,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true
+    }
+  },
+  {
+    "id": "ff7cbdce-7119-4245-a99a-eb7506459fc7",
+    "email": "lec1793992420400@apextest.local",
+    "created_at": "2026-11-06T19:13:44.478222Z",
+    "last_sign_in_at": "2026-11-06T19:13:45.955259Z",
+    "email_confirmed_at": "2026-11-06T19:13:44.522336Z",
+    "providers": [
+      "email"
+    ],
+    "role": "admin",
+    "display_name": "",
+    "is_activated": true,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true
+    }
+  },
+  {
+    "id": "a4b12319-819c-456c-97a8-02fd520dbd9a",
+    "email": "anon-v5488044612d-88044612@apextest.local",
+    "created_at": "2026-11-06T18:07:01.985554Z",
+    "email_confirmed_at": "2026-11-06T18:07:01.988751Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon v5488044612d",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon v5488044612d"
+    }
+  },
+  {
+    "id": "385b0d06-c1d4-4da2-8913-191460758fa7",
+    "email": "anon-v5488044612c-88044612@apextest.local",
+    "created_at": "2026-11-06T18:07:00.976095Z",
+    "email_confirmed_at": "2026-11-06T18:07:00.979527Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon v5488044612c",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon v5488044612c"
+    }
+  },
+  {
+    "id": "0ed4a062-f12f-45ee-9f53-68cca22df4fb",
+    "email": "anon-v5488044612b-88044612@apextest.local",
+    "created_at": "2026-11-06T18:06:59.743005Z",
+    "email_confirmed_at": "2026-11-06T18:06:59.746025Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon v5488044612b",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon v5488044612b"
+    }
+  },
+  {
+    "id": "c6305fae-4b4d-4cfd-a828-7f5ab3328e36",
+    "email": "anon-v5488044612a-88044612@apextest.local",
+    "created_at": "2026-11-06T18:06:58.478701Z",
+    "email_confirmed_at": "2026-11-06T18:06:58.482056Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon v5488044612a",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon v5488044612a"
+    }
+  },
+  {
+    "id": "ff26db86-cbaf-4b97-a0a8-773dafe375a0",
+    "email": "anon-v5488044612t-88044612@apextest.local",
+    "created_at": "2026-11-06T18:06:57.020186Z",
+    "email_confirmed_at": "2026-11-06T18:06:57.043751Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon v5488044612t",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon v5488044612t"
+    }
+  },
+  {
+    "id": "1edca5bc-37c7-402b-8390-7163b4105758",
+    "email": "anon-vote9-88044612@apextest.local",
+    "created_at": "2026-11-06T18:04:08.886825Z",
+    "email_confirmed_at": "2026-11-06T18:04:08.889503Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon vote9",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon vote9"
+    }
+  },
+  {
+    "id": "ec0f4c7d-8eeb-44b7-924a-7d5034b93442",
+    "email": "anon-vote8-88044612@apextest.local",
+    "created_at": "2026-11-06T18:04:08.530822Z",
+    "email_confirmed_at": "2026-11-06T18:04:08.533982Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon vote8",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon vote8"
+    }
+  },
+  {
+    "id": "ecaf5468-cc7e-4655-9436-31d7182be975",
+    "email": "anon-vote7-88044612@apextest.local",
+    "created_at": "2026-11-06T18:04:07.968101Z",
+    "email_confirmed_at": "2026-11-06T18:04:07.972132Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon vote7",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon vote7"
+    }
+  },
+  {
+    "id": "9da10703-bb60-4c0a-bf5e-1eb68435ec69",
+    "email": "anon-vote6-88044612@apextest.local",
+    "created_at": "2026-11-06T18:04:07.58528Z",
+    "email_confirmed_at": "2026-11-06T18:04:07.588046Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon vote6",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon vote6"
+    }
+  },
+  {
+    "id": "797b0974-ad6d-41d3-961c-a8760265c089",
+    "email": "anon-vote5-88044612@apextest.local",
+    "created_at": "2026-11-06T18:04:07.004269Z",
+    "email_confirmed_at": "2026-11-06T18:04:07.007675Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon vote5",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon vote5"
+    }
+  },
+  {
+    "id": "9399e345-0b72-480d-8d4e-28a7a3f4273c",
+    "email": "anon-vote4-88044612@apextest.local",
+    "created_at": "2026-11-06T18:04:06.655769Z",
+    "email_confirmed_at": "2026-11-06T18:04:06.658811Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon vote4",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon vote4"
+    }
+  },
+  {
+    "id": "1322543c-52cc-4c52-8d32-b4fb823060d3",
+    "email": "anon-vote3-88044612@apextest.local",
+    "created_at": "2026-11-06T18:04:06.306294Z",
+    "email_confirmed_at": "2026-11-06T18:04:06.30984Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon vote3",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon vote3"
+    }
+  },
+  {
+    "id": "41e82b2a-b0ca-4f47-b0b5-5edc92d1d746",
+    "email": "anon-vote2-88044612@apextest.local",
+    "created_at": "2026-11-06T18:04:05.680702Z",
+    "email_confirmed_at": "2026-11-06T18:04:05.692996Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon vote2",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon vote2"
+    }
+  },
+  {
+    "id": "622744ce-1f94-4273-adee-e5a80c53d993",
+    "email": "anon-vote1-88044612@apextest.local",
+    "created_at": "2026-11-06T18:04:05.288452Z",
+    "email_confirmed_at": "2026-11-06T18:04:05.291945Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon vote1",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon vote1"
+    }
+  },
+  {
+    "id": "057ba2a6-83cd-46ad-9bbb-910ed175ce14",
+    "email": "anon-vote0-88044612@apextest.local",
+    "created_at": "2026-11-06T18:04:04.929353Z",
+    "email_confirmed_at": "2026-11-06T18:04:04.932691Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon vote0",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon vote0"
+    }
+  },
+  {
+    "id": "9c110154-10f9-4b79-a654-aa248409cbcc",
+    "email": "anon-waitidle-88044612@apextest.local",
+    "created_at": "2026-11-06T18:03:57.757753Z",
+    "email_confirmed_at": "2026-11-06T18:03:57.761499Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon waitidle",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon waitidle"
+    }
+  },
+  {
+    "id": "14c64cae-d906-431a-a482-0fef73b28d72",
+    "email": "anon-waitowner-88044612@apextest.local",
+    "created_at": "2026-11-06T18:03:57.324149Z",
+    "email_confirmed_at": "2026-11-06T18:03:57.328571Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon waitowner",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon waitowner"
+    }
+  },
+  {
+    "id": "adc2b599-361c-4e50-a6e8-feb21e0672aa",
+    "email": "anon-endedidle-88044612@apextest.local",
+    "created_at": "2026-11-06T18:03:52.468248Z",
+    "email_confirmed_at": "2026-11-06T18:03:52.472883Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon endedidle",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon endedidle"
+    }
+  },
+  {
+    "id": "33b5f7ec-c303-49b5-9d4f-f7901776b5ba",
+    "email": "anon-endedowner-88044612@apextest.local",
+    "created_at": "2026-11-06T18:03:51.96526Z",
+    "email_confirmed_at": "2026-11-06T18:03:52.030375Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon endedowner",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon endedowner"
+    }
+  },
+  {
+    "id": "ee22929a-7a95-4d18-9549-5d001c7ac6a8",
+    "email": "anon-spectator-88044612@apextest.local",
+    "created_at": "2026-11-06T18:02:01.45269Z",
+    "email_confirmed_at": "2026-11-06T18:02:01.457792Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon spectator",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon spectator"
+    }
+  },
+  {
+    "id": "860518b1-9c53-4c24-b5d4-44daa576a1c7",
+    "email": "anon-creator-88044612@apextest.local",
+    "created_at": "2026-11-06T18:01:56.446934Z",
+    "email_confirmed_at": "2026-11-06T18:01:56.457932Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon creator",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon creator"
+    }
+  },
+  {
+    "id": "40d9aebd-83f7-4625-a034-455a59d2f399",
+    "email": "anon-fulljoin-88044612@apextest.local",
+    "created_at": "2026-11-06T18:00:56.629286Z",
+    "email_confirmed_at": "2026-11-06T18:00:56.632815Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon fulljoin",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon fulljoin"
+    }
+  },
+  {
+    "id": "4d5fcc47-f1ab-4af4-ad2b-9d9a7a0cb6a3",
+    "email": "anon-lockjoin-88044612@apextest.local",
+    "created_at": "2026-11-06T18:00:54.832563Z",
+    "email_confirmed_at": "2026-11-06T18:00:54.844404Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon lockjoin",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon lockjoin"
+    }
+  },
+  {
+    "id": "84df2f2d-5f62-4808-bb38-8caa2a993d0f",
+    "email": "anon-u2-88044612@apextest.local",
+    "created_at": "2026-11-06T18:00:53.014187Z",
+    "email_confirmed_at": "2026-11-06T18:00:53.01869Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon u2",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon u2"
+    }
+  },
+  {
+    "id": "92b312d2-9bcd-4ccf-8fe7-83e3009007ad",
+    "email": "anon-u1-88044612@apextest.local",
+    "created_at": "2026-11-06T18:00:52.300542Z",
+    "last_sign_in_at": "2026-11-06T18:04:13.755036Z",
+    "email_confirmed_at": "2026-11-06T18:00:52.30441Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon u1",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon u1"
+    }
+  },
+  {
+    "id": "a2807bcd-335d-4d77-8c85-680582673167",
+    "email": "anon-outsider-88044612@apextest.local",
+    "created_at": "2026-11-06T18:00:51.601597Z",
+    "email_confirmed_at": "2026-11-06T18:00:51.605147Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon outsider",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon outsider"
+    }
+  },
+  {
+    "id": "b85e38b8-b295-45d8-949c-426ad43cd113",
+    "email": "anon-owner-88044612@apextest.local",
+    "created_at": "2026-11-06T18:00:49.837845Z",
+    "email_confirmed_at": "2026-11-06T18:00:49.929349Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon owner",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon owner"
+    }
+  },
+  {
+    "id": "dd516926-072c-4eda-af9a-8292e007e7f3",
+    "email": "eph87985308@apextest.local",
+    "created_at": "2026-11-06T17:59:57.796721Z",
+    "last_sign_in_at": "2026-11-06T17:59:57.832013Z",
+    "email_confirmed_at": "2026-11-06T17:59:57.82614Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Ephemeral Tester 87985308",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "eph87985308@apextest.local",
+      "email_verified": true,
+      "full_name": "Ephemeral Tester 87985308",
+      "phone_verified": false,
+      "sub": "dd516926-072c-4eda-af9a-8292e007e7f3"
+    }
+  },
+  {
+    "id": "0ca2803d-9e0c-4321-a5ba-9eb1e761323a",
+    "email": "anon-vote9-87653788@apextest.local",
+    "created_at": "2026-11-06T17:57:47.535785Z",
+    "email_confirmed_at": "2026-11-06T17:57:47.538649Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon vote9",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon vote9"
+    }
+  },
+  {
+    "id": "307f4cac-493c-41bd-bccf-272e6e1e3cb4",
+    "email": "anon-vote8-87653788@apextest.local",
+    "created_at": "2026-11-06T17:57:47.101894Z",
+    "email_confirmed_at": "2026-11-06T17:57:47.104442Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon vote8",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon vote8"
+    }
+  },
+  {
+    "id": "ede3650e-6d19-44f5-8ed1-b2dd8cd997d2",
+    "email": "anon-vote7-87653788@apextest.local",
+    "created_at": "2026-11-06T17:57:46.521723Z",
+    "email_confirmed_at": "2026-11-06T17:57:46.526709Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon vote7",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon vote7"
+    }
+  },
+  {
+    "id": "d83a5d94-2700-47fd-b7a1-ece429a287e6",
+    "email": "anon-vote6-87653788@apextest.local",
+    "created_at": "2026-11-06T17:57:45.862922Z",
+    "email_confirmed_at": "2026-11-06T17:57:45.866238Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon vote6",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon vote6"
+    }
+  },
+  {
+    "id": "886865c5-76ba-4741-a317-bc774deddf1a",
+    "email": "anon-vote5-87653788@apextest.local",
+    "created_at": "2026-11-06T17:57:45.339873Z",
+    "email_confirmed_at": "2026-11-06T17:57:45.343017Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon vote5",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon vote5"
+    }
+  },
+  {
+    "id": "8cde267d-d152-4cb9-a9b8-1ee960778a17",
+    "email": "anon-vote4-87653788@apextest.local",
+    "created_at": "2026-11-06T17:57:44.976571Z",
+    "email_confirmed_at": "2026-11-06T17:57:44.979232Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon vote4",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon vote4"
+    }
+  },
+  {
+    "id": "893d2c75-b99c-49fc-a6dd-c1ee4556547b",
+    "email": "anon-vote3-87653788@apextest.local",
+    "created_at": "2026-11-06T17:57:43.896455Z",
+    "email_confirmed_at": "2026-11-06T17:57:43.89953Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon vote3",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon vote3"
+    }
+  },
+  {
+    "id": "941dbaa2-6fdf-4f87-9b85-9ba7174a821c",
+    "email": "anon-vote2-87653788@apextest.local",
+    "created_at": "2026-11-06T17:57:43.418421Z",
+    "email_confirmed_at": "2026-11-06T17:57:43.423309Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon vote2",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon vote2"
+    }
+  },
+  {
+    "id": "96e51e46-30ee-4712-b2b1-41544b46b900",
+    "email": "anon-vote1-87653788@apextest.local",
+    "created_at": "2026-11-06T17:57:43.013125Z",
+    "email_confirmed_at": "2026-11-06T17:57:43.016201Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon vote1",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon vote1"
+    }
+  },
+  {
+    "id": "2984bd27-7124-4ce9-9762-4e39f9107f92",
+    "email": "anon-vote0-87653788@apextest.local",
+    "created_at": "2026-11-06T17:57:41.389212Z",
+    "email_confirmed_at": "2026-11-06T17:57:41.39563Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon vote0",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon vote0"
+    }
+  },
+  {
+    "id": "e63f0fa2-31ca-42b8-8f0f-5dc2e143da75",
+    "email": "anon-waitidle-87653788@apextest.local",
+    "created_at": "2026-11-06T17:57:34.490526Z",
+    "email_confirmed_at": "2026-11-06T17:57:34.496943Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon waitidle",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon waitidle"
+    }
+  },
+  {
+    "id": "a5420f98-0263-49a0-a05e-ad21994b40a5",
+    "email": "anon-waitowner-87653788@apextest.local",
+    "created_at": "2026-11-06T17:57:31.97729Z",
+    "email_confirmed_at": "2026-11-06T17:57:31.981275Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon waitowner",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon waitowner"
+    }
+  },
+  {
+    "id": "dc2806f4-d9d4-44af-97ca-d140362fca15",
+    "email": "anon-endedidle-87653788@apextest.local",
+    "created_at": "2026-11-06T17:57:27.531091Z",
+    "email_confirmed_at": "2026-11-06T17:57:27.534398Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon endedidle",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon endedidle"
+    }
+  },
+  {
+    "id": "c73cbd72-f399-4f11-b135-28ad336b5ef7",
+    "email": "anon-endedowner-87653788@apextest.local",
+    "created_at": "2026-11-06T17:57:27.095726Z",
+    "email_confirmed_at": "2026-11-06T17:57:27.122841Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon endedowner",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon endedowner"
+    }
+  },
+  {
+    "id": "603b9a19-62d3-4664-96e5-acb8dd4b703f",
+    "email": "anon-spectator-87653788@apextest.local",
+    "created_at": "2026-11-06T17:55:34.241179Z",
+    "email_confirmed_at": "2026-11-06T17:55:34.249306Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon spectator",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon spectator"
+    }
+  },
+  {
+    "id": "b5cbb963-93ac-4509-abca-11bf3eb5df13",
+    "email": "anon-creator-87653788@apextest.local",
+    "created_at": "2026-11-06T17:55:25.43128Z",
+    "email_confirmed_at": "2026-11-06T17:55:25.463492Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon creator",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon creator"
+    }
+  },
+  {
+    "id": "abb83246-47a4-4c2e-95b5-4a28df67fd57",
+    "email": "anon-fulljoin-87653788@apextest.local",
+    "created_at": "2026-11-06T17:54:24.245801Z",
+    "email_confirmed_at": "2026-11-06T17:54:24.249965Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon fulljoin",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon fulljoin"
+    }
+  },
+  {
+    "id": "d289d6a3-eb86-4c9b-a78a-2fb380e46d27",
+    "email": "anon-lockjoin-87653788@apextest.local",
+    "created_at": "2026-11-06T17:54:22.928973Z",
+    "email_confirmed_at": "2026-11-06T17:54:22.932209Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon lockjoin",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon lockjoin"
+    }
+  },
+  {
+    "id": "23f39f5b-cee2-4cf7-a4b4-399bd58a66b4",
+    "email": "anon-u2-87653788@apextest.local",
+    "created_at": "2026-11-06T17:54:21.125547Z",
+    "email_confirmed_at": "2026-11-06T17:54:21.128654Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon u2",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon u2"
+    }
+  },
+  {
+    "id": "0d58ec4a-5ffa-402d-a893-6a81df38187a",
+    "email": "anon-u1-87653788@apextest.local",
+    "created_at": "2026-11-06T17:54:20.388167Z",
+    "last_sign_in_at": "2026-11-06T17:57:51.278667Z",
+    "email_confirmed_at": "2026-11-06T17:54:20.39266Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon u1",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon u1"
+    }
+  },
+  {
+    "id": "92eeb8d4-029c-4312-964a-6d5342fa07a8",
+    "email": "anon-outsider-87653788@apextest.local",
+    "created_at": "2026-11-06T17:54:19.578954Z",
+    "email_confirmed_at": "2026-11-06T17:54:19.581842Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon outsider",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon outsider"
+    }
+  },
+  {
+    "id": "607d921c-3740-4e1b-83e6-5452f090bc2a",
+    "email": "anon-owner-87653788@apextest.local",
+    "created_at": "2026-11-06T17:54:18.209182Z",
+    "email_confirmed_at": "2026-11-06T17:54:18.218431Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anon owner",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Anon owner"
+    }
+  },
+  {
+    "id": "2d2fe3e0-05be-4402-8f6d-361f1a6d8962",
+    "email": "nkokoricha@gmail.com",
+    "created_at": "2026-11-05T05:50:01.120754Z",
+    "last_sign_in_at": "2026-11-05T05:50:01.248227Z",
+    "email_confirmed_at": "2026-11-05T05:50:01.229444Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Niggas",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "nkokoricha@gmail.com",
+      "email_verified": true,
+      "full_name": "Niggas",
+      "phone_verified": false,
+      "sub": "2d2fe3e0-05be-4402-8f6d-361f1a6d8962"
+    }
+  },
+  {
+    "id": "10dc0117-f55c-4fcc-bbaf-c956c280583f",
+    "email": "anointingstephen07@gmail.com",
+    "created_at": "2026-10-16T19:31:59.277771Z",
+    "last_sign_in_at": "2026-10-16T19:31:59.479403Z",
+    "email_confirmed_at": "2026-10-16T19:31:59.453896Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Stefan ",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "anointingstephen07@gmail.com",
+      "email_verified": true,
+      "full_name": "Stefan ",
+      "phone_verified": false,
+      "sub": "10dc0117-f55c-4fcc-bbaf-c956c280583f"
+    }
+  },
+  {
+    "id": "1eaf64e6-d402-4f88-acb4-f39998e083a8",
+    "email": "danielevarube@gmail.com",
+    "created_at": "2026-10-16T19:22:26.859705Z",
+    "last_sign_in_at": "2026-10-16T19:22:26.952021Z",
+    "email_confirmed_at": "2026-10-16T19:22:26.938116Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Daniel Evarube",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "danielevarube@gmail.com",
+      "email_verified": true,
+      "full_name": "Daniel Evarube",
+      "phone_verified": false,
+      "sub": "1eaf64e6-d402-4f88-acb4-f39998e083a8"
+    }
+  },
+  {
+    "id": "4ce42934-a34c-4727-b540-c7265af13107",
+    "email": "apextest@test.com",
+    "created_at": "2026-10-16T13:26:14.304053Z",
+    "last_sign_in_at": "2026-10-16T13:26:14.441648Z",
+    "email_confirmed_at": "2026-10-16T13:26:14.424188Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Text",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "apextest@test.com",
+      "email_verified": true,
+      "full_name": "Text",
+      "phone_verified": false,
+      "sub": "4ce42934-a34c-4727-b540-c7265af13107"
+    }
+  },
+  {
+    "id": "288a0d21-6811-4ccc-a5b6-df9de61e0bbc",
+    "email": "studentuniongovernmentconss@gmail.com",
+    "created_at": "2026-10-15T21:03:06.053174Z",
+    "last_sign_in_at": "2026-10-15T21:03:06.1037Z",
+    "email_confirmed_at": "2026-10-15T21:03:06.100709Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Chief",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "studentuniongovernmentconss@gmail.com",
+      "email_verified": true,
+      "full_name": "Chief",
+      "nursing_year": "",
+      "phone": "",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "288a0d21-6811-4ccc-a5b6-df9de61e0bbc"
+    }
+  },
+  {
+    "id": "24e56756-9348-498c-87c5-e2eebed00fe0",
+    "email": "preciousiseoma5@gmail.com",
+    "created_at": "2026-10-15T11:17:59.564606Z",
+    "last_sign_in_at": "2026-10-15T11:17:59.681884Z",
+    "email_confirmed_at": "2026-10-15T11:17:59.665882Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Diann",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "preciousiseoma5@gmail.com",
+      "email_verified": true,
+      "full_name": "Diann",
+      "nursing_year": "",
+      "phone": "09027687803",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "24e56756-9348-498c-87c5-e2eebed00fe0"
+    }
+  },
+  {
+    "id": "f7487266-ccd9-4763-9e45-c0faff399add",
+    "email": "linkabraham6@gmail.com",
+    "created_at": "2026-10-10T18:31:10.941318Z",
+    "last_sign_in_at": "2026-10-10T18:31:11.09168Z",
+    "email_confirmed_at": "2026-10-10T18:31:11.074469Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Abraham ",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "linkabraham6@gmail.com",
+      "email_verified": true,
+      "full_name": "Abraham ",
+      "nursing_year": "",
+      "phone": "",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "f7487266-ccd9-4763-9e45-c0faff399add"
+    }
+  },
+  {
+    "id": "ec109dc8-3783-4cd4-a12d-f3f14410afbe",
+    "email": "okpobesomtochukwu@gmail.com",
+    "created_at": "2026-10-09T17:23:20.524985Z",
+    "last_sign_in_at": "2026-10-09T17:23:20.616763Z",
+    "email_confirmed_at": "2026-10-09T17:23:20.604343Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Sylvia ",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "okpobesomtochukwu@gmail.com",
+      "email_verified": true,
+      "full_name": "Sylvia ",
+      "nursing_year": "",
+      "phone": "",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "ec109dc8-3783-4cd4-a12d-f3f14410afbe"
+    }
+  },
+  {
+    "id": "7b3c8604-b8d0-4402-9f92-eb91c7b2a71a",
+    "email": "slaydanny651@gmail.com",
+    "created_at": "2026-10-09T16:54:25.702454Z",
+    "last_sign_in_at": "2026-10-09T16:54:25.797825Z",
+    "email_confirmed_at": "2026-10-09T16:54:25.78718Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Betch",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "slaydanny651@gmail.com",
+      "email_verified": true,
+      "full_name": "Betch",
+      "nursing_year": "",
+      "phone": "",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "7b3c8604-b8d0-4402-9f92-eb91c7b2a71a"
+    }
+  },
+  {
+    "id": "8ed8e913-ee51-4720-a5a8-7381aa3ce53c",
+    "email": "blessingemu70@gmail.com",
+    "created_at": "2026-10-09T16:43:07.535253Z",
+    "last_sign_in_at": "2026-10-09T16:43:07.683986Z",
+    "email_confirmed_at": "2026-10-09T16:43:07.675086Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Emu Blessing",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "blessingemu70@gmail.com",
+      "email_verified": true,
+      "full_name": "Emu Blessing",
+      "nursing_year": "",
+      "phone": "+2348128006690",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "8ed8e913-ee51-4720-a5a8-7381aa3ce53c"
+    }
+  },
+  {
+    "id": "fb5eb4f8-97c8-47fb-8991-f791de84d619",
+    "email": "courageobanovwe006@gmail.com",
+    "created_at": "2026-10-09T16:39:01.910658Z",
+    "last_sign_in_at": "2026-10-09T16:39:01.944107Z",
+    "email_confirmed_at": "2026-10-09T16:39:01.936947Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Courage Obanovwe",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "courageobanovwe006@gmail.com",
+      "email_verified": true,
+      "full_name": "Courage Obanovwe",
+      "nursing_year": "Year 3",
+      "phone": "8144235787",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "fb5eb4f8-97c8-47fb-8991-f791de84d619"
+    }
+  },
+  {
+    "id": "f2fc52ee-79cf-4e53-aa81-df309543b98b",
+    "email": "onuoguanthony7@gmail.com",
+    "created_at": "2026-10-09T16:37:14.11345Z",
+    "last_sign_in_at": "2026-10-09T16:37:14.208136Z",
+    "email_confirmed_at": "2026-10-09T16:37:14.19807Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Anthony Onuogu",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "onuoguanthony7@gmail.com",
+      "email_verified": true,
+      "full_name": "Anthony Onuogu",
+      "nursing_year": "",
+      "phone": "",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "f2fc52ee-79cf-4e53-aa81-df309543b98b"
+    }
+  },
+  {
+    "id": "4a859f55-ea82-4bcf-a10a-519591a04d3e",
+    "email": "okparaloveth2023@gmail.com",
+    "created_at": "2026-10-04T08:59:17.401784Z",
+    "last_sign_in_at": "2026-10-04T08:59:17.525191Z",
+    "email_confirmed_at": "2026-10-04T08:59:17.503079Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Okpara Loveth ",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "okparaloveth2023@gmail.com",
+      "email_verified": true,
+      "full_name": "Okpara Loveth ",
+      "nursing_year": "Year 2",
+      "phone": "08074955573",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "4a859f55-ea82-4bcf-a10a-519591a04d3e"
+    }
+  },
+  {
+    "id": "fcc0d144-dc17-497d-b70a-3bd109cc2ce7",
+    "email": "emmanuelunoroh@gmail.com",
+    "created_at": "2026-09-20T09:55:43.998733Z",
+    "last_sign_in_at": "2026-09-20T09:55:44.121635Z",
+    "email_confirmed_at": "2026-09-20T09:55:44.104069Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Emmma",
+    "is_activated": false,
+    "sc_balance": 3,
+    "meta": {
+      "email": "emmanuelunoroh@gmail.com",
+      "email_verified": true,
+      "full_name": "Emmma",
+      "nursing_year": "",
+      "phone": "09126554821",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "fcc0d144-dc17-497d-b70a-3bd109cc2ce7"
+    }
+  },
+  {
+    "id": "262fc04e-26d7-4339-a3bd-c42b0b68a1ac",
+    "email": "successjohnson126@gmail.com",
+    "created_at": "2026-09-14T07:55:39.889789Z",
+    "last_sign_in_at": "2026-09-14T07:55:39.97318Z",
+    "email_confirmed_at": "2026-09-14T07:55:39.958811Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Success Johnson",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "successjohnson126@gmail.com",
+      "email_verified": true,
+      "full_name": "Success Johnson",
+      "nursing_year": "Year 5",
+      "phone": "09138127849",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "262fc04e-26d7-4339-a3bd-c42b0b68a1ac"
+    }
+  },
+  {
+    "id": "8bf1a0b0-1df7-43f0-baeb-79b6eb4a011a",
+    "email": "favourakatugba51@gmail.com",
+    "created_at": "2026-09-13T06:16:06.805593Z",
+    "last_sign_in_at": "2026-09-13T06:16:06.839503Z",
+    "email_confirmed_at": "2026-09-13T06:16:06.828604Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "𝒳𝑜𝓍𝑜 𝐸𝓋𝒶💕😍",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "favourakatugba51@gmail.com",
+      "email_verified": true,
+      "full_name": "𝒳𝑜𝓍𝑜 𝐸𝓋𝒶💕😍",
+      "nursing_year": "Year 2",
+      "phone": "07059903536",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "8bf1a0b0-1df7-43f0-baeb-79b6eb4a011a"
+    }
+  },
+  {
+    "id": "d0762c7a-bd4f-4d72-82f8-2c518b57c630",
+    "email": "ejimiregboo@gmail.com",
+    "created_at": "2026-09-13T06:06:58.074853Z",
+    "last_sign_in_at": "2026-09-13T06:06:58.15354Z",
+    "email_confirmed_at": "2026-09-13T06:06:58.140499Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Ejimiregbo Okeoghene ",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "ejimiregboo@gmail.com",
+      "email_verified": true,
+      "full_name": "Ejimiregbo Okeoghene ",
+      "nursing_year": "Year 2",
+      "phone": "+2349048651616",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "d0762c7a-bd4f-4d72-82f8-2c518b57c630"
+    }
+  },
+  {
+    "id": "f5d4b9d9-69b2-4da9-be09-7703f677506d",
+    "email": "ochukookotie590@gmail.com",
+    "created_at": "2026-09-13T05:59:13.101288Z",
+    "last_sign_in_at": "2026-09-13T05:59:13.216862Z",
+    "email_confirmed_at": "2026-09-13T05:59:13.197977Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Reward ",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "ochukookotie590@gmail.com",
+      "email_verified": true,
+      "full_name": "Reward ",
+      "nursing_year": "Year 2",
+      "phone": "",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "f5d4b9d9-69b2-4da9-be09-7703f677506d"
+    }
+  },
+  {
+    "id": "0703cfb7-2584-4c4f-bc5f-4fe2b37287c9",
+    "email": "genevieveuchechi69@gmail.com",
+    "created_at": "2026-09-12T21:40:49.758529Z",
+    "last_sign_in_at": "2026-09-12T21:40:49.820471Z",
+    "email_confirmed_at": "2026-09-12T21:40:49.809418Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Genevieve ",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "genevieveuchechi69@gmail.com",
+      "email_verified": true,
+      "full_name": "Genevieve ",
+      "nursing_year": "Year 2",
+      "phone": "08107140246",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "0703cfb7-2584-4c4f-bc5f-4fe2b37287c9"
+    }
+  },
+  {
+    "id": "e5f94a92-3e89-4650-8df0-f83fb9094141",
+    "email": "opuamajoy25@gmail.com",
+    "created_at": "2026-09-12T21:30:13.831104Z",
+    "last_sign_in_at": "2026-09-12T21:30:13.906925Z",
+    "email_confirmed_at": "2026-09-12T21:30:13.897723Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Enorho Joy O  Uti",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "opuamajoy25@gmail.com",
+      "email_verified": true,
+      "full_name": "Enorho Joy O  Uti",
+      "nursing_year": "Year 2",
+      "phone": "08034599325",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "e5f94a92-3e89-4650-8df0-f83fb9094141"
+    }
+  },
+  {
+    "id": "639c9c70-264e-421a-b161-145d13b75619",
+    "email": "oziomad03@gmail.com",
+    "created_at": "2026-09-12T21:19:20.501279Z",
+    "last_sign_in_at": "2026-09-12T21:19:20.544572Z",
+    "email_confirmed_at": "2026-09-12T21:19:20.532733Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Okoli Ozioma Divine",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "oziomad03@gmail.com",
+      "email_verified": true,
+      "full_name": "Okoli Ozioma Divine",
+      "nursing_year": "Year 2",
+      "phone": "08147092228",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "639c9c70-264e-421a-b161-145d13b75619"
+    }
+  },
+  {
+    "id": "811628d6-27ef-4c31-bed2-9bf3dbbf5861",
+    "email": "akpanokoclever@gmail.com",
+    "created_at": "2026-09-12T21:18:11.128428Z",
+    "last_sign_in_at": "2026-09-12T21:18:11.231502Z",
+    "email_confirmed_at": "2026-09-12T21:18:11.216087Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Akpanoko Oghenerunor Clever ",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "akpanokoclever@gmail.com",
+      "email_verified": true,
+      "full_name": "Akpanoko Oghenerunor Clever ",
+      "nursing_year": "",
+      "phone": "",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "811628d6-27ef-4c31-bed2-9bf3dbbf5861"
+    }
+  },
+  {
+    "id": "5b62ffc5-3eda-4562-870a-a9d3b063cfce",
+    "email": "bebinum712@gmail.com",
+    "created_at": "2026-09-12T21:09:19.259019Z",
+    "last_sign_in_at": "2026-09-12T21:09:19.2682Z",
+    "email_confirmed_at": "2026-09-12T21:09:19.265089Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Blessing Ebinum",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "bebinum712@gmail.com",
+      "email_verified": true,
+      "full_name": "Blessing Ebinum",
+      "nursing_year": "Year 2",
+      "phone": "09126844966",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "5b62ffc5-3eda-4562-870a-a9d3b063cfce"
+    }
+  },
+  {
+    "id": "53ba5db2-a1af-4d5a-9434-d6c1d3c38189",
+    "email": "pdavid0808@gmail.com",
+    "created_at": "2026-09-12T21:08:53.749139Z",
+    "last_sign_in_at": "2026-10-08T14:05:51.429232Z",
+    "email_confirmed_at": "2026-09-12T21:08:53.774782Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Prosper David",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "pdavid0808@gmail.com",
+      "email_verified": true,
+      "full_name": "Prosper David",
+      "nursing_year": "Year 2",
+      "phone": "08088441820",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "53ba5db2-a1af-4d5a-9434-d6c1d3c38189"
+    }
+  },
+  {
+    "id": "2304234c-e3a4-4b48-8cd4-56a1ca97a281",
+    "email": "ugwuekeprecious0@gmail.com",
+    "created_at": "2026-09-12T21:07:01.909468Z",
+    "last_sign_in_at": "2026-09-12T21:07:01.922785Z",
+    "email_confirmed_at": "2026-09-12T21:07:01.919701Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Ugwueke Precious Ebube ",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "ugwuekeprecious0@gmail.com",
+      "email_verified": true,
+      "full_name": "Ugwueke Precious Ebube ",
+      "nursing_year": "Year 2",
+      "phone": "09032241561",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "2304234c-e3a4-4b48-8cd4-56a1ca97a281"
+    }
+  },
+  {
+    "id": "8b3e8ab8-dfd8-4cf2-9a46-741da14b4898",
+    "email": "samueloghenekevwefavour0@gmail.com",
+    "created_at": "2026-09-12T21:06:51.929744Z",
+    "last_sign_in_at": "2026-09-12T21:06:52.048097Z",
+    "email_confirmed_at": "2026-09-12T21:06:52.030271Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Samuel oghene kevwe favour ",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "samueloghenekevwefavour0@gmail.com",
+      "email_verified": true,
+      "full_name": "Samuel oghene kevwe favour ",
+      "nursing_year": "",
+      "phone": "+2347015997902",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "8b3e8ab8-dfd8-4cf2-9a46-741da14b4898"
+    }
+  },
+  {
+    "id": "8d1b30b8-6c84-48cf-8d51-1646d71cfbb6",
+    "email": "stanleybless9@gmail.com",
+    "created_at": "2026-09-12T19:05:47.363858Z",
+    "last_sign_in_at": "2026-09-12T19:05:47.423053Z",
+    "email_confirmed_at": "2026-09-12T19:05:47.41314Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Agbovinure Bl blessing",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "stanleybless9@gmail.com",
+      "email_verified": true,
+      "full_name": "Agbovinure Bl blessing",
+      "nursing_year": "Year 3",
+      "phone": "+2347036701415",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "8d1b30b8-6c84-48cf-8d51-1646d71cfbb6"
+    }
+  },
+  {
+    "id": "83d0f214-22ce-4336-96a9-6232e98398b8",
+    "email": "dobrobaimiracle@gmail.com",
+    "created_at": "2026-09-12T08:49:46.401264Z",
+    "last_sign_in_at": "2026-09-12T08:49:46.43585Z",
+    "email_confirmed_at": "2026-09-12T08:49:46.429264Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Dobrobai Avwerosuoghene Miracle",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "dobrobaimiracle@gmail.com",
+      "email_verified": true,
+      "full_name": "Dobrobai Avwerosuoghene Miracle",
+      "nursing_year": "",
+      "phone": "09029459364",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "83d0f214-22ce-4336-96a9-6232e98398b8"
+    }
+  },
+  {
+    "id": "571fcd39-f9cd-43fe-b26e-a94c2f7ebb76",
+    "email": "phavyfavour4@gmail.com",
+    "created_at": "2026-09-12T08:43:36.951028Z",
+    "last_sign_in_at": "2026-09-12T08:43:37.066991Z",
+    "email_confirmed_at": "2026-09-12T08:43:37.044417Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Avwevughogho favour",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "phavyfavour4@gmail.com",
+      "email_verified": true,
+      "full_name": "Avwevughogho favour",
+      "nursing_year": "",
+      "phone": "07071225114",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "571fcd39-f9cd-43fe-b26e-a94c2f7ebb76"
+    }
+  },
+  {
+    "id": "2cb4fb9e-d27e-48e3-88e5-186581842ce0",
+    "email": "onotseihuoma@gmail.com",
+    "created_at": "2026-09-12T08:34:41.378699Z",
+    "last_sign_in_at": "2026-09-12T08:34:41.448043Z",
+    "email_confirmed_at": "2026-09-12T08:34:41.438177Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Ihuoma Onotse ",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "onotseihuoma@gmail.com",
+      "email_verified": true,
+      "full_name": "Ihuoma Onotse ",
+      "nursing_year": "Year 5",
+      "phone": "07015546178",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "2cb4fb9e-d27e-48e3-88e5-186581842ce0"
+    }
+  },
+  {
+    "id": "8336b865-2e21-458d-92c2-401233fd407e",
+    "email": "kestineinlove@yahoo.com",
+    "created_at": "2026-09-12T08:24:26.921739Z",
+    "last_sign_in_at": "2026-09-12T08:24:26.964288Z",
+    "email_confirmed_at": "2026-09-12T08:24:26.957783Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Ekpenisi Kestine ",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "kestineinlove@yahoo.com",
+      "email_verified": true,
+      "full_name": "Ekpenisi Kestine ",
+      "nursing_year": "Year 3",
+      "phone": "2348135864745",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "8336b865-2e21-458d-92c2-401233fd407e"
+    }
+  },
+  {
+    "id": "2e201b04-b0ff-4d03-9a14-da1bb459a78f",
+    "email": "elijahracheal18@gmail.com",
+    "created_at": "2026-09-12T08:23:39.68611Z",
+    "last_sign_in_at": "2026-09-12T08:23:39.758015Z",
+    "email_confirmed_at": "2026-09-12T08:23:39.746509Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Elijah Racheal ",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "elijahracheal18@gmail.com",
+      "email_verified": true,
+      "full_name": "Elijah Racheal ",
+      "nursing_year": "Year 3",
+      "phone": "07083153221",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "2e201b04-b0ff-4d03-9a14-da1bb459a78f"
+    }
+  },
+  {
+    "id": "c0a6e0fb-f9d3-4447-b5ef-c540d0a72786",
+    "email": "tessykween56@gmail.com",
+    "created_at": "2026-09-12T08:14:42.901317Z",
+    "last_sign_in_at": "2026-09-12T08:14:42.940377Z",
+    "email_confirmed_at": "2026-09-12T08:14:42.932613Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Molokwu Tessy Ifeoma ",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "tessykween56@gmail.com",
+      "email_verified": true,
+      "full_name": "Molokwu Tessy Ifeoma ",
+      "nursing_year": "Year 3",
+      "phone": "07041740107",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "c0a6e0fb-f9d3-4447-b5ef-c540d0a72786"
+    }
+  },
+  {
+    "id": "092dafe3-811d-4a91-ad97-b9b21ef0512d",
+    "email": "hezekiahdeborah05@gmail.com",
+    "created_at": "2026-09-12T07:53:43.621231Z",
+    "last_sign_in_at": "2026-09-12T07:53:43.673639Z",
+    "email_confirmed_at": "2026-09-12T07:53:43.665824Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Igbi sarah ",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "hezekiahdeborah05@gmail.com",
+      "email_verified": true,
+      "full_name": "Igbi sarah ",
+      "nursing_year": "Year 3",
+      "phone": "09044061331",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "092dafe3-811d-4a91-ad97-b9b21ef0512d"
+    }
+  },
+  {
+    "id": "6fc1d034-6b66-4d62-95df-991c90680025",
+    "email": "ejikemecandid25@gmail.com",
+    "created_at": "2026-09-12T07:37:47.711213Z",
+    "last_sign_in_at": "2026-10-16T21:30:21.170881Z",
+    "email_confirmed_at": "2026-09-12T07:37:47.783747Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Unknown❤️‍🩹",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "ejikemecandid25@gmail.com",
+      "email_verified": true,
+      "full_name": "Unknown❤️‍🩹",
+      "nursing_year": "",
+      "phone": "07040685791",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "6fc1d034-6b66-4d62-95df-991c90680025"
+    }
+  },
+  {
+    "id": "6bfc4b69-9d67-4d48-b2da-125fbe902251",
+    "email": "stellaokoke3@gmail.com",
+    "created_at": "2026-09-12T07:30:07.633732Z",
+    "last_sign_in_at": "2026-09-12T07:30:07.685546Z",
+    "email_confirmed_at": "2026-09-12T07:30:07.675371Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Ogagaoghene Stella ",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "stellaokoke3@gmail.com",
+      "email_verified": true,
+      "full_name": "Ogagaoghene Stella ",
+      "nursing_year": "Year 3",
+      "phone": "08134114478",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "6bfc4b69-9d67-4d48-b2da-125fbe902251"
+    }
+  },
+  {
+    "id": "efa16f28-ec0d-4fa0-8b48-dc271fc1de1e",
+    "email": "fejiroogaga847@gmail.com",
+    "created_at": "2026-09-12T07:15:25.327151Z",
+    "last_sign_in_at": "2026-09-12T07:15:25.336678Z",
+    "email_confirmed_at": "2026-09-12T07:15:25.334429Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Fejiro",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "fejiroogaga847@gmail.com",
+      "email_verified": true,
+      "full_name": "Fejiro",
+      "nursing_year": "Year 3",
+      "phone": "+2348071552861",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "efa16f28-ec0d-4fa0-8b48-dc271fc1de1e"
+    }
+  },
+  {
+    "id": "e5582440-87cd-4235-858f-9a5f318d6fc6",
+    "email": "gifteddebby5@gmail.com",
+    "created_at": "2026-09-12T07:15:03.558637Z",
+    "last_sign_in_at": "2026-09-12T07:15:03.578023Z",
+    "email_confirmed_at": "2026-09-12T07:15:03.575098Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "URHOMUYOMA DEBORAH ",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "gifteddebby5@gmail.com",
+      "email_verified": true,
+      "full_name": "URHOMUYOMA DEBORAH ",
+      "nursing_year": "",
+      "phone": "07033763271",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "e5582440-87cd-4235-858f-9a5f318d6fc6"
+    }
+  },
+  {
+    "id": "5e5012da-a513-45af-94de-8c8ca060dd52",
+    "email": "prettykamsi02@gmail.com",
+    "created_at": "2026-09-12T07:13:17.890141Z",
+    "last_sign_in_at": "2026-09-12T07:13:17.946641Z",
+    "email_confirmed_at": "2026-09-12T07:13:17.933229Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Miracle ",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "prettykamsi02@gmail.com",
+      "email_verified": true,
+      "full_name": "Miracle ",
+      "nursing_year": "",
+      "phone": "",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "5e5012da-a513-45af-94de-8c8ca060dd52"
+    }
+  },
+  {
+    "id": "28e85ec9-3f69-4895-9cd7-f6a8fdb7509a",
+    "email": "backyorburoh@gmail.com",
+    "created_at": "2026-09-10T06:34:59.808381Z",
+    "last_sign_in_at": "2026-09-10T06:34:59.903355Z",
+    "email_confirmed_at": "2026-09-10T06:34:59.88751Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Oburo Becky ",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "backyorburoh@gmail.com",
+      "email_verified": true,
+      "full_name": "Oburo Becky ",
+      "nursing_year": "Year 2",
+      "phone": "+23409041779685",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "28e85ec9-3f69-4895-9cd7-f6a8fdb7509a"
+    }
+  },
+  {
+    "id": "f3e8acc9-7ee1-4c5f-aa84-568561575aa0",
+    "email": "onomeogheneruonanoeflinda@gmail.com",
+    "created_at": "2026-09-09T22:16:45.846854Z",
+    "last_sign_in_at": "2026-09-09T22:16:45.978301Z",
+    "email_confirmed_at": "2026-09-09T22:16:45.959027Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Oghenerunano Eflinda Onome",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "onomeogheneruonanoeflinda@gmail.com",
+      "email_verified": true,
+      "full_name": "Oghenerunano Eflinda Onome",
+      "nursing_year": "Year 2",
+      "phone": "",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "f3e8acc9-7ee1-4c5f-aa84-568561575aa0"
+    }
+  },
+  {
+    "id": "e3058429-4ae8-4910-afa5-a0b60ee1c5fa",
+    "email": "1234oburo@gmail.com",
+    "created_at": "2026-09-08T11:26:18.335478Z",
+    "last_sign_in_at": "2026-09-09T05:50:06.060163Z",
+    "email_confirmed_at": "2026-09-08T11:26:18.43641Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Oburo Becky Oghenevomero ",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "1234oburo@gmail.com",
+      "email_verified": true,
+      "full_name": "Oburo Becky Oghenevomero ",
+      "nursing_year": "Year 2",
+      "phone": "+23409041779685",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "e3058429-4ae8-4910-afa5-a0b60ee1c5fa"
+    }
+  },
+  {
+    "id": "17fe74fd-3059-4e83-863e-42676318d64e",
+    "email": "odjeselassie46@gmail.com",
+    "created_at": "2026-09-05T00:01:11.739587Z",
+    "last_sign_in_at": "2026-09-05T00:01:11.822856Z",
+    "email_confirmed_at": "2026-09-05T00:01:11.810794Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Odje Selassie ",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "odjeselassie46@gmail.com",
+      "email_verified": true,
+      "full_name": "Odje Selassie ",
+      "nursing_year": "Year 2",
+      "phone": "08074581113",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "17fe74fd-3059-4e83-863e-42676318d64e"
+    }
+  },
+  {
+    "id": "0001ae2a-422a-4bf4-b2f6-502754dcb97e",
+    "email": "elvinaovie505@gmail.com",
+    "created_at": "2026-09-04T00:26:00.965478Z",
+    "last_sign_in_at": "2026-09-08T12:51:25.703023Z",
+    "email_confirmed_at": "2026-09-04T00:26:01.067753Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Ovie-nyoreme E Evina",
+    "is_activated": false,
+    "sc_balance": 30,
+    "meta": {
+      "email": "elvinaovie505@gmail.com",
+      "email_verified": true,
+      "full_name": "Ovie-nyoreme E Evina",
+      "nursing_year": "",
+      "phone": "",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "0001ae2a-422a-4bf4-b2f6-502754dcb97e"
+    }
+  },
+  {
+    "id": "e50fdf9c-f5e2-4089-bb8c-da92b0a4d8c6",
+    "email": "christynwaorgu26@gmail.com",
+    "created_at": "2026-09-03T17:52:01.636076Z",
+    "last_sign_in_at": "2026-09-03T17:52:01.669934Z",
+    "email_confirmed_at": "2026-09-03T17:52:01.665636Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Christiana ",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "christynwaorgu26@gmail.com",
+      "email_verified": true,
+      "full_name": "Christiana ",
+      "nursing_year": "Year 2",
+      "phone": "",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "e50fdf9c-f5e2-4089-bb8c-da92b0a4d8c6"
+    }
+  },
+  {
+    "id": "2379b9c4-d52e-4c30-936b-1660e3f77c42",
+    "email": "giftblink2018@gmail.com",
+    "created_at": "2026-09-03T17:47:55.635919Z",
+    "last_sign_in_at": "2026-09-03T17:47:55.716968Z",
+    "email_confirmed_at": "2026-09-03T17:47:55.705743Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Ugono Gift Aghogho ",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "giftblink2018@gmail.com",
+      "email_verified": true,
+      "full_name": "Ugono Gift Aghogho ",
+      "nursing_year": "",
+      "phone": "",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "2379b9c4-d52e-4c30-936b-1660e3f77c42"
+    }
+  },
+  {
+    "id": "81573b97-8a63-485e-99d1-154a40b98807",
+    "email": "omenavictory74@gmail.com",
+    "created_at": "2026-09-03T14:16:04.818508Z",
+    "last_sign_in_at": "2026-09-03T14:16:04.892099Z",
+    "email_confirmed_at": "2026-09-03T14:16:04.881111Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Eviewho Victory Omena ",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "omenavictory74@gmail.com",
+      "email_verified": true,
+      "full_name": "Eviewho Victory Omena ",
+      "nursing_year": "Year 2",
+      "phone": "07031928181",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "81573b97-8a63-485e-99d1-154a40b98807"
+    }
+  },
+  {
+    "id": "a5742ca2-b4ac-471b-a750-3dff69e5467b",
+    "email": "tinap7871@gmail.com",
+    "created_at": "2026-09-03T14:05:44.334502Z",
+    "last_sign_in_at": "2026-09-03T14:05:44.388314Z",
+    "email_confirmed_at": "2026-09-03T14:05:44.377697Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "PETER TINA ",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "tinap7871@gmail.com",
+      "email_verified": true,
+      "full_name": "PETER TINA ",
+      "nursing_year": "Year 2",
+      "phone": "08065702768",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "a5742ca2-b4ac-471b-a750-3dff69e5467b"
+    }
+  },
+  {
+    "id": "108792ab-6583-4949-acd8-1d189fc0093b",
+    "email": "gloryvalentina385@gmail.com",
+    "created_at": "2026-09-03T13:03:59.174237Z",
+    "last_sign_in_at": "2026-09-03T13:03:59.230494Z",
+    "email_confirmed_at": "2026-09-03T13:03:59.221369Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Thompson ",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "gloryvalentina385@gmail.com",
+      "email_verified": true,
+      "full_name": "Thompson ",
+      "nursing_year": "Year 2",
+      "phone": "08120160892",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "108792ab-6583-4949-acd8-1d189fc0093b"
+    }
+  },
+  {
+    "id": "c8e5dde6-8f63-4de5-917d-63b4b3e4b68e",
+    "email": "victoryeruotor991@gmail.com",
+    "created_at": "2026-09-03T12:05:04.751262Z",
+    "last_sign_in_at": "2026-09-03T12:05:04.793131Z",
+    "email_confirmed_at": "2026-09-03T12:05:04.787163Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Victory ",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "victoryeruotor991@gmail.com",
+      "email_verified": true,
+      "full_name": "Victory ",
+      "nursing_year": "Year 2",
+      "phone": "08143000381",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "c8e5dde6-8f63-4de5-917d-63b4b3e4b68e"
+    }
+  },
+  {
+    "id": "b7f32842-4ce8-417e-9f9c-a09d5f1ce0c4",
+    "email": "glorygapteeth@gmail.com",
+    "created_at": "2026-09-03T11:41:38.462958Z",
+    "last_sign_in_at": "2026-09-03T11:41:38.498392Z",
+    "email_confirmed_at": "2026-09-03T11:41:38.492155Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Okike Glory Chigozirim ",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "glorygapteeth@gmail.com",
+      "email_verified": true,
+      "full_name": "Okike Glory Chigozirim ",
+      "nursing_year": "Year 2",
+      "phone": "09030099870",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "b7f32842-4ce8-417e-9f9c-a09d5f1ce0c4"
+    }
+  },
+  {
+    "id": "e80d23c9-0e1c-4574-b3d2-c34fede7de9b",
+    "email": "blankdweb@mark.com",
+    "created_at": "2026-09-03T08:52:23.242002Z",
+    "last_sign_in_at": "2026-10-21T20:04:29.578549Z",
+    "email_confirmed_at": "2026-09-03T08:52:23.292804Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Tega Samson Aghoro",
+    "is_activated": true,
+    "sc_balance": 28,
+    "meta": {
+      "email": "blankdweb@mark.com",
+      "email_verified": true,
+      "full_name": "Tega Samson Aghoro",
+      "nursing_year": "",
+      "phone": "",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "e80d23c9-0e1c-4574-b3d2-c34fede7de9b"
+    }
+  },
+  {
+    "id": "8f6acb30-084e-4bd5-8583-163fac1b0f7c",
+    "email": "vhtyttuggg@gmail.com",
+    "created_at": "2026-09-03T07:26:41.590744Z",
+    "last_sign_in_at": "2026-09-03T07:26:41.636415Z",
+    "email_confirmed_at": "2026-09-03T07:26:41.631767Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Yug",
+    "is_activated": false,
+    "sc_balance": 0,
+    "meta": {
+      "email": "vhtyttuggg@gmail.com",
+      "email_verified": true,
+      "full_name": "Yug",
+      "nursing_year": "",
+      "phone": "09035165036",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "8f6acb30-084e-4bd5-8583-163fac1b0f7c"
+    }
+  },
+  {
+    "id": "a03d64ab-626d-40b6-8fb1-829ae301ccc5",
+    "email": "onyenajufavour772@gmail.com",
+    "created_at": "2026-09-02T10:33:03.967552Z",
+    "last_sign_in_at": "2026-09-02T10:33:04.019722Z",
+    "email_confirmed_at": "2026-09-02T10:33:04.010741Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Onyenaju favour ",
+    "is_activated": false,
+    "sc_balance": 30,
+    "meta": {
+      "email": "onyenajufavour772@gmail.com",
+      "email_verified": true,
+      "full_name": "Onyenaju favour ",
+      "nursing_year": "",
+      "phone": "",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "a03d64ab-626d-40b6-8fb1-829ae301ccc5"
+    }
+  },
+  {
+    "id": "1de0487f-2ec0-4eb8-8262-96f2bee3dea1",
+    "email": "efoleanita929@gmail.com",
+    "created_at": "2026-09-02T08:49:09.323447Z",
+    "last_sign_in_at": "2026-09-10T10:29:29.986509Z",
+    "email_confirmed_at": "2026-09-02T08:49:09.328567Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Efole Anita ",
+    "is_activated": false,
+    "sc_balance": 30,
+    "meta": {
+      "email": "efoleanita929@gmail.com",
+      "email_verified": true,
+      "full_name": "Efole Anita ",
+      "nursing_year": "Year 2",
+      "phone": "",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "1de0487f-2ec0-4eb8-8262-96f2bee3dea1"
+    }
+  },
+  {
+    "id": "dcbca743-0d5f-4ec1-89d9-e4a8dc24a742",
+    "email": "osagielizabeth33@gmail.com",
+    "created_at": "2026-09-02T08:44:42.014102Z",
+    "last_sign_in_at": "2026-09-03T11:14:38.678683Z",
+    "email_confirmed_at": "2026-09-02T08:44:42.043886Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "Osagie Osaheraumwen Elizabeth ",
+    "is_activated": false,
+    "sc_balance": 30,
+    "meta": {
+      "email": "osagielizabeth33@gmail.com",
+      "email_verified": true,
+      "full_name": "Osagie Osaheraumwen Elizabeth ",
+      "nursing_year": "",
+      "phone": "08103343209",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "dcbca743-0d5f-4ec1-89d9-e4a8dc24a742"
+    }
+  },
+  {
+    "id": "af44da2c-3114-40bf-8bfc-758c92481516",
+    "email": "kokorichanyerhovwo430@gmail.com",
+    "created_at": "2026-09-02T05:25:44.704924Z",
+    "last_sign_in_at": "2026-10-13T15:12:39.195878Z",
+    "email_confirmed_at": "2026-09-02T05:25:44.771289Z",
+    "providers": [
+      "email"
+    ],
+    "role": "student",
+    "display_name": "NK",
+    "is_activated": true,
+    "sc_balance": 48,
+    "meta": {
+      "email": "kokorichanyerhovwo430@gmail.com",
+      "email_verified": true,
+      "full_name": "NK",
+      "nursing_year": "Year 2",
+      "phone": "",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "af44da2c-3114-40bf-8bfc-758c92481516"
+    }
+  },
+  {
+    "id": "1de5bb28-85c4-4572-90d1-96040e9e7de3",
+    "email": "blankdweb@gmail.com",
+    "created_at": "2026-08-24T02:06:31.406648Z",
+    "last_sign_in_at": "2026-10-15T18:31:26.299438Z",
+    "email_confirmed_at": "2026-08-24T02:06:31.428795Z",
+    "providers": [
+      "email"
+    ],
+    "role": "admin",
+    "display_name": "Blank Dweb",
+    "is_activated": true,
+    "sc_balance": 1318,
+    "meta": {
+      "email": "blankdweb@gmail.com",
+      "email_verified": true,
+      "full_name": "Robby Black",
+      "nursing_year": "Year 2",
+      "phone": "",
+      "phone_verified": false,
+      "role": "student",
+      "sub": "1de5bb28-85c4-4572-90d1-96040e9e7de3"
+    }
+  },
+  {
+    "id": "4b2db827-146a-4bfb-9a4c-ef698a225bc5",
+    "email": "admin@apexscholars.com",
+    "created_at": "2026-08-23T23:53:02.706191Z",
+    "last_sign_in_at": "2026-08-24T01:23:23.554248Z",
+    "email_confirmed_at": "2026-08-23T23:53:02.709193Z",
+    "providers": [
+      "email"
+    ],
+    "role": "super_admin",
+    "display_name": "Apex Admin",
+    "is_activated": true,
+    "sc_balance": 10372,
+    "meta": {
+      "email_verified": true,
+      "full_name": "Apex Admin",
+      "role": "super_admin"
+    }
+  }
+]

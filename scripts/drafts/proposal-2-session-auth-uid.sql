@@ -1,0 +1,6 @@
+-- DRAFT ONLY - NEEDS REVIEW - DO NOT APPLY
+-- Caller graph incomplete. No JS callers found by grep, but dynamic/runtime callers possible.
+-- Functions: register_session (2 overloads), register_session_soft, revoke_session,
+-- session_is_active, touch_session, list_active_sessions.
+-- Before apply: confirm every caller passes auth.uid() as p_user_id and runs with user JWT.
+-- _has_crown intentionally excluded (community views depend on it).

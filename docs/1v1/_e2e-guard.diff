@@ -1,0 +1,39 @@
+﻿diff --git a/scripts/e2e-arena.mjs b/scripts/e2e-arena.mjs
+index 88a521b..ce41c28 100644
+--- a/scripts/e2e-arena.mjs
++++ b/scripts/e2e-arena.mjs
+@@ -48,6 +48,14 @@ const PROJECT_REF = (URL || '').replace('https://', '').split('.')[0];
+ 
+ const admin = createClient(URL, SERVICE, { auth: { persistSession: false } });
+ 
++// Guard: refuse live project unless explicitly allowed.
++const LIVE_REF = 'urhcvdcpxhxmmnavkcvd';
++if (PROJECT_REF === LIVE_REF && process.env.E2E_ALLOW_LIVE !== '1') {
++  console.error('REFUSING: e2e:arena targets live project ref ' + LIVE_REF + '. Set E2E_ALLOW_LIVE=1 to override intentionally.');
++  process.exit(2);
++}
++
++
+ const results = [];
+ const log = (step, ok, detail = '') => {
+   results.push({ step, ok, detail });
+diff --git a/scripts/e2e-blitz-duel.mjs b/scripts/e2e-blitz-duel.mjs
+index 032b9b2..a70b408 100644
+--- a/scripts/e2e-blitz-duel.mjs
++++ b/scripts/e2e-blitz-duel.mjs
+@@ -58,6 +58,15 @@ const SERVICE = env.SUPABASE_SERVICE_ROLE_KEY;
+ // Pure service-role client (never signs in ΓÇö keeps PostgREST writes RLS-clean).
+ const admin = createClient(URL, SERVICE, { auth: { persistSession: false } });
+ 
++// Guard: refuse live project unless explicitly allowed.
++const LIVE_REF = 'urhcvdcpxhxmmnavkcvd';
++const PROJECT_REF = (URL || '').replace('https://', '').split('.')[0];
++if (PROJECT_REF === LIVE_REF && process.env.E2E_ALLOW_LIVE !== '1') {
++  console.error('REFUSING: e2e:blitz-duel targets live project ref ' + LIVE_REF + '. Set E2E_ALLOW_LIVE=1 to override intentionally.');
++  process.exit(2);
++}
++
++
+ const results = [];
+ const log = (step, ok, detail = '') => {
+   results.push({ step, ok, detail });

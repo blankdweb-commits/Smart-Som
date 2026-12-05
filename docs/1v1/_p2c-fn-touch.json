@@ -1,0 +1,112 @@
+[
+  {
+    "fn": "_arena_board",
+    "args": "p_count integer",
+    "touchesPublicQuestions": true,
+    "touchesBlitz": false,
+    "hasCourseArg": false,
+    "secdef": true,
+    "vol": "v",
+    "owner": "postgres"
+  },
+  {
+    "fn": "_arena_create_match_core",
+    "args": "p_mode text, p_stake integer, p_opponent_id uuid, p_bot text, p_practice boolean",
+    "touchesPublicQuestions": false,
+    "touchesBlitz": false,
+    "hasCourseArg": false,
+    "secdef": true,
+    "vol": "v",
+    "owner": "postgres"
+  },
+  {
+    "fn": "arena_create_match",
+    "args": "p_mode text, p_stake integer, p_opponent_id uuid, p_bot text, p_practice boolean",
+    "touchesPublicQuestions": false,
+    "touchesBlitz": false,
+    "hasCourseArg": false,
+    "secdef": true,
+    "vol": "v",
+    "owner": "postgres"
+  },
+  {
+    "fn": "arena_enqueue",
+    "args": "p_mode text, p_stake integer, p_format text",
+    "touchesPublicQuestions": false,
+    "touchesBlitz": false,
+    "hasCourseArg": false,
+    "secdef": true,
+    "vol": "v",
+    "owner": "postgres"
+  },
+  {
+    "fn": "arena_invite",
+    "args": "p_to_user uuid, p_stake integer",
+    "touchesPublicQuestions": false,
+    "touchesBlitz": false,
+    "hasCourseArg": false,
+    "secdef": true,
+    "vol": "v",
+    "owner": "postgres"
+  },
+  {
+    "fn": "arena_invite_respond",
+    "args": "p_invite_id bigint, p_accept boolean",
+    "touchesPublicQuestions": false,
+    "touchesBlitz": false,
+    "hasCourseArg": false,
+    "secdef": true,
+    "vol": "v",
+    "owner": "postgres"
+  },
+  {
+    "fn": "arena_invites_list",
+    "args": "",
+    "touchesPublicQuestions": false,
+    "touchesBlitz": false,
+    "hasCourseArg": false,
+    "secdef": true,
+    "vol": "v",
+    "owner": "postgres"
+  },
+  {
+    "fn": "arena_answer",
+    "args": "p_match_id uuid, p_question_index integer, p_selected text, p_double boolean, p_skipped boolean",
+    "touchesPublicQuestions": true,
+    "touchesBlitz": false,
+    "hasCourseArg": false,
+    "secdef": true,
+    "vol": "v",
+    "owner": "postgres"
+  },
+  {
+    "fn": "_arena_bot_turn",
+    "args": "p_match_id uuid, p_index integer",
+    "touchesPublicQuestions": true,
+    "touchesBlitz": false,
+    "hasCourseArg": false,
+    "secdef": true,
+    "vol": "v",
+    "owner": "postgres"
+  },
+  {
+    "fn": "submit_competitive_answer",
+    "args": "p_match_id uuid, p_question_index integer, p_selected text, p_double boolean",
+    "touchesPublicQuestions": true,
+    "touchesBlitz": false,
+    "hasCourseArg": false,
+    "secdef": true,
+    "vol": "v",
+    "owner": "postgres"
+  },
+  {
+    "fn": "_cm_serve_questions",
+    "args": "p_ids jsonb",
+    "touchesPublicQuestions": true,
+    "touchesBlitz": false,
+    "hasCourseArg": false,
+    "secdef": true,
+    "vol": "v",
+    "owner": "postgres"
+  }
+]

@@ -1,0 +1,110 @@
+[
+  {
+    "table": "profiles",
+    "count": 57
+  },
+  {
+    "table": "smart_coin_ledger",
+    "count": 0
+  },
+  {
+    "table": "competitive_matches",
+    "count": 0
+  },
+  {
+    "table": "competitive_match_answers",
+    "count": 0
+  },
+  {
+    "table": "duels",
+    "count": 0
+  },
+  {
+    "table": "duel_rounds",
+    "col": "user_id",
+    "error": "column duel_rounds.user_id does not exist",
+    "count": 0
+  },
+  {
+    "table": "arena_queue",
+    "count": 0
+  },
+  {
+    "table": "arena_presence",
+    "count": 0
+  },
+  {
+    "table": "community_posts",
+    "count": 25
+  },
+  {
+    "table": "community_comments",
+    "count": 0
+  },
+  {
+    "table": "community_post_reactions",
+    "count": 1
+  },
+  {
+    "table": "community_reports",
+    "col": "target_user_id",
+    "error": "column community_reports.target_user_id does not exist",
+    "count": 0
+  },
+  {
+    "table": "study_groups",
+    "count": 9
+  },
+  {
+    "table": "study_group_members",
+    "count": 10
+  },
+  {
+    "table": "anonymous_spectators",
+    "count": 2
+  },
+  {
+    "table": "lecture_classrooms",
+    "count": 3
+  },
+  {
+    "table": "lecture_classroom_members",
+    "count": 6
+  },
+  {
+    "table": "lecture_seat_bundles",
+    "count": 0
+  },
+  {
+    "table": "lecture_seat_orders",
+    "count": 0
+  },
+  {
+    "table": "notifications",
+    "count": 0
+  },
+  {
+    "table": "payments",
+    "count": 0
+  },
+  {
+    "table": "wallet_pins",
+    "count": 0
+  },
+  {
+    "table": "push_subscriptions",
+    "count": 0
+  },
+  {
+    "table": "notification_preferences",
+    "count": 0
+  },
+  {
+    "table": "question_attempts",
+    "count": 0
+  },
+  {
+    "table": "user_achievements",
+    "count": 0
+  }
+]

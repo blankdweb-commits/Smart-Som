@@ -40,20 +40,21 @@ for (const k of ['VITE_SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'VITE_SUPABAS
   process.env[k] = process.env[k] || env[k];
 }
 
-const URL = env.VITE_SUPABASE_URL;
-const ANON = env.VITE_SUPABASE_ANON_KEY;
-const SERVICE = env.SUPABASE_SERVICE_ROLE_KEY;
+const LIVE_REF = 'urhcvdcpxhxmmnavkcvd';
+const TEST_REF = ((env.SUPABASE_TEST_URL || '').replace('https://', '').split('.')[0]) || 'nskundmtvfmteuszvfgs';
+const TARGET = (process.env.E2E_TARGET || 'test').toLowerCase();
+if (!['test','live'].includes(TARGET)) { console.error('REFUSING: E2E_TARGET must be test or live, got: ' + TARGET); process.exit(2); }
+if (TARGET === 'live' && process.env.E2E_ALLOW_LIVE !== '1') { console.error('REFUSING: E2E_TARGET=live requires E2E_ALLOW_LIVE=1.'); process.exit(2); }
+const URL = TARGET === 'test' ? env.SUPABASE_TEST_URL : env.VITE_SUPABASE_URL;
+const ANON = TARGET === 'test' ? (env.SUPABASE_TEST_PUBLISHABLE_KEY || env.VITE_SUPABASE_ANON_KEY) : env.VITE_SUPABASE_ANON_KEY;
+const SERVICE = TARGET === 'test' ? env.SUPABASE_TEST_SECRET_KEY : env.SUPABASE_SERVICE_ROLE_KEY;
 const MGMT_TOKEN = env.SUPABASE_ACCESS_TOKEN;
 const PROJECT_REF = (URL || '').replace('https://', '').split('.')[0];
+if (TARGET === 'test' && PROJECT_REF !== TEST_REF) { console.error('REFUSING: E2E_TARGET=test resolved to unexpected ref ' + PROJECT_REF.slice(0,4) + '...' + PROJECT_REF.slice(-2)); process.exit(2); }
+if (PROJECT_REF === LIVE_REF && process.env.E2E_ALLOW_LIVE !== '1') { console.error('REFUSING: e2e:arena resolved live project ref ' + LIVE_REF + '. Set E2E_ALLOW_LIVE=1 and E2E_TARGET=live to override intentionally.'); process.exit(2); }
+console.log('E2E_TARGET=' + TARGET + ' ref=' + PROJECT_REF.slice(0,4) + '...' + PROJECT_REF.slice(-2));
 
 const admin = createClient(URL, SERVICE, { auth: { persistSession: false } });
-
-// Guard: refuse live project unless explicitly allowed.
-const LIVE_REF = 'urhcvdcpxhxmmnavkcvd';
-if (PROJECT_REF === LIVE_REF && process.env.E2E_ALLOW_LIVE !== '1') {
-  console.error('REFUSING: e2e:arena targets live project ref ' + LIVE_REF + '. Set E2E_ALLOW_LIVE=1 to override intentionally.');
-  process.exit(2);
-}
 
 
 const results = [];

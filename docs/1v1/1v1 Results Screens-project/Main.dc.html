@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>1v1 Victory</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap">
+<style>
+body{margin:0}
+button{font-family:Inter,system-ui,sans-serif;cursor:pointer}
+@keyframes pn-fall{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(560px) rotate(540deg);opacity:0}}
+@keyframes pn-pop{0%{transform:scale(.55);opacity:0}65%{transform:scale(1.1);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes pn-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes pn-rise{from{transform:translateY(10px);opacity:0}to{transform:translateY(0);opacity:1}}
+@media (prefers-reduced-motion: reduce){.pn-anim{animation:none!important}}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:1260px;box-sizing:border-box;padding:18px 16px 24px;background:#0a1128;color:#eef3ff;font-family:Inter,system-ui,sans-serif;overflow:hidden">
+
+<div aria-hidden="true" style="position:absolute;top:0;left:0;width:100%;height:600px;overflow:hidden;pointer-events:none;z-index:0">
+<sc-for list="{{ confetti }}" as="p" hint-placeholder-count="16">
+<span class="pn-anim" style="{{ p.style }}"></span>
+</sc-for>
+</div>
+
+<div style="position:relative;z-index:1;display:flex;flex-direction:column;gap:14px">
+
+<div style="display:flex;align-items:center;justify-content:space-between">
+<span style="font-size:11px;font-weight:600;letter-spacing:.1em;color:#a3b4d8">1V1 ARENA · RESULT</span>
+<span style="display:inline-flex;align-items:center;height:26px;padding:0 10px;border:1px solid #5cd6ff;border-radius:13px;font-size:11px;font-weight:700;letter-spacing:.06em;color:#5cd6ff">ANATOMY · 1V1 POOL</span>
+</div>
+
+<section aria-label="Result" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:6px;text-align:center">
+<svg class="pn-anim" width="104" height="104" viewBox="0 0 104 104" role="img" aria-label="Victory medal" style="animation:pn-pop .7s ease-out both">
+<circle cx="52" cy="52" r="46" fill="#16244a" stroke="#ffd166" stroke-width="4"></circle>
+<circle cx="52" cy="52" r="36" fill="none" stroke="#3ee6a8" stroke-width="2" stroke-dasharray="4 6"></circle>
+<path d="M52 24l8.6 17.4 19.2 2.8-13.9 13.5 3.3 19.1L52 68l-17.2 9 3.3-19.1L24.2 44.2l19.2-2.8z" fill="#ffd166"></path>
+</svg>
+<h1 style="margin:0;font-family:'Space Grotesk',Inter,sans-serif;font-size:46px;line-height:1;letter-spacing:.04em;font-weight:700;color:#3ee6a8">VICTORY</h1>
+<p style="margin:0;font-size:15px;line-height:1.4">You beat <b>tobi_rn</b> by 5 points</p>
+</section>
+
+<section aria-label="Score" style="display:flex;gap:10px">
+<div style="flex:1;min-width:0;box-sizing:border-box;background:#111c3a;border:2px solid #3ee6a8;border-radius:14px;padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px">
+<span style="font-size:13px;font-weight:600">ada_rn</span>
+<span style="font-size:11px;font-weight:700;letter-spacing:.08em;padding:2px 8px;border-radius:6px;background:#3ee6a8;color:#07101f">WINNER</span>
+<span style="font-family:'Space Grotesk',Inter,sans-serif;font-size:40px;font-weight:700;line-height:1.1">27</span>
+<span style="font-size:11px;font-weight:600;letter-spacing:.1em;color:#a3b4d8">POINTS</span>
+<span style="font-size:12px;line-height:1.4;color:#a3b4d8">31 answered · 27 correct · 4 wrong</span>
+</div>
+<div style="flex:1;min-width:0;box-sizing:border-box;background:#111c3a;border:1px solid #24376b;border-radius:14px;padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px">
+<span style="font-size:13px;font-weight:600">tobi_rn</span>
+<span style="font-size:11px;font-weight:700;letter-spacing:.08em;padding:2px 8px;border-radius:6px;color:#111c3a">·</span>
+<span style="font-family:'Space Grotesk',Inter,sans-serif;font-size:40px;font-weight:700;line-height:1.1">22</span>
+<span style="font-size:11px;font-weight:600;letter-spacing:.1em;color:#a3b4d8">POINTS</span>
+<span style="font-size:12px;line-height:1.4;color:#a3b4d8">30 answered · 22 correct · 8 wrong</span>
+</div>
+</section>
+
+<section aria-label="Rewards" style="display:flex;gap:10px">
+<div class="pn-anim" style="flex:1;box-sizing:border-box;background:#111c3a;border:1px solid #24376b;border-radius:12px;padding:12px 8px;text-align:center;animation:pn-rise .5s .1s ease-out both">
+<div style="font-family:'Space Grotesk',Inter,sans-serif;font-size:26px;font-weight:700;color:#ffd166">+80</div>
+<div style="font-size:11px;font-weight:600;letter-spacing:.08em;color:#a3b4d8">SC WON</div>
+</div>
+<div class="pn-anim" style="flex:1;box-sizing:border-box;background:#111c3a;border:1px solid #24376b;border-radius:12px;padding:12px 8px;text-align:center;animation:pn-rise .5s .25s ease-out both">
+<div style="font-family:'Space Grotesk',Inter,sans-serif;font-size:26px;font-weight:700;color:#5cd6ff">+25</div>
+<div style="font-size:11px;font-weight:600;letter-spacing:.08em;color:#a3b4d8">XP</div>
+</div>
+<div class="pn-anim" style="flex:1;box-sizing:border-box;background:#111c3a;border:1px solid #24376b;border-radius:12px;padding:12px 8px;text-align:center;animation:pn-rise .5s .4s ease-out both">
+<div style="font-family:'Space Grotesk',Inter,sans-serif;font-size:26px;font-weight:700;color:#5cd6ff">+18</div>
+<div style="font-size:11px;font-weight:600;letter-spacing:.08em;color:#a3b4d8">RANK PTS</div>
+</div>
+</section>
+
+<section aria-label="Rank progress" style="background:#111c3a;border:1px solid #24376b;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600">
+<span>Silver II</span>
+<span style="color:#ffd166">Gold I</span>
+</div>
+<div style="height:10px;border-radius:5px;background:#24376b;overflow:hidden">
+<div class="pn-anim" style="width:62%;height:100%;background:#3ee6a8;transform-origin:left;animation:pn-grow 1s .3s ease-out both"></div>
+</div>
+<span style="font-size:12px;color:#a3b4d8">62 / 100 rank pts · 38 to Gold I</span>
+</section>
+
+<section aria-label="Win streak" style="background:#111c3a;border:1px solid #24376b;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+<span style="font-size:11px;font-weight:600;letter-spacing:.1em;color:#a3b4d8">WIN STREAK</span>
+<div style="display:flex;align-items:center;gap:8px">
+<sc-for list="{{ pips }}" as="pip" hint-placeholder-count="5">
+<span style="{{ pip.style }}">{{ pip.n }}</span>
+</sc-for>
+</div>
+<span style="font-size:13px"><b>3 in a row</b> · win 2 more to reach 5</span>
+</section>
+
+<section aria-label="Match stats" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<sc-for list="{{ stats }}" as="s" hint-placeholder-count="4">
+<div style="box-sizing:border-box;background:#111c3a;border:1px solid #24376b;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:2px">
+<span style="font-size:11px;font-weight:600;letter-spacing:.08em;color:#a3b4d8">{{ s.label }}</span>
+<span style="font-family:'Space Grotesk',Inter,sans-serif;font-size:22px;font-weight:700">{{ s.value }}</span>
+<span style="font-size:12px;color:#a3b4d8">{{ s.note }}</span>
+</div>
+</sc-for>
+</section>
+
+<section aria-label="Question pool" style="display:flex;gap:12px;align-items:center;background:#111c3a;border:1px solid #5cd6ff;border-radius:14px;padding:12px 14px">
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" style="flex:none"><circle cx="14" cy="14" r="13" fill="none" stroke="#5cd6ff" stroke-width="2"></circle><path d="M8 14.5l4 4 8-9" fill="none" stroke="#5cd6ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<div style="display:flex;flex-direction:column;gap:2px">
+<span style="font-size:13px;font-weight:600">Questions came from the Anatomy 1v1 pool</span>
+<span style="font-size:12px;line-height:1.4;color:#a3b4d8">All 40 from Anatomy &amp; Physiology · locked when the match started</span>
+</div>
+</section>
+
+<section aria-label="Next" style="display:flex;flex-direction:column;gap:10px;padding-top:4px">
+<button type="button" style="width:100%;height:54px;border:0;border-radius:14px;background:#3ee6a8;color:#07101f;font-size:16px;font-weight:700">Rematch tobi_rn</button>
+<span style="text-align:center;font-size:12px;color:#a3b4d8;margin-top:-4px">Anatomy · same stake · they get a challenge to accept</span>
+<div style="display:flex;gap:10px">
+<button type="button" style="flex:1;height:46px;border:1px solid #3a5290;border-radius:12px;background:#16244a;color:#eef3ff;font-size:13px;font-weight:600">New opponent</button>
+<button type="button" style="flex:1;height:46px;border:1px solid #3a5290;border-radius:12px;background:#16244a;color:#eef3ff;font-size:13px;font-weight:600">Change course</button>
+</div>
+<div style="display:flex;gap:10px">
+<button type="button" style="flex:1;height:46px;border:1px solid #24376b;border-radius:12px;background:transparent;color:#eef3ff;font-size:13px;font-weight:600">Share result</button>
+<button type="button" style="flex:1;height:46px;border:1px solid #24376b;border-radius:12px;background:transparent;color:#eef3ff;font-size:13px;font-weight:600">Review answers</button>
+</div>
+<button type="button" style="height:44px;border:0;background:transparent;color:#a3b4d8;font-size:13px;text-decoration:underline">Back to Arena</button>
+</section>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1260}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const colors = ['#3ee6a8', '#ffd166', '#5cd6ff', '#ff8fb1'];
+    const confetti = Array.from({ length: 16 }, (_, i) => ({
+      style: 'position:absolute;top:-14px;left:' + (((i * 61) % 96) + 2) + '%;width:' + (6 + (i % 3) * 3) + 'px;height:' + (10 + (i % 4) * 3) + 'px;border-radius:2px;background:' + colors[i % 4] + ';opacity:0;animation:pn-fall ' + (2.3 + (i % 5) * 0.4) + 's ' + ((i % 6) * 0.1) + 's ease-in both'
+    }));
+    const pips = [1, 2, 3, 4, 5].map((n) => ({
+      n,
+      style: n <= 3
+        ? 'display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:18px;border:2px solid #ffd166;background:#ffd166;color:#07101f;font-size:13px;font-weight:700'
+        : 'display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:18px;border:2px solid #3a5290;background:transparent;color:#a3b4d8;font-size:13px;font-weight:700'
+    }));
+    const stats = [
+      { label: 'ACCURACY', value: '87%', note: '27 of 31 correct' },
+      { label: 'AVG ANSWER TIME', value: '3.4s', note: 'per question' },
+      { label: 'FASTEST CORRECT', value: '1.2s', note: 'question 14' },
+      { label: 'BEST RUN', value: '9', note: 'correct in a row' }
+    ];
+    return { confetti, pips, stats };
+  }
+}
+</script>
+</body>
+</html>

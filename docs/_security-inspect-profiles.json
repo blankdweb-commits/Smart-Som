@@ -1,0 +1,2400 @@
+{
+  "profile_cols": {
+    "ok": true,
+    "status": 201,
+    "body": [
+      {
+        "column_name": "id",
+        "data_type": "uuid",
+        "is_nullable": "NO",
+        "column_default": null
+      },
+      {
+        "column_name": "full_name",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "column_name": "email",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "column_name": "phone",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "column_name": "department",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "column_name": "level",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "column_name": "streak",
+        "data_type": "integer",
+        "is_nullable": "YES",
+        "column_default": "0"
+      },
+      {
+        "column_name": "cards_studied",
+        "data_type": "integer",
+        "is_nullable": "YES",
+        "column_default": "0"
+      },
+      {
+        "column_name": "quiz_streak",
+        "data_type": "integer",
+        "is_nullable": "YES",
+        "column_default": "0"
+      },
+      {
+        "column_name": "max_quiz_streak",
+        "data_type": "integer",
+        "is_nullable": "YES",
+        "column_default": "0"
+      },
+      {
+        "column_name": "milestone",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "column_default": "'Clinical Beginner'::text"
+      },
+      {
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "YES",
+        "column_default": "timezone('utc'::text, now())"
+      },
+      {
+        "column_name": "matric_number",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "column_default": "''::text"
+      },
+      {
+        "column_name": "is_activated",
+        "data_type": "boolean",
+        "is_nullable": "NO",
+        "column_default": "false"
+      },
+      {
+        "column_name": "role",
+        "data_type": "text",
+        "is_nullable": "NO",
+        "column_default": "'student'::text"
+      },
+      {
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "NO",
+        "column_default": "now()"
+      },
+      {
+        "column_name": "last_active_date",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "column_name": "smart_coins",
+        "data_type": "integer",
+        "is_nullable": "NO",
+        "column_default": "0"
+      },
+      {
+        "column_name": "sc_last_payout",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "column_name": "sc_last_fail_date",
+        "data_type": "date",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "column_name": "flashcard_access",
+        "data_type": "boolean",
+        "is_nullable": "NO",
+        "column_default": "false"
+      },
+      {
+        "column_name": "flashcard_granted_by",
+        "data_type": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "column_name": "flashcard_granted_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "column_name": "flashcard_revoked_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "column_name": "is_online",
+        "data_type": "boolean",
+        "is_nullable": "NO",
+        "column_default": "false"
+      },
+      {
+        "column_name": "last_seen_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "column_name": "identity_name",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "column_name": "community_banned_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "column_name": "referral_code",
+        "data_type": "text",
+        "is_nullable": "YES",
+        "column_default": null
+      },
+      {
+        "column_name": "referrer_id",
+        "data_type": "uuid",
+        "is_nullable": "YES",
+        "column_default": null
+      }
+    ]
+  },
+  "profile_grants": {
+    "ok": true,
+    "status": 201,
+    "body": [
+      {
+        "grantee": "anon",
+        "privilege_type": "INSERT",
+        "column_name": "cards_studied"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "INSERT",
+        "column_name": "community_banned_at"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "INSERT",
+        "column_name": "created_at"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "INSERT",
+        "column_name": "department"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "INSERT",
+        "column_name": "email"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "INSERT",
+        "column_name": "flashcard_access"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "INSERT",
+        "column_name": "flashcard_granted_at"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "INSERT",
+        "column_name": "flashcard_granted_by"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "INSERT",
+        "column_name": "flashcard_revoked_at"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "INSERT",
+        "column_name": "full_name"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "INSERT",
+        "column_name": "id"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "INSERT",
+        "column_name": "identity_name"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "INSERT",
+        "column_name": "is_activated"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "INSERT",
+        "column_name": "is_online"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "INSERT",
+        "column_name": "last_active_date"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "INSERT",
+        "column_name": "last_seen_at"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "INSERT",
+        "column_name": "level"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "INSERT",
+        "column_name": "matric_number"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "INSERT",
+        "column_name": "max_quiz_streak"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "INSERT",
+        "column_name": "milestone"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "INSERT",
+        "column_name": "phone"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "INSERT",
+        "column_name": "quiz_streak"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "INSERT",
+        "column_name": "referral_code"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "INSERT",
+        "column_name": "referrer_id"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "INSERT",
+        "column_name": "role"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "INSERT",
+        "column_name": "sc_last_fail_date"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "INSERT",
+        "column_name": "sc_last_payout"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "INSERT",
+        "column_name": "smart_coins"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "INSERT",
+        "column_name": "streak"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "INSERT",
+        "column_name": "updated_at"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "REFERENCES",
+        "column_name": "cards_studied"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "REFERENCES",
+        "column_name": "community_banned_at"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "REFERENCES",
+        "column_name": "created_at"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "REFERENCES",
+        "column_name": "department"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "REFERENCES",
+        "column_name": "email"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "REFERENCES",
+        "column_name": "flashcard_access"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "REFERENCES",
+        "column_name": "flashcard_granted_at"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "REFERENCES",
+        "column_name": "flashcard_granted_by"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "REFERENCES",
+        "column_name": "flashcard_revoked_at"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "REFERENCES",
+        "column_name": "full_name"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "REFERENCES",
+        "column_name": "id"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "REFERENCES",
+        "column_name": "identity_name"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "REFERENCES",
+        "column_name": "is_activated"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "REFERENCES",
+        "column_name": "is_online"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "REFERENCES",
+        "column_name": "last_active_date"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "REFERENCES",
+        "column_name": "last_seen_at"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "REFERENCES",
+        "column_name": "level"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "REFERENCES",
+        "column_name": "matric_number"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "REFERENCES",
+        "column_name": "max_quiz_streak"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "REFERENCES",
+        "column_name": "milestone"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "REFERENCES",
+        "column_name": "phone"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "REFERENCES",
+        "column_name": "quiz_streak"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "REFERENCES",
+        "column_name": "referral_code"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "REFERENCES",
+        "column_name": "referrer_id"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "REFERENCES",
+        "column_name": "role"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "REFERENCES",
+        "column_name": "sc_last_fail_date"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "REFERENCES",
+        "column_name": "sc_last_payout"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "REFERENCES",
+        "column_name": "smart_coins"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "REFERENCES",
+        "column_name": "streak"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "REFERENCES",
+        "column_name": "updated_at"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "SELECT",
+        "column_name": "cards_studied"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "SELECT",
+        "column_name": "community_banned_at"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "SELECT",
+        "column_name": "created_at"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "SELECT",
+        "column_name": "department"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "SELECT",
+        "column_name": "email"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "SELECT",
+        "column_name": "flashcard_access"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "SELECT",
+        "column_name": "flashcard_granted_at"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "SELECT",
+        "column_name": "flashcard_granted_by"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "SELECT",
+        "column_name": "flashcard_revoked_at"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "SELECT",
+        "column_name": "full_name"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "SELECT",
+        "column_name": "id"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "SELECT",
+        "column_name": "identity_name"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "SELECT",
+        "column_name": "is_activated"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "SELECT",
+        "column_name": "is_online"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "SELECT",
+        "column_name": "last_active_date"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "SELECT",
+        "column_name": "last_seen_at"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "SELECT",
+        "column_name": "level"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "SELECT",
+        "column_name": "matric_number"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "SELECT",
+        "column_name": "max_quiz_streak"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "SELECT",
+        "column_name": "milestone"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "SELECT",
+        "column_name": "phone"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "SELECT",
+        "column_name": "quiz_streak"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "SELECT",
+        "column_name": "referral_code"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "SELECT",
+        "column_name": "referrer_id"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "SELECT",
+        "column_name": "role"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "SELECT",
+        "column_name": "sc_last_fail_date"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "SELECT",
+        "column_name": "sc_last_payout"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "SELECT",
+        "column_name": "smart_coins"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "SELECT",
+        "column_name": "streak"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "SELECT",
+        "column_name": "updated_at"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "INSERT",
+        "column_name": "cards_studied"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "INSERT",
+        "column_name": "community_banned_at"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "INSERT",
+        "column_name": "created_at"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "INSERT",
+        "column_name": "department"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "INSERT",
+        "column_name": "email"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "INSERT",
+        "column_name": "flashcard_access"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "INSERT",
+        "column_name": "flashcard_granted_at"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "INSERT",
+        "column_name": "flashcard_granted_by"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "INSERT",
+        "column_name": "flashcard_revoked_at"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "INSERT",
+        "column_name": "full_name"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "INSERT",
+        "column_name": "id"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "INSERT",
+        "column_name": "identity_name"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "INSERT",
+        "column_name": "is_activated"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "INSERT",
+        "column_name": "is_online"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "INSERT",
+        "column_name": "last_active_date"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "INSERT",
+        "column_name": "last_seen_at"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "INSERT",
+        "column_name": "level"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "INSERT",
+        "column_name": "matric_number"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "INSERT",
+        "column_name": "max_quiz_streak"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "INSERT",
+        "column_name": "milestone"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "INSERT",
+        "column_name": "phone"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "INSERT",
+        "column_name": "quiz_streak"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "INSERT",
+        "column_name": "referral_code"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "INSERT",
+        "column_name": "referrer_id"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "INSERT",
+        "column_name": "role"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "INSERT",
+        "column_name": "sc_last_fail_date"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "INSERT",
+        "column_name": "sc_last_payout"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "INSERT",
+        "column_name": "smart_coins"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "INSERT",
+        "column_name": "streak"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "INSERT",
+        "column_name": "updated_at"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES",
+        "column_name": "cards_studied"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES",
+        "column_name": "community_banned_at"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES",
+        "column_name": "created_at"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES",
+        "column_name": "department"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES",
+        "column_name": "email"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES",
+        "column_name": "flashcard_access"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES",
+        "column_name": "flashcard_granted_at"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES",
+        "column_name": "flashcard_granted_by"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES",
+        "column_name": "flashcard_revoked_at"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES",
+        "column_name": "full_name"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES",
+        "column_name": "id"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES",
+        "column_name": "identity_name"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES",
+        "column_name": "is_activated"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES",
+        "column_name": "is_online"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES",
+        "column_name": "last_active_date"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES",
+        "column_name": "last_seen_at"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES",
+        "column_name": "level"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES",
+        "column_name": "matric_number"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES",
+        "column_name": "max_quiz_streak"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES",
+        "column_name": "milestone"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES",
+        "column_name": "phone"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES",
+        "column_name": "quiz_streak"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES",
+        "column_name": "referral_code"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES",
+        "column_name": "referrer_id"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES",
+        "column_name": "role"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES",
+        "column_name": "sc_last_fail_date"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES",
+        "column_name": "sc_last_payout"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES",
+        "column_name": "smart_coins"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES",
+        "column_name": "streak"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES",
+        "column_name": "updated_at"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "SELECT",
+        "column_name": "cards_studied"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "SELECT",
+        "column_name": "community_banned_at"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "SELECT",
+        "column_name": "created_at"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "SELECT",
+        "column_name": "department"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "SELECT",
+        "column_name": "email"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "SELECT",
+        "column_name": "flashcard_access"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "SELECT",
+        "column_name": "flashcard_granted_at"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "SELECT",
+        "column_name": "flashcard_granted_by"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "SELECT",
+        "column_name": "flashcard_revoked_at"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "SELECT",
+        "column_name": "full_name"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "SELECT",
+        "column_name": "id"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "SELECT",
+        "column_name": "identity_name"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "SELECT",
+        "column_name": "is_activated"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "SELECT",
+        "column_name": "is_online"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "SELECT",
+        "column_name": "last_active_date"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "SELECT",
+        "column_name": "last_seen_at"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "SELECT",
+        "column_name": "level"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "SELECT",
+        "column_name": "matric_number"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "SELECT",
+        "column_name": "max_quiz_streak"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "SELECT",
+        "column_name": "milestone"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "SELECT",
+        "column_name": "phone"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "SELECT",
+        "column_name": "quiz_streak"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "SELECT",
+        "column_name": "referral_code"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "SELECT",
+        "column_name": "referrer_id"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "SELECT",
+        "column_name": "role"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "SELECT",
+        "column_name": "sc_last_fail_date"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "SELECT",
+        "column_name": "sc_last_payout"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "SELECT",
+        "column_name": "smart_coins"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "SELECT",
+        "column_name": "streak"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "SELECT",
+        "column_name": "updated_at"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "UPDATE",
+        "column_name": "cards_studied"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "UPDATE",
+        "column_name": "department"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "UPDATE",
+        "column_name": "email"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "UPDATE",
+        "column_name": "full_name"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "UPDATE",
+        "column_name": "identity_name"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "UPDATE",
+        "column_name": "last_active_date"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "UPDATE",
+        "column_name": "level"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "UPDATE",
+        "column_name": "matric_number"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "UPDATE",
+        "column_name": "max_quiz_streak"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "UPDATE",
+        "column_name": "milestone"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "UPDATE",
+        "column_name": "phone"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "UPDATE",
+        "column_name": "quiz_streak"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "UPDATE",
+        "column_name": "streak"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "INSERT",
+        "column_name": "cards_studied"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "INSERT",
+        "column_name": "community_banned_at"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "INSERT",
+        "column_name": "created_at"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "INSERT",
+        "column_name": "department"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "INSERT",
+        "column_name": "email"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "INSERT",
+        "column_name": "flashcard_access"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "INSERT",
+        "column_name": "flashcard_granted_at"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "INSERT",
+        "column_name": "flashcard_granted_by"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "INSERT",
+        "column_name": "flashcard_revoked_at"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "INSERT",
+        "column_name": "full_name"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "INSERT",
+        "column_name": "id"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "INSERT",
+        "column_name": "identity_name"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "INSERT",
+        "column_name": "is_activated"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "INSERT",
+        "column_name": "is_online"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "INSERT",
+        "column_name": "last_active_date"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "INSERT",
+        "column_name": "last_seen_at"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "INSERT",
+        "column_name": "level"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "INSERT",
+        "column_name": "matric_number"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "INSERT",
+        "column_name": "max_quiz_streak"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "INSERT",
+        "column_name": "milestone"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "INSERT",
+        "column_name": "phone"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "INSERT",
+        "column_name": "quiz_streak"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "INSERT",
+        "column_name": "referral_code"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "INSERT",
+        "column_name": "referrer_id"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "INSERT",
+        "column_name": "role"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "INSERT",
+        "column_name": "sc_last_fail_date"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "INSERT",
+        "column_name": "sc_last_payout"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "INSERT",
+        "column_name": "smart_coins"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "INSERT",
+        "column_name": "streak"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "INSERT",
+        "column_name": "updated_at"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES",
+        "column_name": "cards_studied"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES",
+        "column_name": "community_banned_at"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES",
+        "column_name": "created_at"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES",
+        "column_name": "department"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES",
+        "column_name": "email"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES",
+        "column_name": "flashcard_access"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES",
+        "column_name": "flashcard_granted_at"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES",
+        "column_name": "flashcard_granted_by"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES",
+        "column_name": "flashcard_revoked_at"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES",
+        "column_name": "full_name"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES",
+        "column_name": "id"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES",
+        "column_name": "identity_name"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES",
+        "column_name": "is_activated"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES",
+        "column_name": "is_online"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES",
+        "column_name": "last_active_date"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES",
+        "column_name": "last_seen_at"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES",
+        "column_name": "level"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES",
+        "column_name": "matric_number"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES",
+        "column_name": "max_quiz_streak"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES",
+        "column_name": "milestone"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES",
+        "column_name": "phone"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES",
+        "column_name": "quiz_streak"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES",
+        "column_name": "referral_code"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES",
+        "column_name": "referrer_id"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES",
+        "column_name": "role"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES",
+        "column_name": "sc_last_fail_date"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES",
+        "column_name": "sc_last_payout"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES",
+        "column_name": "smart_coins"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES",
+        "column_name": "streak"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES",
+        "column_name": "updated_at"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "SELECT",
+        "column_name": "cards_studied"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "SELECT",
+        "column_name": "community_banned_at"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "SELECT",
+        "column_name": "created_at"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "SELECT",
+        "column_name": "department"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "SELECT",
+        "column_name": "email"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "SELECT",
+        "column_name": "flashcard_access"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "SELECT",
+        "column_name": "flashcard_granted_at"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "SELECT",
+        "column_name": "flashcard_granted_by"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "SELECT",
+        "column_name": "flashcard_revoked_at"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "SELECT",
+        "column_name": "full_name"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "SELECT",
+        "column_name": "id"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "SELECT",
+        "column_name": "identity_name"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "SELECT",
+        "column_name": "is_activated"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "SELECT",
+        "column_name": "is_online"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "SELECT",
+        "column_name": "last_active_date"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "SELECT",
+        "column_name": "last_seen_at"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "SELECT",
+        "column_name": "level"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "SELECT",
+        "column_name": "matric_number"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "SELECT",
+        "column_name": "max_quiz_streak"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "SELECT",
+        "column_name": "milestone"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "SELECT",
+        "column_name": "phone"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "SELECT",
+        "column_name": "quiz_streak"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "SELECT",
+        "column_name": "referral_code"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "SELECT",
+        "column_name": "referrer_id"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "SELECT",
+        "column_name": "role"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "SELECT",
+        "column_name": "sc_last_fail_date"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "SELECT",
+        "column_name": "sc_last_payout"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "SELECT",
+        "column_name": "smart_coins"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "SELECT",
+        "column_name": "streak"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "SELECT",
+        "column_name": "updated_at"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "UPDATE",
+        "column_name": "cards_studied"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "UPDATE",
+        "column_name": "community_banned_at"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "UPDATE",
+        "column_name": "created_at"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "UPDATE",
+        "column_name": "department"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "UPDATE",
+        "column_name": "email"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "UPDATE",
+        "column_name": "flashcard_access"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "UPDATE",
+        "column_name": "flashcard_granted_at"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "UPDATE",
+        "column_name": "flashcard_granted_by"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "UPDATE",
+        "column_name": "flashcard_revoked_at"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "UPDATE",
+        "column_name": "full_name"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "UPDATE",
+        "column_name": "id"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "UPDATE",
+        "column_name": "identity_name"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "UPDATE",
+        "column_name": "is_activated"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "UPDATE",
+        "column_name": "is_online"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "UPDATE",
+        "column_name": "last_active_date"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "UPDATE",
+        "column_name": "last_seen_at"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "UPDATE",
+        "column_name": "level"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "UPDATE",
+        "column_name": "matric_number"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "UPDATE",
+        "column_name": "max_quiz_streak"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "UPDATE",
+        "column_name": "milestone"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "UPDATE",
+        "column_name": "phone"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "UPDATE",
+        "column_name": "quiz_streak"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "UPDATE",
+        "column_name": "referral_code"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "UPDATE",
+        "column_name": "referrer_id"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "UPDATE",
+        "column_name": "role"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "UPDATE",
+        "column_name": "sc_last_fail_date"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "UPDATE",
+        "column_name": "sc_last_payout"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "UPDATE",
+        "column_name": "smart_coins"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "UPDATE",
+        "column_name": "streak"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "UPDATE",
+        "column_name": "updated_at"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "INSERT",
+        "column_name": "cards_studied"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "INSERT",
+        "column_name": "community_banned_at"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "INSERT",
+        "column_name": "created_at"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "INSERT",
+        "column_name": "department"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "INSERT",
+        "column_name": "email"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "INSERT",
+        "column_name": "flashcard_access"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "INSERT",
+        "column_name": "flashcard_granted_at"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "INSERT",
+        "column_name": "flashcard_granted_by"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "INSERT",
+        "column_name": "flashcard_revoked_at"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "INSERT",
+        "column_name": "full_name"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "INSERT",
+        "column_name": "id"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "INSERT",
+        "column_name": "identity_name"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "INSERT",
+        "column_name": "is_activated"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "INSERT",
+        "column_name": "is_online"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "INSERT",
+        "column_name": "last_active_date"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "INSERT",
+        "column_name": "last_seen_at"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "INSERT",
+        "column_name": "level"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "INSERT",
+        "column_name": "matric_number"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "INSERT",
+        "column_name": "max_quiz_streak"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "INSERT",
+        "column_name": "milestone"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "INSERT",
+        "column_name": "phone"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "INSERT",
+        "column_name": "quiz_streak"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "INSERT",
+        "column_name": "referral_code"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "INSERT",
+        "column_name": "referrer_id"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "INSERT",
+        "column_name": "role"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "INSERT",
+        "column_name": "sc_last_fail_date"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "INSERT",
+        "column_name": "sc_last_payout"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "INSERT",
+        "column_name": "smart_coins"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "INSERT",
+        "column_name": "streak"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "INSERT",
+        "column_name": "updated_at"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES",
+        "column_name": "cards_studied"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES",
+        "column_name": "community_banned_at"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES",
+        "column_name": "created_at"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES",
+        "column_name": "department"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES",
+        "column_name": "email"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES",
+        "column_name": "flashcard_access"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES",
+        "column_name": "flashcard_granted_at"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES",
+        "column_name": "flashcard_granted_by"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES",
+        "column_name": "flashcard_revoked_at"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES",
+        "column_name": "full_name"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES",
+        "column_name": "id"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES",
+        "column_name": "identity_name"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES",
+        "column_name": "is_activated"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES",
+        "column_name": "is_online"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES",
+        "column_name": "last_active_date"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES",
+        "column_name": "last_seen_at"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES",
+        "column_name": "level"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES",
+        "column_name": "matric_number"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES",
+        "column_name": "max_quiz_streak"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES",
+        "column_name": "milestone"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES",
+        "column_name": "phone"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES",
+        "column_name": "quiz_streak"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES",
+        "column_name": "referral_code"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES",
+        "column_name": "referrer_id"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES",
+        "column_name": "role"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES",
+        "column_name": "sc_last_fail_date"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES",
+        "column_name": "sc_last_payout"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES",
+        "column_name": "smart_coins"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES",
+        "column_name": "streak"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES",
+        "column_name": "updated_at"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "SELECT",
+        "column_name": "cards_studied"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "SELECT",
+        "column_name": "community_banned_at"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "SELECT",
+        "column_name": "created_at"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "SELECT",
+        "column_name": "department"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "SELECT",
+        "column_name": "email"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "SELECT",
+        "column_name": "flashcard_access"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "SELECT",
+        "column_name": "flashcard_granted_at"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "SELECT",
+        "column_name": "flashcard_granted_by"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "SELECT",
+        "column_name": "flashcard_revoked_at"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "SELECT",
+        "column_name": "full_name"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "SELECT",
+        "column_name": "id"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "SELECT",
+        "column_name": "identity_name"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "SELECT",
+        "column_name": "is_activated"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "SELECT",
+        "column_name": "is_online"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "SELECT",
+        "column_name": "last_active_date"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "SELECT",
+        "column_name": "last_seen_at"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "SELECT",
+        "column_name": "level"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "SELECT",
+        "column_name": "matric_number"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "SELECT",
+        "column_name": "max_quiz_streak"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "SELECT",
+        "column_name": "milestone"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "SELECT",
+        "column_name": "phone"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "SELECT",
+        "column_name": "quiz_streak"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "SELECT",
+        "column_name": "referral_code"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "SELECT",
+        "column_name": "referrer_id"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "SELECT",
+        "column_name": "role"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "SELECT",
+        "column_name": "sc_last_fail_date"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "SELECT",
+        "column_name": "sc_last_payout"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "SELECT",
+        "column_name": "smart_coins"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "SELECT",
+        "column_name": "streak"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "SELECT",
+        "column_name": "updated_at"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "UPDATE",
+        "column_name": "cards_studied"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "UPDATE",
+        "column_name": "community_banned_at"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "UPDATE",
+        "column_name": "created_at"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "UPDATE",
+        "column_name": "department"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "UPDATE",
+        "column_name": "email"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "UPDATE",
+        "column_name": "flashcard_access"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "UPDATE",
+        "column_name": "flashcard_granted_at"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "UPDATE",
+        "column_name": "flashcard_granted_by"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "UPDATE",
+        "column_name": "flashcard_revoked_at"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "UPDATE",
+        "column_name": "full_name"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "UPDATE",
+        "column_name": "id"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "UPDATE",
+        "column_name": "identity_name"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "UPDATE",
+        "column_name": "is_activated"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "UPDATE",
+        "column_name": "is_online"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "UPDATE",
+        "column_name": "last_active_date"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "UPDATE",
+        "column_name": "last_seen_at"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "UPDATE",
+        "column_name": "level"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "UPDATE",
+        "column_name": "matric_number"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "UPDATE",
+        "column_name": "max_quiz_streak"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "UPDATE",
+        "column_name": "milestone"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "UPDATE",
+        "column_name": "phone"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "UPDATE",
+        "column_name": "quiz_streak"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "UPDATE",
+        "column_name": "referral_code"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "UPDATE",
+        "column_name": "referrer_id"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "UPDATE",
+        "column_name": "role"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "UPDATE",
+        "column_name": "sc_last_fail_date"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "UPDATE",
+        "column_name": "sc_last_payout"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "UPDATE",
+        "column_name": "smart_coins"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "UPDATE",
+        "column_name": "streak"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "UPDATE",
+        "column_name": "updated_at"
+      }
+    ]
+  },
+  "profiles_rls": {
+    "ok": true,
+    "status": 201,
+    "body": [
+      {
+        "policyname": "profiles_admin_read_all",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "SELECT",
+        "qual": "is_admin()",
+        "with_check": null
+      },
+      {
+        "policyname": "profiles_select_own",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "SELECT",
+        "qual": "(auth.uid() = id)",
+        "with_check": null
+      },
+      {
+        "policyname": "profiles_update_own",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "UPDATE",
+        "qual": "(auth.uid() = id)",
+        "with_check": "((auth.uid() = id) AND (role = my_role()))"
+      }
+    ]
+  },
+  "dep_objects": {
+    "ok": true,
+    "status": 201,
+    "body": [
+      {
+        "dependent_schema": "public",
+        "dependent_view": "community_feed",
+        "relkind": "v"
+      }
+    ]
+  }
+}

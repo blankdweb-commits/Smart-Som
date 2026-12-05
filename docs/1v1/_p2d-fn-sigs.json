@@ -1,0 +1,30 @@
+[
+  {
+    "proname": "_arena_bot_turn",
+    "args": "p_match_id uuid, p_index integer"
+  },
+  {
+    "proname": "_arena_expire_invites",
+    "args": ""
+  },
+  {
+    "proname": "_cm_serve_questions",
+    "args": "p_ids jsonb"
+  },
+  {
+    "proname": "arena_answer",
+    "args": "p_match_id uuid, p_question_index integer, p_selected text, p_double boolean, p_skipped boolean"
+  },
+  {
+    "proname": "arena_invite_cancel",
+    "args": "p_invite_id bigint"
+  },
+  {
+    "proname": "arena_invite_ready",
+    "args": "p_invite_id bigint"
+  },
+  {
+    "proname": "submit_competitive_answer",
+    "args": "p_match_id uuid, p_question_index integer, p_selected text, p_double boolean"
+  }
+]

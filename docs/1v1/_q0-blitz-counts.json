@@ -1,0 +1,21 @@
+{
+  "counts": [
+    {
+      "subject": "Anatomy & Physiology",
+      "n": 1000
+    },
+    {
+      "subject": "Foundation of Nursing",
+      "n": 500
+    },
+    {
+      "subject": "Medical-Surgical Nursing",
+      "n": 500
+    }
+  ],
+  "total": [
+    {
+      "n": 2000
+    }
+  ]
+}

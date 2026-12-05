@@ -1,0 +1,53 @@
+{
+  "shares_policies": {
+    "ok": true,
+    "status": 201,
+    "body": [
+      {
+        "policyname": "Users can share posts",
+        "cmd": "INSERT",
+        "roles": "{authenticated}",
+        "qual": null,
+        "with_check": "(auth.uid() = user_id)"
+      },
+      {
+        "policyname": "Users can view post shares",
+        "cmd": "SELECT",
+        "roles": "{authenticated}",
+        "qual": "true",
+        "with_check": null
+      },
+      {
+        "policyname": "shares_insert_authed",
+        "cmd": "INSERT",
+        "roles": "{public}",
+        "qual": null,
+        "with_check": "((auth.uid() = user_id) AND (auth.uid() IS NOT NULL))"
+      }
+    ]
+  },
+  "shares_rls": {
+    "ok": true,
+    "status": 201,
+    "body": [
+      {
+        "relrowsecurity": true,
+        "relforcerowsecurity": false
+      }
+    ]
+  },
+  "anon_shares": {
+    "ok": true,
+    "status": 201,
+    "body": [
+      {
+        "count": 0
+      }
+    ]
+  },
+  "feed_anon_now": {
+    "ok": true,
+    "status": 201,
+    "body": []
+  }
+}

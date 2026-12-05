@@ -1,0 +1,75 @@
+{
+  "sample": [
+    {
+      "id": "2f8b1f9c5d0374bb3bec5affbed5904fd2cc26e09c02864309424d98eba49e22",
+      "subject": "Foundation of Nursing",
+      "stem": "A nurse removes the needle after a radial arterial blood gas on a client taking ",
+      "correct_answer": "C",
+      "has_exp": true,
+      "options": {
+        "A": "1 minute",
+        "B": "2 minutes",
+        "C": "At least 10 minutes",
+        "D": "5 minutes"
+      },
+      "difficulty": "Hard",
+      "created_at": "2026-10-19 17:33:27.960853+00"
+    },
+    {
+      "id": "b4f35312f078363e4f76a10530599c31a31db3d5f1dadcb2702c2e7378a205e2",
+      "subject": "Foundation of Nursing",
+      "stem": "A client with angina teaches back instructions for sublingual nitroglycerin. Whi",
+      "correct_answer": "D",
+      "has_exp": true,
+      "options": {
+        "A": "I will take up to 3 tablets over 30 minutes before I decide whether to call 911 today",
+        "B": "I will keep the tablets in a weekly pill organizer for easy access each day",
+        "C": "I will swallow the tablet with a full glass of water so that it works quickly",
+        "D": "If pain persists 5 minutes after the first tablet, I will call emergency services"
+      },
+      "difficulty": "Hard",
+      "created_at": "2026-10-19 17:33:27.960853+00"
+    },
+    {
+      "id": "43ef911a06dc35ba1769af474e01a73ad9961e61d1bbb9b34dc0d44cbb857dc6",
+      "subject": "Foundation of Nursing",
+      "stem": "A client who usually weighs 60 kg has lost 10% of body weight from vomiting and ",
+      "correct_answer": "C",
+      "has_exp": true,
+      "options": {
+        "A": "750 mL/hr",
+        "B": "250 mL/hr",
+        "C": "375 mL/hr",
+        "D": "188 mL/hr"
+      },
+      "difficulty": "Hard",
+      "created_at": "2026-10-19 17:33:27.960853+00"
+    }
+  ],
+  "counts": [
+    {
+      "subject": "Anatomy & Physiology",
+      "n": 1000,
+      "min_created": "2026-10-19 17:33:33.851054+00",
+      "max_created": "2026-10-19 17:33:35.747213+00"
+    },
+    {
+      "subject": "Foundation of Nursing",
+      "n": 500,
+      "min_created": "2026-10-19 17:33:27.960853+00",
+      "max_created": "2026-10-19 17:33:31.40553+00"
+    },
+    {
+      "subject": "Medical-Surgical Nursing",
+      "n": 500,
+      "min_created": "2026-10-19 17:33:32.476858+00",
+      "max_created": "2026-10-19 17:33:33.14435+00"
+    }
+  ],
+  "total": [
+    {
+      "n": 2000,
+      "bytes": 2539520
+    }
+  ]
+}

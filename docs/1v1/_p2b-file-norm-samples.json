@@ -1,0 +1,46 @@
+[
+  {
+    "f": "anat_bank_FINAL_1000_all_hard.json",
+    "n": 1000,
+    "sample": [
+      "a nurse documents a wound on the anterior surface of a patient s left forearm which location does this describe",
+      "during an examination a nurse compares a mark near a patient s elbow with another near the wrist relative to the wrist how is the mark near the elbow described",
+      "a nurse hears a grating sound over the lateral thorax of a patient with sharp pain on deep breathing the sound stops when the patient holds their breath which serous membrane is most likely inflamed",
+      "which component forms the basic structural framework of the cell membrane",
+      "a cell requires large amounts of atp to support its activities which organelle is primarily responsible for producing this energy supply"
+    ]
+  },
+  {
+    "f": "Foundation_Tournament_Pool_500.json",
+    "n": 500,
+    "sample": [
+      "a nurse removes the needle after a radial arterial blood gas on a client taking warfarin how long should firm pressure be applied",
+      "a client with angina teaches back instructions for sublingual nitroglycerin which statement shows correct understanding",
+      "a client who usually weighs 60 kg has lost 10 of body weight from vomiting and diarrhea the provider orders replacement of half the deficit over 8 hours at what rate in ml hr should the pump be set 1 kg is about 1 l",
+      "a client with small cell lung cancer has a sodium of 121 meq l low serum osmolality concentrated urine weight gain without edema headache and mild confusion what should the nurse anticipate",
+      "a nurse has drawn up part of a single dose vial and wants to use the rest for the next client what should the nurse do"
+    ]
+  },
+  {
+    "f": "medsurg_tournament_500.json",
+    "n": 500,
+    "sample": [
+      "the nurse receives report on four clients at the start of the shift which client should the nurse assess first",
+      "a client weighing 82 kg is receiving a heparin infusion at 18 units kg hr from a bag containing 20 000 units in 500 ml the aptt is 112 seconds protocol stop the infusion for 60 minutes then resume at 2 units kg hr lower at what rate should the nurse resume the infusion",
+      "a client with type 1 diabetes is admitted with glucose 540 mg dl ph 7 12 bicarbonate 8 meq l potassium 3 1 meq l deep rapid respirations and urine output 50 ml hr which prescription should the nurse question before implementing",
+      "a client has chest pain the ecg shows st elevation in leads ii iii and avf blood pressure is 88 54 heart rate 58 spo2 95 lung sounds are clear and neck veins are distended sublingual nitroglycerin is prescribed which action should the nurse take",
+      "a client is receiving dopamine 5 mcg kg min and weighs 76 kg the bag contains 400 mg in 250 ml the prescriber increases the dose to 8 mcg kg min what is the new pump rate"
+    ]
+  },
+  {
+    "f": "reproductive_health_500.json",
+    "n": 500,
+    "sample": [
+      "a nurse reviewing a woman s antenatal findings must identify the one that confirms pregnancy with complete certainty which finding carries that level of diagnostic certainty",
+      "during bimanual examination the examiner s fingers nearly meet through a compressible area just above the cervix which sign does this describe and when does it usually appear",
+      "which finding seen on speculum examination reflects increased pelvic vascular congestion and is named as a probable sign of pregnancy",
+      "a nurse palpating the cervix at 6 weeks notes that its consistency has changed from firm like the tip of the nose to pliable what is this probable sign called",
+      "a nurse wants to elicit a probable sign in which a gently tapped uterus sends the fetus floating away and back against the fingers during which gestational window is this most reliably elicited"
+    ]
+  }
+]

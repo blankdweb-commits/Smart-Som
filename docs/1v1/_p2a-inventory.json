@@ -1,0 +1,80 @@
+[
+  {
+    "file": "anat_bank_FINAL_1000_all_hard.json",
+    "size": 1256896,
+    "format": "json",
+    "rows": 1000,
+    "keys": [
+      "id",
+      "course",
+      "topic",
+      "question",
+      "options",
+      "correct_answer",
+      "rationale",
+      "difficulty",
+      "cognitive_level",
+      "tested_concept",
+      "verify_flag"
+    ]
+  },
+  {
+    "file": "Foundation_Tournament_Pool_500.json",
+    "size": 516738,
+    "format": "json",
+    "rows": 500,
+    "keys": [
+      "number",
+      "question",
+      "options",
+      "correct",
+      "correct_text",
+      "explanation",
+      "subject",
+      "topic",
+      "difficulty",
+      "cognitive_level",
+      "category"
+    ]
+  },
+  {
+    "file": "medsurg_tournament_500.json",
+    "size": 504567,
+    "format": "json",
+    "rows": 500,
+    "keys": [
+      "number",
+      "stem",
+      "options",
+      "correct",
+      "rationale",
+      "tag"
+    ]
+  },
+  {
+    "file": "pharmacology_tournament_500.json",
+    "size": 421394,
+    "format": "json",
+    "rows": "PARSE_ERR",
+    "err": "SyntaxError: Unexpected token '\u0000', \"\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\"... is not valid JSON"
+  },
+  {
+    "file": "reproductive_health_500.json",
+    "size": 617813,
+    "format": "json",
+    "rows": 500,
+    "keys": [
+      "id",
+      "course",
+      "topic",
+      "question",
+      "options",
+      "correct_answer",
+      "rationale",
+      "difficulty",
+      "cognitive_level",
+      "tested_concept",
+      "verify_flag"
+    ]
+  }
+]

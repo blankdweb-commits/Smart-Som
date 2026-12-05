@@ -1,0 +1,382 @@
+{
+  "defs": [
+    {
+      "relname": "community_feed",
+      "reloptions": [
+        "security_invoker=true"
+      ],
+      "def": " SELECT p.id,\n    p.author_id,\n    p.content,\n    p.image_url,\n    p.section,\n    p.group_id,\n    p.created_at,\n    p.last_interaction_at,\n    community_post_lives_until(p.*) AS lives_until,\n    cp.display_name,\n    cp.avatar_url,\n    cp.year,\n    ( SELECT count(*)::integer AS count\n           FROM community_post_likes l\n          WHERE l.post_id = p.id) AS like_count,\n    ( SELECT count(*)::integer AS count\n           FROM community_comments c\n          WHERE c.post_id = p.id AND NOT c.is_deleted) AS reply_count,\n    _community_post_share_count(p.id) AS share_count,\n    (EXISTS ( SELECT 1\n           FROM community_post_likes l2\n          WHERE l2.post_id = p.id AND l2.user_id = auth.uid())) AS liked_by_current_user,\n        CASE\n            WHEN now() <= (COALESCE(p.last_interaction_at, p.created_at) + '00:01:50'::interval) THEN 'active'::text\n            ELSE 'cold'::text\n        END AS post_state,\n    COALESCE(cp.has_crown, false) AS has_crown\n   FROM community_posts p\n     LEFT JOIN community_profiles cp ON cp.id = p.author_id\n  WHERE NOT p.is_deleted AND NOT p.is_hidden AND now() <= community_post_lives_until(p.*) AND (p.group_id IS NULL OR NOT (EXISTS ( SELECT 1\n           FROM study_groups ag\n          WHERE ag.id = p.group_id AND ag.type = 'anonymous'::text)));"
+    },
+    {
+      "relname": "community_profiles",
+      "reloptions": [
+        "security_invoker=true"
+      ],
+      "def": " SELECT id,\n    display_name,\n    avatar_url,\n    year,\n    has_crown\n   FROM _community_public_profiles() cp(id, display_name, avatar_url, year, has_crown);"
+    }
+  ],
+  "cols": [
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 1,
+      "column_name": "id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 2,
+      "column_name": "author_id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 3,
+      "column_name": "content",
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 4,
+      "column_name": "image_url",
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 5,
+      "column_name": "section",
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 6,
+      "column_name": "group_id",
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 7,
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 8,
+      "column_name": "last_interaction_at",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 9,
+      "column_name": "lives_until",
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 10,
+      "column_name": "display_name",
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 11,
+      "column_name": "avatar_url",
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 12,
+      "column_name": "year",
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 13,
+      "column_name": "like_count",
+      "data_type": "integer",
+      "udt_name": "int4",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 14,
+      "column_name": "reply_count",
+      "data_type": "integer",
+      "udt_name": "int4",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 15,
+      "column_name": "share_count",
+      "data_type": "integer",
+      "udt_name": "int4",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 16,
+      "column_name": "liked_by_current_user",
+      "data_type": "boolean",
+      "udt_name": "bool",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 17,
+      "column_name": "post_state",
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 18,
+      "column_name": "has_crown",
+      "data_type": "boolean",
+      "udt_name": "bool",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "community_profiles",
+      "ordinal_position": 1,
+      "column_name": "id",
+      "data_type": "uuid",
+      "udt_name": "uuid",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "community_profiles",
+      "ordinal_position": 2,
+      "column_name": "display_name",
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "community_profiles",
+      "ordinal_position": 3,
+      "column_name": "avatar_url",
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "community_profiles",
+      "ordinal_position": 4,
+      "column_name": "year",
+      "data_type": "text",
+      "udt_name": "text",
+      "is_nullable": "YES"
+    },
+    {
+      "table_name": "community_profiles",
+      "ordinal_position": 5,
+      "column_name": "has_crown",
+      "data_type": "boolean",
+      "udt_name": "bool",
+      "is_nullable": "YES"
+    }
+  ],
+  "grants": [
+    {
+      "table_name": "community_feed",
+      "grantee": "anon",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "community_feed",
+      "grantee": "authenticated",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "community_feed",
+      "grantee": "postgres",
+      "privilege_type": "DELETE"
+    },
+    {
+      "table_name": "community_feed",
+      "grantee": "postgres",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "community_feed",
+      "grantee": "postgres",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "table_name": "community_feed",
+      "grantee": "postgres",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "community_feed",
+      "grantee": "postgres",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "table_name": "community_feed",
+      "grantee": "postgres",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "table_name": "community_feed",
+      "grantee": "postgres",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "table_name": "community_feed",
+      "grantee": "service_role",
+      "privilege_type": "DELETE"
+    },
+    {
+      "table_name": "community_feed",
+      "grantee": "service_role",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "community_feed",
+      "grantee": "service_role",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "table_name": "community_feed",
+      "grantee": "service_role",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "community_feed",
+      "grantee": "service_role",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "table_name": "community_feed",
+      "grantee": "service_role",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "table_name": "community_feed",
+      "grantee": "service_role",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "table_name": "community_profiles",
+      "grantee": "anon",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "community_profiles",
+      "grantee": "authenticated",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "community_profiles",
+      "grantee": "postgres",
+      "privilege_type": "DELETE"
+    },
+    {
+      "table_name": "community_profiles",
+      "grantee": "postgres",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "community_profiles",
+      "grantee": "postgres",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "table_name": "community_profiles",
+      "grantee": "postgres",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "community_profiles",
+      "grantee": "postgres",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "table_name": "community_profiles",
+      "grantee": "postgres",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "table_name": "community_profiles",
+      "grantee": "postgres",
+      "privilege_type": "UPDATE"
+    },
+    {
+      "table_name": "community_profiles",
+      "grantee": "service_role",
+      "privilege_type": "DELETE"
+    },
+    {
+      "table_name": "community_profiles",
+      "grantee": "service_role",
+      "privilege_type": "INSERT"
+    },
+    {
+      "table_name": "community_profiles",
+      "grantee": "service_role",
+      "privilege_type": "REFERENCES"
+    },
+    {
+      "table_name": "community_profiles",
+      "grantee": "service_role",
+      "privilege_type": "SELECT"
+    },
+    {
+      "table_name": "community_profiles",
+      "grantee": "service_role",
+      "privilege_type": "TRIGGER"
+    },
+    {
+      "table_name": "community_profiles",
+      "grantee": "service_role",
+      "privilege_type": "TRUNCATE"
+    },
+    {
+      "table_name": "community_profiles",
+      "grantee": "service_role",
+      "privilege_type": "UPDATE"
+    }
+  ],
+  "storage": [
+    {
+      "policyname": "uploads_owner_all",
+      "cmd": "ALL",
+      "roles": "{public}",
+      "qual": "((bucket_id = ANY (ARRAY['uploads'::text, 'receipts'::text, 'disputes-proof'::text])) AND ((auth.uid())::text = (storage.foldername(name))[1]))",
+      "with_check": "((bucket_id = ANY (ARRAY['uploads'::text, 'receipts'::text, 'disputes-proof'::text])) AND ((auth.uid())::text = (storage.foldername(name))[1]))"
+    },
+    {
+      "policyname": "uploads_public_read",
+      "cmd": "SELECT",
+      "roles": "{public}",
+      "qual": "(bucket_id = 'uploads'::text)",
+      "with_check": null
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "invites_cols": [
+    {
+      "column_name": "id",
+      "data_type": "bigint",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "column_name": "from_user",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "column_name": "to_user",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "column_name": "stake",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "column_name": "status",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": "'pending'::text"
+    },
+    {
+      "column_name": "match_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()"
+    },
+    {
+      "column_name": "responded_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "column_name": "pushed_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "column_name": "joined_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null
+    }
+  ],
+  "invite_fns": [
+    {
+      "proname": "_arena_expire_invites",
+      "args": ""
+    },
+    {
+      "proname": "_lecture_invite_code",
+      "args": ""
+    },
+    {
+      "proname": "arena_invite",
+      "args": "p_to_user uuid, p_stake integer"
+    },
+    {
+      "proname": "arena_invite_cancel",
+      "args": "p_invite_id bigint"
+    },
+    {
+      "proname": "arena_invite_ready",
+      "args": "p_invite_id bigint"
+    },
+    {
+      "proname": "arena_invite_respond",
+      "args": "p_invite_id bigint, p_accept boolean"
+    },
+    {
+      "proname": "arena_invites_list",
+      "args": ""
+    },
+    {
+      "proname": "claim_lecture_invite",
+      "args": "p_user uuid, p_code text"
+    },
+    {
+      "proname": "lecture_classroom_invite_open",
+      "args": "p_owner uuid, p_classroom uuid, p_max_uses integer, p_expire_days integer"
+    },
+    {
+      "proname": "lecture_classroom_invite_revoke",
+      "args": "p_owner uuid, p_classroom uuid, p_code text"
+    }
+  ]
+}

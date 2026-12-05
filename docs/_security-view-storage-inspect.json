@@ -1,0 +1,2006 @@
+{
+  "pg_version": {
+    "ok": true,
+    "status": 201,
+    "body": [
+      {
+        "version": "PostgreSQL 17.6 on aarch64-unknown-linux-gnu, compiled by gcc (GCC) 15.2.0, 64-bit",
+        "server_version": "17.6"
+      }
+    ]
+  },
+  "view_defs": {
+    "ok": true,
+    "status": 201,
+    "body": [
+      {
+        "relname": "community_feed",
+        "relkind": "v",
+        "reloptions": null,
+        "def": " SELECT p.id,\n    p.author_id,\n    p.content,\n    p.image_url,\n    p.section,\n    p.group_id,\n    p.created_at,\n    p.last_interaction_at,\n    community_post_lives_until(p.*) AS lives_until,\n    cp.display_name,\n    cp.avatar_url,\n    cp.year,\n    ( SELECT count(*)::integer AS count\n           FROM community_post_likes l\n          WHERE l.post_id = p.id) AS like_count,\n    ( SELECT count(*)::integer AS count\n           FROM community_comments c\n          WHERE c.post_id = p.id AND NOT c.is_deleted) AS reply_count,\n    ( SELECT count(*)::integer AS count\n           FROM community_post_shares s\n          WHERE s.post_id = p.id) AS share_count,\n    (EXISTS ( SELECT 1\n           FROM community_post_likes l2\n          WHERE l2.post_id = p.id AND l2.user_id = auth.uid())) AS liked_by_current_user,\n        CASE\n            WHEN now() <= (COALESCE(p.last_interaction_at, p.created_at) + '00:01:50'::interval) THEN 'active'::text\n            ELSE 'cold'::text\n        END AS post_state,\n    COALESCE(cp.has_crown, false) AS has_crown\n   FROM community_posts p\n     LEFT JOIN community_profiles cp ON cp.id = p.author_id\n  WHERE NOT p.is_deleted AND NOT p.is_hidden AND now() <= community_post_lives_until(p.*) AND (p.group_id IS NULL OR NOT (EXISTS ( SELECT 1\n           FROM study_groups ag\n          WHERE ag.id = p.group_id AND ag.type = 'anonymous'::text)));"
+      },
+      {
+        "relname": "community_profiles",
+        "relkind": "v",
+        "reloptions": null,
+        "def": " SELECT id,\n        CASE\n            WHEN COALESCE(NULLIF(TRIM(BOTH FROM identity_name), ''::text), ''::text) = ''::text THEN 'Scholar'::text\n            ELSE TRIM(BOTH FROM identity_name)\n        END AS display_name,\n    ''::text AS avatar_url,\n        CASE\n            WHEN level ~ '^\\d'::text THEN regexp_replace(level, '[^0-9]'::text, ''::text, 'g'::text)\n            ELSE NULL::text\n        END AS year,\n    _has_crown(id) AS has_crown\n   FROM profiles p;"
+      }
+    ]
+  },
+  "view_columns": {
+    "ok": true,
+    "status": 201,
+    "body": [
+      {
+        "table_name": "community_feed",
+        "ordinal_position": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "community_feed",
+        "ordinal_position": 2,
+        "column_name": "author_id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "community_feed",
+        "ordinal_position": 3,
+        "column_name": "content",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "community_feed",
+        "ordinal_position": 4,
+        "column_name": "image_url",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "community_feed",
+        "ordinal_position": 5,
+        "column_name": "section",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "community_feed",
+        "ordinal_position": 6,
+        "column_name": "group_id",
+        "data_type": "bigint",
+        "udt_name": "int8",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "community_feed",
+        "ordinal_position": 7,
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "community_feed",
+        "ordinal_position": 8,
+        "column_name": "last_interaction_at",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "community_feed",
+        "ordinal_position": 9,
+        "column_name": "lives_until",
+        "data_type": "timestamp with time zone",
+        "udt_name": "timestamptz",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "community_feed",
+        "ordinal_position": 10,
+        "column_name": "display_name",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "community_feed",
+        "ordinal_position": 11,
+        "column_name": "avatar_url",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "community_feed",
+        "ordinal_position": 12,
+        "column_name": "year",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "community_feed",
+        "ordinal_position": 13,
+        "column_name": "like_count",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "community_feed",
+        "ordinal_position": 14,
+        "column_name": "reply_count",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "community_feed",
+        "ordinal_position": 15,
+        "column_name": "share_count",
+        "data_type": "integer",
+        "udt_name": "int4",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "community_feed",
+        "ordinal_position": 16,
+        "column_name": "liked_by_current_user",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "community_feed",
+        "ordinal_position": 17,
+        "column_name": "post_state",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "community_feed",
+        "ordinal_position": 18,
+        "column_name": "has_crown",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "community_profiles",
+        "ordinal_position": 1,
+        "column_name": "id",
+        "data_type": "uuid",
+        "udt_name": "uuid",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "community_profiles",
+        "ordinal_position": 2,
+        "column_name": "display_name",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "community_profiles",
+        "ordinal_position": 3,
+        "column_name": "avatar_url",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "community_profiles",
+        "ordinal_position": 4,
+        "column_name": "year",
+        "data_type": "text",
+        "udt_name": "text",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "community_profiles",
+        "ordinal_position": 5,
+        "column_name": "has_crown",
+        "data_type": "boolean",
+        "udt_name": "bool",
+        "is_nullable": "YES"
+      }
+    ]
+  },
+  "view_deps": {
+    "ok": true,
+    "status": 201,
+    "body": [
+      {
+        "view_name": "community_feed",
+        "dep_schema": "public",
+        "dep_name": "community_comments",
+        "dep_kind": "r"
+      },
+      {
+        "view_name": "community_feed",
+        "dep_schema": "public",
+        "dep_name": "community_post_likes",
+        "dep_kind": "r"
+      },
+      {
+        "view_name": "community_feed",
+        "dep_schema": "public",
+        "dep_name": "community_post_shares",
+        "dep_kind": "r"
+      },
+      {
+        "view_name": "community_feed",
+        "dep_schema": "public",
+        "dep_name": "community_posts",
+        "dep_kind": "r"
+      },
+      {
+        "view_name": "community_feed",
+        "dep_schema": "public",
+        "dep_name": "community_profiles",
+        "dep_kind": "v"
+      },
+      {
+        "view_name": "community_feed",
+        "dep_schema": "public",
+        "dep_name": "study_groups",
+        "dep_kind": "r"
+      },
+      {
+        "view_name": "community_profiles",
+        "dep_schema": "public",
+        "dep_name": "profiles",
+        "dep_kind": "r"
+      }
+    ]
+  },
+  "view_grants": {
+    "ok": true,
+    "status": 201,
+    "body": [
+      {
+        "table_name": "community_feed",
+        "grantee": "anon",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "community_feed",
+        "grantee": "anon",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "community_feed",
+        "grantee": "anon",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "community_feed",
+        "grantee": "anon",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "community_feed",
+        "grantee": "anon",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "community_feed",
+        "grantee": "anon",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "community_feed",
+        "grantee": "anon",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "table_name": "community_feed",
+        "grantee": "authenticated",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "community_feed",
+        "grantee": "authenticated",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "community_feed",
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "community_feed",
+        "grantee": "authenticated",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "community_feed",
+        "grantee": "authenticated",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "community_feed",
+        "grantee": "authenticated",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "community_feed",
+        "grantee": "authenticated",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "table_name": "community_feed",
+        "grantee": "postgres",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "community_feed",
+        "grantee": "postgres",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "community_feed",
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "community_feed",
+        "grantee": "postgres",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "community_feed",
+        "grantee": "postgres",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "community_feed",
+        "grantee": "postgres",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "community_feed",
+        "grantee": "postgres",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "table_name": "community_feed",
+        "grantee": "service_role",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "community_feed",
+        "grantee": "service_role",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "community_feed",
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "community_feed",
+        "grantee": "service_role",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "community_feed",
+        "grantee": "service_role",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "community_feed",
+        "grantee": "service_role",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "community_feed",
+        "grantee": "service_role",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "table_name": "community_profiles",
+        "grantee": "anon",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "community_profiles",
+        "grantee": "anon",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "community_profiles",
+        "grantee": "anon",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "community_profiles",
+        "grantee": "anon",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "community_profiles",
+        "grantee": "anon",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "community_profiles",
+        "grantee": "anon",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "community_profiles",
+        "grantee": "anon",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "table_name": "community_profiles",
+        "grantee": "authenticated",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "community_profiles",
+        "grantee": "authenticated",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "community_profiles",
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "community_profiles",
+        "grantee": "authenticated",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "community_profiles",
+        "grantee": "authenticated",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "community_profiles",
+        "grantee": "authenticated",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "community_profiles",
+        "grantee": "authenticated",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "table_name": "community_profiles",
+        "grantee": "postgres",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "community_profiles",
+        "grantee": "postgres",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "community_profiles",
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "community_profiles",
+        "grantee": "postgres",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "community_profiles",
+        "grantee": "postgres",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "community_profiles",
+        "grantee": "postgres",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "community_profiles",
+        "grantee": "postgres",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "table_name": "community_profiles",
+        "grantee": "service_role",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "community_profiles",
+        "grantee": "service_role",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "community_profiles",
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "community_profiles",
+        "grantee": "service_role",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "community_profiles",
+        "grantee": "service_role",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "community_profiles",
+        "grantee": "service_role",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "community_profiles",
+        "grantee": "service_role",
+        "privilege_type": "UPDATE"
+      }
+    ]
+  },
+  "table_rls": {
+    "ok": true,
+    "status": 201,
+    "body": [
+      {
+        "relname": "community_comments",
+        "relrowsecurity": true,
+        "relforcerowsecurity": false
+      },
+      {
+        "relname": "community_post_likes",
+        "relrowsecurity": true,
+        "relforcerowsecurity": false
+      },
+      {
+        "relname": "community_post_shares",
+        "relrowsecurity": true,
+        "relforcerowsecurity": false
+      },
+      {
+        "relname": "community_posts",
+        "relrowsecurity": true,
+        "relforcerowsecurity": false
+      },
+      {
+        "relname": "community_reports",
+        "relrowsecurity": true,
+        "relforcerowsecurity": false
+      },
+      {
+        "relname": "profiles",
+        "relrowsecurity": true,
+        "relforcerowsecurity": false
+      },
+      {
+        "relname": "study_groups",
+        "relrowsecurity": true,
+        "relforcerowsecurity": false
+      }
+    ]
+  },
+  "table_policies": {
+    "ok": true,
+    "status": 201,
+    "body": [
+      {
+        "tablename": "community_comments",
+        "policyname": "comments_admin_moderate",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "UPDATE",
+        "qual": "is_admin()",
+        "with_check": "is_admin()"
+      },
+      {
+        "tablename": "community_comments",
+        "policyname": "comments_read_gated",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "SELECT",
+        "qual": "((NOT is_deleted) AND (EXISTS ( SELECT 1\n   FROM community_posts p\n  WHERE ((p.id = community_comments.post_id) AND (now() <= community_post_lives_until(p.*)) AND community_post_viewer_allowed(p.group_id)))))",
+        "with_check": null
+      },
+      {
+        "tablename": "community_post_likes",
+        "policyname": "likes_read_gated",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "SELECT",
+        "qual": "((NOT community_post_in_anonymous_room(post_id)) AND ((( SELECT ( SELECT auth.uid() AS uid) AS uid) = user_id) OR (EXISTS ( SELECT 1\n   FROM community_posts p\n  WHERE ((p.id = community_post_likes.post_id) AND (now() <= community_post_lives_until(p.*)) AND community_post_viewer_allowed(p.group_id))))))",
+        "with_check": null
+      },
+      {
+        "tablename": "community_post_shares",
+        "policyname": "Users can share posts",
+        "permissive": "PERMISSIVE",
+        "roles": "{authenticated}",
+        "cmd": "INSERT",
+        "qual": null,
+        "with_check": "(auth.uid() = user_id)"
+      },
+      {
+        "tablename": "community_post_shares",
+        "policyname": "Users can view post shares",
+        "permissive": "PERMISSIVE",
+        "roles": "{authenticated}",
+        "cmd": "SELECT",
+        "qual": "true",
+        "with_check": null
+      },
+      {
+        "tablename": "community_post_shares",
+        "policyname": "shares_insert_authed",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "INSERT",
+        "qual": null,
+        "with_check": "((auth.uid() = user_id) AND (auth.uid() IS NOT NULL))"
+      },
+      {
+        "tablename": "community_posts",
+        "policyname": "posts_admin_moderate",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "UPDATE",
+        "qual": "is_admin()",
+        "with_check": "is_admin()"
+      },
+      {
+        "tablename": "community_posts",
+        "policyname": "posts_read_gated",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "SELECT",
+        "qual": "((NOT is_deleted) AND (NOT is_hidden) AND (now() <= community_post_lives_until(community_posts.*)) AND community_post_viewer_allowed(group_id))",
+        "with_check": null
+      },
+      {
+        "tablename": "community_reports",
+        "policyname": "Admins can manage reports",
+        "permissive": "PERMISSIVE",
+        "roles": "{authenticated}",
+        "cmd": "ALL",
+        "qual": "is_community_admin()",
+        "with_check": "is_community_admin()"
+      },
+      {
+        "tablename": "community_reports",
+        "policyname": "Users can view own reports",
+        "permissive": "PERMISSIVE",
+        "roles": "{authenticated}",
+        "cmd": "SELECT",
+        "qual": "((( SELECT ( SELECT auth.uid() AS uid) AS uid) = reporter_id) OR is_community_admin())",
+        "with_check": null
+      },
+      {
+        "tablename": "community_reports",
+        "policyname": "reports_admin_read",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "SELECT",
+        "qual": "is_admin()",
+        "with_check": null
+      },
+      {
+        "tablename": "profiles",
+        "policyname": "profiles_admin_read_all",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "SELECT",
+        "qual": "is_admin()",
+        "with_check": null
+      },
+      {
+        "tablename": "profiles",
+        "policyname": "profiles_select_own",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "SELECT",
+        "qual": "(auth.uid() = id)",
+        "with_check": null
+      },
+      {
+        "tablename": "profiles",
+        "policyname": "profiles_update_own",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "UPDATE",
+        "qual": "(auth.uid() = id)",
+        "with_check": "((auth.uid() = id) AND (role = my_role()))"
+      },
+      {
+        "tablename": "study_groups",
+        "policyname": "groups_admin_delete",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "DELETE",
+        "qual": "is_admin()",
+        "with_check": null
+      },
+      {
+        "tablename": "study_groups",
+        "policyname": "groups_admin_update",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "UPDATE",
+        "qual": "is_admin()",
+        "with_check": "is_admin()"
+      },
+      {
+        "tablename": "study_groups",
+        "policyname": "groups_insert_authed",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "INSERT",
+        "qual": null,
+        "with_check": "((auth.uid() = creator_id) AND (auth.uid() IS NOT NULL) AND (type <> 'anonymous'::text))"
+      },
+      {
+        "tablename": "study_groups",
+        "policyname": "groups_owner_delete",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "DELETE",
+        "qual": "((auth.uid() = creator_id) AND (type <> 'anonymous'::text))",
+        "with_check": null
+      },
+      {
+        "tablename": "study_groups",
+        "policyname": "groups_owner_update",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "UPDATE",
+        "qual": "((auth.uid() = creator_id) AND (type <> 'anonymous'::text))",
+        "with_check": "((auth.uid() = creator_id) AND (type <> 'anonymous'::text))"
+      },
+      {
+        "tablename": "study_groups",
+        "policyname": "groups_public_read_active",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "SELECT",
+        "qual": "is_active",
+        "with_check": null
+      }
+    ]
+  },
+  "table_grants": {
+    "ok": true,
+    "status": 201,
+    "body": [
+      {
+        "table_name": "community_comments",
+        "grantee": "anon",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "community_comments",
+        "grantee": "anon",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "community_comments",
+        "grantee": "anon",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "community_comments",
+        "grantee": "anon",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "community_comments",
+        "grantee": "anon",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "community_comments",
+        "grantee": "anon",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "community_comments",
+        "grantee": "anon",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "table_name": "community_comments",
+        "grantee": "authenticated",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "community_comments",
+        "grantee": "authenticated",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "community_comments",
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "community_comments",
+        "grantee": "authenticated",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "community_comments",
+        "grantee": "authenticated",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "community_comments",
+        "grantee": "authenticated",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "community_comments",
+        "grantee": "authenticated",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "table_name": "community_comments",
+        "grantee": "postgres",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "community_comments",
+        "grantee": "postgres",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "community_comments",
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "community_comments",
+        "grantee": "postgres",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "community_comments",
+        "grantee": "postgres",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "community_comments",
+        "grantee": "postgres",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "community_comments",
+        "grantee": "postgres",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "table_name": "community_comments",
+        "grantee": "service_role",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "community_comments",
+        "grantee": "service_role",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "community_comments",
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "community_comments",
+        "grantee": "service_role",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "community_comments",
+        "grantee": "service_role",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "community_comments",
+        "grantee": "service_role",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "community_comments",
+        "grantee": "service_role",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "table_name": "community_post_likes",
+        "grantee": "anon",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "community_post_likes",
+        "grantee": "anon",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "community_post_likes",
+        "grantee": "anon",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "community_post_likes",
+        "grantee": "anon",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "community_post_likes",
+        "grantee": "anon",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "community_post_likes",
+        "grantee": "anon",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "community_post_likes",
+        "grantee": "anon",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "table_name": "community_post_likes",
+        "grantee": "authenticated",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "community_post_likes",
+        "grantee": "authenticated",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "community_post_likes",
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "community_post_likes",
+        "grantee": "authenticated",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "community_post_likes",
+        "grantee": "authenticated",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "community_post_likes",
+        "grantee": "authenticated",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "community_post_likes",
+        "grantee": "authenticated",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "table_name": "community_post_likes",
+        "grantee": "postgres",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "community_post_likes",
+        "grantee": "postgres",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "community_post_likes",
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "community_post_likes",
+        "grantee": "postgres",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "community_post_likes",
+        "grantee": "postgres",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "community_post_likes",
+        "grantee": "postgres",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "community_post_likes",
+        "grantee": "postgres",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "table_name": "community_post_likes",
+        "grantee": "service_role",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "community_post_likes",
+        "grantee": "service_role",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "community_post_likes",
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "community_post_likes",
+        "grantee": "service_role",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "community_post_likes",
+        "grantee": "service_role",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "community_post_likes",
+        "grantee": "service_role",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "community_post_likes",
+        "grantee": "service_role",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "table_name": "community_post_shares",
+        "grantee": "anon",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "community_post_shares",
+        "grantee": "anon",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "community_post_shares",
+        "grantee": "anon",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "community_post_shares",
+        "grantee": "anon",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "community_post_shares",
+        "grantee": "anon",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "community_post_shares",
+        "grantee": "anon",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "community_post_shares",
+        "grantee": "anon",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "table_name": "community_post_shares",
+        "grantee": "authenticated",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "community_post_shares",
+        "grantee": "authenticated",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "community_post_shares",
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "community_post_shares",
+        "grantee": "authenticated",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "community_post_shares",
+        "grantee": "authenticated",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "community_post_shares",
+        "grantee": "authenticated",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "community_post_shares",
+        "grantee": "authenticated",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "table_name": "community_post_shares",
+        "grantee": "postgres",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "community_post_shares",
+        "grantee": "postgres",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "community_post_shares",
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "community_post_shares",
+        "grantee": "postgres",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "community_post_shares",
+        "grantee": "postgres",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "community_post_shares",
+        "grantee": "postgres",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "community_post_shares",
+        "grantee": "postgres",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "table_name": "community_post_shares",
+        "grantee": "service_role",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "community_post_shares",
+        "grantee": "service_role",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "community_post_shares",
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "community_post_shares",
+        "grantee": "service_role",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "community_post_shares",
+        "grantee": "service_role",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "community_post_shares",
+        "grantee": "service_role",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "community_post_shares",
+        "grantee": "service_role",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "table_name": "community_posts",
+        "grantee": "anon",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "community_posts",
+        "grantee": "anon",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "community_posts",
+        "grantee": "anon",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "community_posts",
+        "grantee": "anon",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "community_posts",
+        "grantee": "anon",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "community_posts",
+        "grantee": "anon",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "community_posts",
+        "grantee": "anon",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "table_name": "community_posts",
+        "grantee": "authenticated",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "community_posts",
+        "grantee": "authenticated",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "community_posts",
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "community_posts",
+        "grantee": "authenticated",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "community_posts",
+        "grantee": "authenticated",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "community_posts",
+        "grantee": "authenticated",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "community_posts",
+        "grantee": "authenticated",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "table_name": "community_posts",
+        "grantee": "postgres",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "community_posts",
+        "grantee": "postgres",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "community_posts",
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "community_posts",
+        "grantee": "postgres",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "community_posts",
+        "grantee": "postgres",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "community_posts",
+        "grantee": "postgres",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "community_posts",
+        "grantee": "postgres",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "table_name": "community_posts",
+        "grantee": "service_role",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "community_posts",
+        "grantee": "service_role",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "community_posts",
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "community_posts",
+        "grantee": "service_role",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "community_posts",
+        "grantee": "service_role",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "community_posts",
+        "grantee": "service_role",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "community_posts",
+        "grantee": "service_role",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "table_name": "community_reports",
+        "grantee": "anon",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "community_reports",
+        "grantee": "anon",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "community_reports",
+        "grantee": "anon",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "community_reports",
+        "grantee": "anon",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "community_reports",
+        "grantee": "anon",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "community_reports",
+        "grantee": "anon",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "community_reports",
+        "grantee": "anon",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "table_name": "community_reports",
+        "grantee": "authenticated",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "community_reports",
+        "grantee": "authenticated",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "community_reports",
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "community_reports",
+        "grantee": "authenticated",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "community_reports",
+        "grantee": "authenticated",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "community_reports",
+        "grantee": "authenticated",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "community_reports",
+        "grantee": "authenticated",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "table_name": "community_reports",
+        "grantee": "postgres",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "community_reports",
+        "grantee": "postgres",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "community_reports",
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "community_reports",
+        "grantee": "postgres",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "community_reports",
+        "grantee": "postgres",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "community_reports",
+        "grantee": "postgres",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "community_reports",
+        "grantee": "postgres",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "table_name": "community_reports",
+        "grantee": "service_role",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "community_reports",
+        "grantee": "service_role",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "community_reports",
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "community_reports",
+        "grantee": "service_role",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "community_reports",
+        "grantee": "service_role",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "community_reports",
+        "grantee": "service_role",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "community_reports",
+        "grantee": "service_role",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "table_name": "profiles",
+        "grantee": "anon",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "profiles",
+        "grantee": "anon",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "profiles",
+        "grantee": "anon",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "profiles",
+        "grantee": "anon",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "profiles",
+        "grantee": "anon",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "profiles",
+        "grantee": "anon",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "profiles",
+        "grantee": "authenticated",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "profiles",
+        "grantee": "authenticated",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "profiles",
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "profiles",
+        "grantee": "authenticated",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "profiles",
+        "grantee": "authenticated",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "profiles",
+        "grantee": "authenticated",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "profiles",
+        "grantee": "postgres",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "profiles",
+        "grantee": "postgres",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "profiles",
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "profiles",
+        "grantee": "postgres",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "profiles",
+        "grantee": "postgres",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "profiles",
+        "grantee": "postgres",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "profiles",
+        "grantee": "postgres",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "table_name": "profiles",
+        "grantee": "service_role",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "profiles",
+        "grantee": "service_role",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "profiles",
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "profiles",
+        "grantee": "service_role",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "profiles",
+        "grantee": "service_role",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "profiles",
+        "grantee": "service_role",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "profiles",
+        "grantee": "service_role",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "table_name": "study_groups",
+        "grantee": "anon",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "study_groups",
+        "grantee": "anon",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "study_groups",
+        "grantee": "anon",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "study_groups",
+        "grantee": "anon",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "study_groups",
+        "grantee": "anon",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "study_groups",
+        "grantee": "anon",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "study_groups",
+        "grantee": "anon",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "table_name": "study_groups",
+        "grantee": "authenticated",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "study_groups",
+        "grantee": "authenticated",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "study_groups",
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "study_groups",
+        "grantee": "authenticated",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "study_groups",
+        "grantee": "authenticated",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "study_groups",
+        "grantee": "authenticated",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "study_groups",
+        "grantee": "authenticated",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "table_name": "study_groups",
+        "grantee": "postgres",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "study_groups",
+        "grantee": "postgres",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "study_groups",
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "study_groups",
+        "grantee": "postgres",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "study_groups",
+        "grantee": "postgres",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "study_groups",
+        "grantee": "postgres",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "study_groups",
+        "grantee": "postgres",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "table_name": "study_groups",
+        "grantee": "service_role",
+        "privilege_type": "DELETE"
+      },
+      {
+        "table_name": "study_groups",
+        "grantee": "service_role",
+        "privilege_type": "INSERT"
+      },
+      {
+        "table_name": "study_groups",
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "table_name": "study_groups",
+        "grantee": "service_role",
+        "privilege_type": "SELECT"
+      },
+      {
+        "table_name": "study_groups",
+        "grantee": "service_role",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "table_name": "study_groups",
+        "grantee": "service_role",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "table_name": "study_groups",
+        "grantee": "service_role",
+        "privilege_type": "UPDATE"
+      }
+    ]
+  },
+  "storage_policies": {
+    "ok": true,
+    "status": 201,
+    "body": [
+      {
+        "policyname": "avatars_owner_write",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "INSERT",
+        "qual": null,
+        "with_check": "((bucket_id = 'avatars'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))"
+      },
+      {
+        "policyname": "avatars_public_read",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "SELECT",
+        "qual": "(bucket_id = 'avatars'::text)",
+        "with_check": null
+      },
+      {
+        "policyname": "branding_public_read",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "SELECT",
+        "qual": "(bucket_id = 'branding'::text)",
+        "with_check": null
+      },
+      {
+        "policyname": "sounds_public_read",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "SELECT",
+        "qual": "(bucket_id = 'sounds'::text)",
+        "with_check": null
+      },
+      {
+        "policyname": "sounds_service_write",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "INSERT",
+        "qual": null,
+        "with_check": "((bucket_id = 'sounds'::text) AND (COALESCE(((current_setting('request.jwt.claims'::text, true))::jsonb ->> 'role'::text), ''::text) = 'service_role'::text))"
+      },
+      {
+        "policyname": "uploads_owner_all",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "ALL",
+        "qual": "((bucket_id = ANY (ARRAY['uploads'::text, 'receipts'::text, 'disputes-proof'::text])) AND ((auth.uid())::text = (storage.foldername(name))[1]))",
+        "with_check": "((bucket_id = ANY (ARRAY['uploads'::text, 'receipts'::text, 'disputes-proof'::text])) AND ((auth.uid())::text = (storage.foldername(name))[1]))"
+      },
+      {
+        "policyname": "uploads_public_read",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "cmd": "SELECT",
+        "qual": "(bucket_id = 'uploads'::text)",
+        "with_check": null
+      }
+    ]
+  },
+  "storage_buckets": {
+    "ok": true,
+    "status": 201,
+    "body": [
+      {
+        "id": "avatars",
+        "name": "avatars",
+        "public": true,
+        "file_size_limit": null,
+        "allowed_mime_types": null
+      },
+      {
+        "id": "branding",
+        "name": "branding",
+        "public": true,
+        "file_size_limit": null,
+        "allowed_mime_types": null
+      },
+      {
+        "id": "disputes-proof",
+        "name": "disputes-proof",
+        "public": false,
+        "file_size_limit": null,
+        "allowed_mime_types": null
+      },
+      {
+        "id": "receipts",
+        "name": "receipts",
+        "public": false,
+        "file_size_limit": null,
+        "allowed_mime_types": null
+      },
+      {
+        "id": "sounds",
+        "name": "sounds",
+        "public": true,
+        "file_size_limit": null,
+        "allowed_mime_types": null
+      },
+      {
+        "id": "uploads",
+        "name": "uploads",
+        "public": true,
+        "file_size_limit": null,
+        "allowed_mime_types": null
+      }
+    ]
+  },
+  "legacy_lecture_audio": {
+    "ok": true,
+    "status": 201,
+    "body": []
+  },
+  "lecture_note_cols": {
+    "ok": true,
+    "status": 201,
+    "body": [
+      {
+        "column_name": "id",
+        "data_type": "uuid"
+      },
+      {
+        "column_name": "classroom_id",
+        "data_type": "uuid"
+      },
+      {
+        "column_name": "session_id",
+        "data_type": "uuid"
+      },
+      {
+        "column_name": "title",
+        "data_type": "text"
+      },
+      {
+        "column_name": "status",
+        "data_type": "text"
+      },
+      {
+        "column_name": "recorded_by",
+        "data_type": "uuid"
+      },
+      {
+        "column_name": "audio_url",
+        "data_type": "text"
+      },
+      {
+        "column_name": "duration_seconds",
+        "data_type": "integer"
+      },
+      {
+        "column_name": "transcript_status",
+        "data_type": "text"
+      },
+      {
+        "column_name": "released_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "column_name": "window_days",
+        "data_type": "smallint"
+      },
+      {
+        "column_name": "expires_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "column_name": "created_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "column_name": "updated_at",
+        "data_type": "timestamp with time zone"
+      },
+      {
+        "column_name": "listen_seconds_total",
+        "data_type": "integer"
+      },
+      {
+        "column_name": "listener_count_total",
+        "data_type": "integer"
+      }
+    ]
+  },
+  "func_privs": {
+    "ok": true,
+    "status": 201,
+    "body": [
+      {
+        "proname": "_has_crown",
+        "args": "p_user uuid",
+        "prosecdef": true,
+        "proacl": [
+          "postgres=X/postgres",
+          "service_role=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres"
+        ]
+      },
+      {
+        "proname": "community_can_view",
+        "args": "p_user uuid, p_group bigint",
+        "prosecdef": true,
+        "proacl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ]
+      },
+      {
+        "proname": "community_post_lives_until",
+        "args": "p community_posts",
+        "prosecdef": true,
+        "proacl": [
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ]
+      },
+      {
+        "proname": "community_post_viewer_allowed",
+        "args": "p_group bigint",
+        "prosecdef": true,
+        "proacl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ]
+      },
+      {
+        "proname": "is_admin",
+        "args": "",
+        "prosecdef": true,
+        "proacl": [
+          "=X/postgres",
+          "postgres=X/postgres",
+          "anon=X/postgres",
+          "authenticated=X/postgres",
+          "service_role=X/postgres"
+        ]
+      }
+    ]
+  }
+}

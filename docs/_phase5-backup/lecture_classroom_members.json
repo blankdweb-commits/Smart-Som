@@ -1,0 +1,80 @@
+[
+  {
+    "id": "b5961c27-a1b0-4292-be34-c1b860bccd0e",
+    "classroom_id": "9cf67128-780d-44b4-b14b-4ac40a36381a",
+    "user_id": "ff7cbdce-7119-4245-a99a-eb7506459fc7",
+    "role": "owner",
+    "status": "active",
+    "seat_reference": null,
+    "created_at": "2026-11-06T19:13:52.350371+00:00",
+    "updated_at": "2026-11-06T19:13:52.350371+00:00",
+    "last_heartbeat_at": null,
+    "blocked_reason": null,
+    "away_since": "2026-11-06T19:13:52.350371+00:00"
+  },
+  {
+    "id": "3c24d362-e071-4fe1-bbdd-8529e17f6d83",
+    "classroom_id": "9cf67128-780d-44b4-b14b-4ac40a36381a",
+    "user_id": "6a119503-237f-4d2f-9964-93b375c07b6f",
+    "role": "member",
+    "status": "active",
+    "seat_reference": "DF62CL9U",
+    "created_at": "2026-11-06T19:13:55.925405+00:00",
+    "updated_at": "2026-11-06T19:14:03.894665+00:00",
+    "last_heartbeat_at": "2026-11-06T19:14:03.894665+00:00",
+    "blocked_reason": null,
+    "away_since": null
+  },
+  {
+    "id": "af03d4bf-807c-4662-a4b7-da100df4f856",
+    "classroom_id": "4be341ed-da9a-4742-ad05-702aca59d576",
+    "user_id": "f4a89164-878b-4bc9-a236-6e696dca39bc",
+    "role": "owner",
+    "status": "active",
+    "seat_reference": null,
+    "created_at": "2026-11-06T19:15:33.443818+00:00",
+    "updated_at": "2026-11-06T19:15:33.443818+00:00",
+    "last_heartbeat_at": null,
+    "blocked_reason": null,
+    "away_since": "2026-11-06T19:15:33.443818+00:00"
+  },
+  {
+    "id": "7ee29d98-afa3-4ace-8452-71fe26f89d59",
+    "classroom_id": "4be341ed-da9a-4742-ad05-702aca59d576",
+    "user_id": "5a09623f-0242-432c-a910-ab662e6dde96",
+    "role": "member",
+    "status": "active",
+    "seat_reference": "W3V4TSJV",
+    "created_at": "2026-11-06T19:15:37.474946+00:00",
+    "updated_at": "2026-11-06T19:15:49.832173+00:00",
+    "last_heartbeat_at": "2026-11-06T19:15:49.832173+00:00",
+    "blocked_reason": null,
+    "away_since": null
+  },
+  {
+    "id": "b9a0003a-1557-40ee-8af1-233f6f3c41c1",
+    "classroom_id": "cfa601a9-3cc7-4c01-876c-1e3771526724",
+    "user_id": "042ad0c7-a9b8-496b-a66a-f9972cca0eca",
+    "role": "owner",
+    "status": "active",
+    "seat_reference": null,
+    "created_at": "2026-11-06T19:17:47.902014+00:00",
+    "updated_at": "2026-11-06T19:17:47.902014+00:00",
+    "last_heartbeat_at": null,
+    "blocked_reason": null,
+    "away_since": "2026-11-06T19:17:47.902014+00:00"
+  },
+  {
+    "id": "b528e0a8-f61a-4490-a586-b9aae5eeef86",
+    "classroom_id": "cfa601a9-3cc7-4c01-876c-1e3771526724",
+    "user_id": "8a83b0b0-2649-4f11-a22a-b49b9bd66473",
+    "role": "member",
+    "status": "active",
+    "seat_reference": "RCWJZ542",
+    "created_at": "2026-11-06T19:17:51.18316+00:00",
+    "updated_at": "2026-11-06T19:17:59.730785+00:00",
+    "last_heartbeat_at": "2026-11-06T19:17:59.730785+00:00",
+    "blocked_reason": null,
+    "away_since": null
+  }
+]

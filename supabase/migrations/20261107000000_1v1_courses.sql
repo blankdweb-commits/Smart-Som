@@ -1,4 +1,4 @@
--- SUPERSEDED by scripts/migration-v119 and v120 (same blitz_duel_questions basis; adds in-flight match handling, full grading path and grants hardening). Do not apply.
+-- SUPERSEDED by scripts/migration-v119, scripts/migration-v120-arena-1v1-bank-functions.sql, and scripts/migration-v121-arena-results-and-pool.sql. DO NOT APPLY. Any tooling that applies supabase/migrations must skip this file; it is incompatible with the v119-v121 live/apply path.
 -- 1v1 courses: board + grading read blitz_duel_questions filtered by subject=course.
 -- NOT APPLIED. Test on a second free Supabase project first.
 -- Before applying, rebase arena_enqueue / arena_create_match bodies against

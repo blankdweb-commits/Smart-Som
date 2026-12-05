@@ -1,0 +1,66 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 1260,
+      "title": "Victory"
+    },
+    {
+      "file": "Loss.dc.html",
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 1320,
+      "title": "Good fight (loss)"
+    },
+    {
+      "file": "Other.dc.html",
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 1080,
+      "title": "Other endings"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "title",
+      "x": 0,
+      "y": -340,
+      "w": 240,
+      "maxW": 1330,
+      "text": "1v1 results screens",
+      "kind": "title1"
+    },
+    {
+      "id": "n1",
+      "x": 0,
+      "y": -225,
+      "w": 340,
+      "text": "Phone fold: result, score and rewards show first. The Rematch button is pinned to the bottom while the page scrolls. The course chip comes from the server's match row, never the picker.",
+      "fill": "teal"
+    },
+    {
+      "id": "n2",
+      "x": 470,
+      "y": -225,
+      "w": 340,
+      "text": "Loss tone: encouraging, shows exactly what to revisit. The stake loss is shown honestly.",
+      "fill": "purple"
+    },
+    {
+      "id": "n3",
+      "x": 940,
+      "y": -225,
+      "w": 340,
+      "text": "Also needed: draw, opponent left, practice vs House, and a loading state while the server confirms the score.",
+      "fill": "blue"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}

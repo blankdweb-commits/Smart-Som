@@ -78,9 +78,14 @@ export const repayLoan = (session, { loanId, pin, requestId = rid() }) =>
     body: { loanId, pin, requestId },
   });
 
-// Find someone to pay. Uses the friend_search RPC: same name/handle predicate
-// as the arena search, and never email.
-export const searchPeople = async (supabase, query) => {
-  const { data } = await supabase.rpc('friend_search', { p_query: query });
-  return Array.isArray(data?.results) ? data.results : [];
+// Find someone to pay. Uses scholar_search so existing friends/rivals are
+// discoverable too; server enforces auth, excludes self/blocked/inactive,
+// returns only safe public identity fields.
+export const searchPeople = async (supabase, query, { limit = 25 } = {}) => {
+  const q = String(query || '').trim();
+  if (!q) return { results: [], error: null };
+  const { data, error } = await supabase.rpc('scholar_search', { p_query: q, p_limit: limit });
+  if (error) return { results: [], error };
+  if (data?.ok === false) return { results: [], error: new Error(data?.error || 'SEARCH_FAILED') };
+  return { results: Array.isArray(data?.results) ? data.results : [], error: null };
 };

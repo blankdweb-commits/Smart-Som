@@ -1,0 +1,452 @@
+{
+  "cols": [],
+  "mcols": [
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": "gen_random_uuid()"
+    },
+    {
+      "column_name": "match_type",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "column_name": "stake",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "column_name": "status",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": "'waiting'::text"
+    },
+    {
+      "column_name": "framework",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": "'NMCN'::text"
+    },
+    {
+      "column_name": "creator_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "column_name": "opponent_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "column_name": "question_ids",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "column_name": "question_count",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "column_default": "1"
+    },
+    {
+      "column_name": "winner_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "column_name": "outcome",
+      "data_type": "jsonb",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()"
+    },
+    {
+      "column_name": "started_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()"
+    },
+    {
+      "column_name": "completed_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "column_name": "format",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": "'sudden_death'::text"
+    },
+    {
+      "column_name": "starts_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "column_name": "ends_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "column_name": "opponent_bot",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "column_name": "creator_ready",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "column_default": "false"
+    },
+    {
+      "column_name": "opponent_ready",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "column_default": "false"
+    },
+    {
+      "column_name": "ready_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "column_name": "duration_seconds",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "column_default": "90"
+    },
+    {
+      "column_name": "wager_creator_held",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "column_default": "false"
+    },
+    {
+      "column_name": "wager_opponent_held",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "column_default": "false"
+    },
+    {
+      "column_name": "escrow_amount",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "column_default": "0"
+    },
+    {
+      "column_name": "wager_released",
+      "data_type": "boolean",
+      "is_nullable": "NO",
+      "column_default": "false"
+    },
+    {
+      "column_name": "last_seen_creator_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "column_name": "last_seen_opponent_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "column_name": "disconnected_creator_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "column_name": "disconnected_opponent_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "column_name": "abandoned_by",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "column_name": "abandon_reason",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "column_name": "grace_seconds",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "column_default": "45"
+    },
+    {
+      "column_name": "bot_will_win",
+      "data_type": "boolean",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "column_name": "flow_events",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "column_default": "'[]'::jsonb"
+    }
+  ],
+  "qcols": [
+    {
+      "column_name": "user_id",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "column_name": "mode",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": "'duel'::text"
+    },
+    {
+      "column_name": "stake",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "column_name": "format",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": "'blitz'::text"
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()"
+    }
+  ],
+  "icols": [
+    {
+      "column_name": "id",
+      "data_type": "bigint",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "column_name": "from_user",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "column_name": "to_user",
+      "data_type": "uuid",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "column_name": "stake",
+      "data_type": "integer",
+      "is_nullable": "NO",
+      "column_default": null
+    },
+    {
+      "column_name": "status",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": "'pending'::text"
+    },
+    {
+      "column_name": "match_id",
+      "data_type": "uuid",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()"
+    },
+    {
+      "column_name": "responded_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "column_name": "pushed_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null
+    },
+    {
+      "column_name": "joined_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "YES",
+      "column_default": null
+    }
+  ],
+  "sample": [
+    {
+      "id": "cba2da84-f242-4621-9886-567b4a737c54",
+      "question_ids": [
+        "m200s2-1-6",
+        "m200s2-111-4",
+        "m200s2-101-3",
+        "m200s2-104-1",
+        "m200s2-104-5",
+        "m200s2-102",
+        "m200s2-105",
+        "m200s2-100-4",
+        "m200s2-101-5",
+        "m200s2-103-4",
+        "m200s2-1",
+        "m200s2-100-1",
+        "m200s2-107-4",
+        "m200s2-106-4",
+        "m200s2-101-1",
+        "m200s2-103-1",
+        "m200s2-109-1",
+        "m200s2-102-5",
+        "m200s2-102-1",
+        "m200s2-107-1",
+        "m200s2-102-4",
+        "m200s2-1-1",
+        "m200s2-10-4",
+        "m200s2-104-3",
+        "m200s2-1-3",
+        "m200s2-101",
+        "m200s2-102-3",
+        "m200s2-103",
+        "m200s2-103-5",
+        "m200s2-106-1",
+        "m200s2-106-5",
+        "m200s2-10",
+        "m200s2-102-2",
+        "m200s2-1-4",
+        "m200s2-11-4",
+        "m200s2-1-2",
+        "m200s2-1-5",
+        "m200s2-11-1",
+        "m200s2-105-3",
+        "m200s2-105-5"
+      ],
+      "status": "abandoned",
+      "created_at": "2026-11-26 14:54:18.486226+00"
+    },
+    {
+      "id": "c7d39868-9f35-4b5c-8195-9157adbb3013",
+      "question_ids": [
+        "m200s2-103-5",
+        "m200s2-106-5",
+        "m200s2-101",
+        "m200s2-1-5",
+        "m200s2-107-4",
+        "m200s2-11-1",
+        "m200s2-103-4",
+        "m200s2-106-1",
+        "m200s2-1-6",
+        "m200s2-105-5",
+        "m200s2-104-5",
+        "m200s2-101-3",
+        "m200s2-10",
+        "m200s2-1-2",
+        "m200s2-104-3",
+        "m200s2-101-1",
+        "m200s2-111-4",
+        "m200s2-100-4",
+        "m200s2-103",
+        "m200s2-10-4",
+        "m200s2-105",
+        "m200s2-107-1",
+        "m200s2-102",
+        "m200s2-1",
+        "m200s2-102-5",
+        "m200s2-102-3",
+        "m200s2-102-4",
+        "m200s2-104-1",
+        "m200s2-102-1",
+        "m200s2-102-2",
+        "m200s2-1-4",
+        "m200s2-101-5",
+        "m200s2-100-1",
+        "m200s2-11-4",
+        "m200s2-1-3",
+        "m200s2-105-3",
+        "m200s2-103-1",
+        "m200s2-109-1",
+        "m200s2-1-1",
+        "m200s2-106-4"
+      ],
+      "status": "abandoned",
+      "created_at": "2026-11-23 07:37:02.309607+00"
+    },
+    {
+      "id": "1a060fba-a920-4af9-bbbb-89644d2bb7ef",
+      "question_ids": [
+        "m200s2-100-1",
+        "m200s2-106-4",
+        "m200s2-107-1",
+        "m200s2-11-1",
+        "m200s2-1-3",
+        "m200s2-1-1",
+        "m200s2-102-3",
+        "m200s2-106-1",
+        "m200s2-10-4",
+        "m200s2-105-3",
+        "m200s2-102-1",
+        "m200s2-103",
+        "m200s2-101",
+        "m200s2-109-1",
+        "m200s2-103-1",
+        "m200s2-105-5",
+        "m200s2-10",
+        "m200s2-1-2",
+        "m200s2-1",
+        "m200s2-1-6",
+        "m200s2-100-4",
+        "m200s2-101-3",
+        "m200s2-104-1",
+        "m200s2-104-5",
+        "m200s2-1-4",
+        "m200s2-11-4",
+        "m200s2-102",
+        "m200s2-105",
+        "m200s2-111-4",
+        "m200s2-101-1",
+        "m200s2-1-5",
+        "m200s2-102-5",
+        "m200s2-101-5",
+        "m200s2-104-3",
+        "m200s2-102-4",
+        "m200s2-103-4",
+        "m200s2-107-4",
+        "m200s2-106-5",
+        "m200s2-102-2",
+        "m200s2-103-5"
+      ],
+      "status": "abandoned",
+      "created_at": "2026-11-21 19:22:10.359253+00"
+    }
+  ]
+}

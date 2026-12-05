@@ -1,0 +1,117 @@
+{
+  "perFile": [
+    {
+      "file": "anat_bank_FINAL_1000_all_hard.json",
+      "status": "LIVE_PARITY_ONLY",
+      "subject": "Anatomy & Physiology",
+      "total": 1000,
+      "valid": 1000,
+      "invalid": 0,
+      "unverified": 0,
+      "dedup": 0,
+      "reasons": {},
+      "courseCounts": null
+    },
+    {
+      "file": "Foundation_Tournament_Pool_500.json",
+      "status": "LIVE_PARITY_ONLY",
+      "subject": "Foundation of Nursing",
+      "total": 500,
+      "valid": 500,
+      "invalid": 0,
+      "unverified": 0,
+      "dedup": 0,
+      "reasons": {},
+      "courseCounts": null
+    },
+    {
+      "file": "medsurg_tournament_500.json",
+      "status": "LIVE_PARITY_ONLY",
+      "subject": "Medical-Surgical Nursing",
+      "total": 500,
+      "valid": 500,
+      "invalid": 0,
+      "unverified": 0,
+      "dedup": 0,
+      "reasons": {},
+      "courseCounts": null
+    },
+    {
+      "file": "reproductive_health_500.json",
+      "status": "SEED",
+      "subject": "Reproductive Health and Maternity Nursing",
+      "total": 500,
+      "valid": 441,
+      "invalid": 1,
+      "unverified": 58,
+      "dedup": 0,
+      "reasons": {
+        "UNVERIFIED": 58,
+        "BAD_CORRECT_ANSWER": 1
+      },
+      "courseCounts": {
+        "Reproductive Health and Maternity Nursing": 500
+      }
+    },
+    {
+      "file": "pharmacology_tournament_500.json",
+      "status": "BLOCKED",
+      "reason": "ALL_ZERO_BYTES",
+      "total": 0,
+      "valid": 0,
+      "invalid": 0,
+      "unverified": 0,
+      "dedup": 0,
+      "reasons": {}
+    }
+  ],
+  "mapping": [
+    {
+      "picker": "Anatomy & Physiology",
+      "subject": "Anatomy & Physiology",
+      "status": "live",
+      "rows_live": 1000,
+      "rows_to_insert": 0,
+      "note": null
+    },
+    {
+      "picker": "Foundation of Nursing",
+      "subject": "Foundation of Nursing",
+      "status": "live",
+      "rows_live": 500,
+      "rows_to_insert": 0,
+      "note": null
+    },
+    {
+      "picker": "Medical-Surgical Nursing",
+      "subject": "Medical-Surgical Nursing",
+      "status": "live",
+      "rows_live": 500,
+      "rows_to_insert": 0,
+      "note": null
+    },
+    {
+      "picker": "Reproductive Health",
+      "subject": "Reproductive Health and Maternity Nursing",
+      "status": "new",
+      "rows_live": 0,
+      "rows_to_insert": 441,
+      "note": null
+    },
+    {
+      "picker": "Pharmacology",
+      "subject": "Pharmacology",
+      "status": "UNCONFIRMED until the file is restored; the generator re-derives it from the file's course field",
+      "rows_live": 0,
+      "rows_to_insert": 0,
+      "note": "ALL_ZERO_BYTES"
+    }
+  ],
+  "bySubject": {
+    "Reproductive Health and Maternity Nursing": 441
+  },
+  "seedRows": 441,
+  "seededFiles": [
+    "reproductive_health_500.json"
+  ]
+}

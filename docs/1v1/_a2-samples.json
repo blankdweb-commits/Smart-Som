@@ -1,0 +1,197 @@
+[
+  {
+    "subject": "Anatomy & Physiology",
+    "rows": [
+      {
+        "id": "001a8de5e0253f1f3cd40857c6119fa4cde09f09e99430b5f11ab4d4829b81d8",
+        "q60": "A pregnant patient has painless bright-red vaginal bleeding ",
+        "options": {
+          "A": "Placental abruption",
+          "B": "Cervical insufficiency",
+          "C": "Uterine rupture",
+          "D": "Placenta previa"
+        },
+        "ans60": "D",
+        "exp60": "[\"Placenta previa commonly causes painless bleeding because ",
+        "subject": "Anatomy & Physiology",
+        "topic60": "Placenta and fetal circulation",
+        "difficulty": "Hard",
+        "cognitive_level": "application",
+        "category": null,
+        "source": "anat_bank_FINAL_1000_all_hard.json",
+        "hash16": "001a8de5e0253f1f",
+        "created_at": "2026-10-19 17:33:35.747213+00"
+      },
+      {
+        "id": "00fd3c5fa331e6ca78df0a499da8d682759ee7fa32995f81d0f4a26250b42361",
+        "q60": "Which middle layer of the heart wall is composed of cardiac ",
+        "options": {
+          "A": "Myocardium forming the muscular wall",
+          "B": "Epicardium forming outer serous coat",
+          "C": "Endocardium lining internal chambers",
+          "D": "Pericardium enclosing fibrous sac"
+        },
+        "ans60": "A",
+        "exp60": "[\"The myocardium is the thick middle layer of the heart wall",
+        "subject": "Anatomy & Physiology",
+        "topic60": "Heart chambers, valves and layers",
+        "difficulty": "Hard",
+        "cognitive_level": "recall",
+        "category": null,
+        "source": "anat_bank_FINAL_1000_all_hard.json",
+        "hash16": "00fd3c5fa331e6ca",
+        "created_at": "2026-10-19 17:33:35.124386+00"
+      },
+      {
+        "id": "0146db364bc4a7a536f711e882c4769048f2932764fb6e6e8c85a36dca5823e3",
+        "q60": "A cell requires large amounts of ATP to support its activiti",
+        "options": {
+          "A": "The Golgi apparatus",
+          "B": "The lysosome",
+          "C": "The rough endoplasmic reticulum",
+          "D": "The mitochondrion"
+        },
+        "ans60": "D",
+        "exp60": "[\"Mitochondria produce most of the ATP used by many human ce",
+        "subject": "Anatomy & Physiology",
+        "topic60": "Organelles and their functions",
+        "difficulty": "Hard",
+        "cognitive_level": "recall",
+        "category": null,
+        "source": "anat_bank_FINAL_1000_all_hard.json",
+        "hash16": "0146db364bc4a7a5",
+        "created_at": "2026-10-19 17:33:33.851054+00"
+      }
+    ]
+  },
+  {
+    "subject": "Foundation of Nursing",
+    "rows": [
+      {
+        "id": "0100a4f680701a4677f05af3d29ba68158da96fe5f7b89bc0524e6ff5288963f",
+        "q60": "A client reports an \"allergy to codeine\" and explains, \"It m",
+        "options": {
+          "A": "Question the client about the reaction and record nausea as a side effect, not a true allergy",
+          "B": "Ignore the statement, as nausea is not an allergic reaction to a drug",
+          "C": "Give codeine with an antiemetic to prevent the nausea and vomiting it causes at this time for now",
+          "D": "List codeine as a severe allergy and notify the pharmacy of the reaction"
+        },
+        "ans60": "A",
+        "exp60": "[\"A true allergy involves immune signs such as hives, swelli",
+        "subject": "Foundation of Nursing",
+        "topic60": "Reported allergy versus side effect",
+        "difficulty": "Hard",
+        "cognitive_level": "Application",
+        "category": "Assessment",
+        "source": "Foundation_Tournament_Pool_500.json",
+        "hash16": "0100a4f680701a46",
+        "created_at": "2026-10-19 17:33:27.960853+00"
+      },
+      {
+        "id": "01080cc0a2058fa7dff1ff769020899a85b998b6c4d235d484c169271df9610f",
+        "q60": "A client received acetaminophen 650 mg at 0000, 0400, 0800, ",
+        "options": {
+          "A": "Give half of the 650 mg dose to keep the daily total under 4,000 mg and chart it",
+          "B": "Give the dose now and report the running total at the end of the shift",
+          "C": "Give the dose, as 4 hours have elapsed after the last acetaminophen dose",
+          "D": "Hold the dose and seek another analgesic option; the total would exceed 4,000 mg"
+        },
+        "ans60": "D",
+        "exp60": "[\"Acetaminophen already given totals 2,600 + 1,300 = 3,900 m",
+        "subject": "Foundation of Nursing",
+        "topic60": "Acetaminophen total daily dose",
+        "difficulty": "Hard",
+        "cognitive_level": "Clinical Judgment",
+        "category": "Safety",
+        "source": "Foundation_Tournament_Pool_500.json",
+        "hash16": "01080cc0a2058fa7",
+        "created_at": "2026-10-19 17:33:27.960853+00"
+      },
+      {
+        "id": "011c4783aaeaa3b4362bbed91a96c71d8f0d09b558231912b45b5cb8feb36ca9",
+        "q60": "A nurse prepares to assist with defibrillation of a client i",
+        "options": {
+          "A": "Deliver the shock as soon as the pads are on without a warning",
+          "B": "Remove any oxygen from the bed area, confirm that no one is touching the client or bed, and call out a clear warning",
+          "C": "Allow a staff member to hold the client's arm for support",
+          "D": "Keep the oxygen flowing over the chest during the shock"
+        },
+        "ans60": "B",
+        "exp60": "[\"Oxygen near the shock can fuel a fire, and contact can sho",
+        "subject": "Foundation of Nursing",
+        "topic60": "Defibrillation safety",
+        "difficulty": "Hard",
+        "cognitive_level": "Application",
+        "category": "Safety",
+        "source": "Foundation_Tournament_Pool_500.json",
+        "hash16": "011c4783aaeaa3b4",
+        "created_at": "2026-10-19 17:33:27.960853+00"
+      }
+    ]
+  },
+  {
+    "subject": "Medical-Surgical Nursing",
+    "rows": [
+      {
+        "id": "005d1e3429502731741fbb5599911d68c06da16a4b9b3e2da083ec388fb95ca1",
+        "q60": "A client in a medical ICU has a prescription for an insulin ",
+        "options": {
+          "A": "Titrate the infusion to the prescribed target without comment",
+          "B": "Give a bolus of dextrose to prevent a glucose below 110 mg/dL",
+          "C": "Question the target as current guidance supports 140 to 180 mg/dL to reduce hypoglycemia",
+          "D": "Stop the infusion once the glucose reaches 150 mg/dL"
+        },
+        "ans60": "C",
+        "exp60": "[\"Tight control in critically ill clients increases severe h",
+        "subject": "Medical-Surgical Nursing",
+        "topic60": "Endocrine (Inpatient glycemic control)",
+        "difficulty": "Hard",
+        "cognitive_level": "Clinical Judgment",
+        "category": "Safety",
+        "source": "medsurg_tournament_500.json",
+        "hash16": "005d1e3429502731",
+        "created_at": "2026-10-19 17:33:33.14435+00"
+      },
+      {
+        "id": "010d40b6dfa87fdae0709e1fe9343a7d137fd132c5a755633d80dea847bc8d3f",
+        "q60": "A client with a peptic ulcer has black tarry stools, heart r",
+        "options": {
+          "A": "NPO status with IV fluids",
+          "B": "Ibuprofen 600 mg orally every 6 hours for pain",
+          "C": "Type and crossmatch for 2 units of packed red blood cells",
+          "D": "Pantoprazole 80 mg IV bolus"
+        },
+        "ans60": "B",
+        "exp60": "[\"NSAIDs injure gastric mucosa and impair clotting in a blee",
+        "subject": "Medical-Surgical Nursing",
+        "topic60": "Gastrointestinal (Peptic ulcer)",
+        "difficulty": "Hard",
+        "cognitive_level": "Clinical Judgment",
+        "category": "Contraindication",
+        "source": "medsurg_tournament_500.json",
+        "hash16": "010d40b6dfa87fda",
+        "created_at": "2026-10-19 17:33:32.476858+00"
+      },
+      {
+        "id": "01da3d60410d503bc5d2217382e599297b2a777d8b50833aeb2df5c6523172b4",
+        "q60": "A client with a gastric ulcer is on sucralfate and an antaci",
+        "options": {
+          "A": "Teach the client to stop sucralfate",
+          "B": "Tell the client to take both together for better absorption",
+          "C": "Tell the client to take sucralfate after meals",
+          "D": "Teach the client to separate sucralfate from the antacid by about 30 to 60 minutes"
+        },
+        "ans60": "D",
+        "exp60": "[\"Antacids can reduce sucralfate binding, so the doses are s",
+        "subject": "Medical-Surgical Nursing",
+        "topic60": "Gastrointestinal (Ulcer therapy)",
+        "difficulty": "Hard",
+        "cognitive_level": "Application",
+        "category": "Teaching",
+        "source": "medsurg_tournament_500.json",
+        "hash16": "01da3d60410d503b",
+        "created_at": "2026-10-19 17:33:32.476858+00"
+      }
+    ]
+  }
+]

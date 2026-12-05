@@ -1,0 +1,47 @@
+[
+  {
+    "id": "9cf67128-780d-44b4-b14b-4ac40a36381a",
+    "owner_id": "ff7cbdce-7119-4245-a99a-eb7506459fc7",
+    "title": "E2E Lecture 1",
+    "subject": "Pharmacology",
+    "description": null,
+    "cover_url": null,
+    "status": "active",
+    "ticket_price_kobo": 30000,
+    "replay_window_days": 7,
+    "created_at": "2026-11-06T19:13:52.350371+00:00",
+    "updated_at": "2026-11-06T19:13:52.350371+00:00",
+    "cancelled_at": null,
+    "cancelled_reason": null
+  },
+  {
+    "id": "4be341ed-da9a-4742-ad05-702aca59d576",
+    "owner_id": "f4a89164-878b-4bc9-a236-6e696dca39bc",
+    "title": "E2E Lecture 1",
+    "subject": "Pharmacology",
+    "description": null,
+    "cover_url": null,
+    "status": "active",
+    "ticket_price_kobo": 30000,
+    "replay_window_days": 7,
+    "created_at": "2026-11-06T19:15:33.443818+00:00",
+    "updated_at": "2026-11-06T19:15:33.443818+00:00",
+    "cancelled_at": null,
+    "cancelled_reason": null
+  },
+  {
+    "id": "cfa601a9-3cc7-4c01-876c-1e3771526724",
+    "owner_id": "042ad0c7-a9b8-496b-a66a-f9972cca0eca",
+    "title": "E2E Lecture 1",
+    "subject": "Pharmacology",
+    "description": null,
+    "cover_url": null,
+    "status": "active",
+    "ticket_price_kobo": 30000,
+    "replay_window_days": 7,
+    "created_at": "2026-11-06T19:17:47.902014+00:00",
+    "updated_at": "2026-11-06T19:17:47.902014+00:00",
+    "cancelled_at": null,
+    "cancelled_reason": null
+  }
+]

@@ -1,0 +1,32 @@
+{
+  "exp": [
+    {
+      "subject": "Anatomy & Physiology",
+      "et": "array",
+      "n": 1000
+    },
+    {
+      "subject": "Foundation of Nursing",
+      "et": "array",
+      "n": 500
+    },
+    {
+      "subject": "Medical-Surgical Nursing",
+      "et": "array",
+      "n": 500
+    }
+  ],
+  "ex1": [
+    {
+      "explanation": [
+        "A longer time is needed in clients on anticoagulants to prevent a hematoma and bleeding from the artery.",
+        "Five minutes is the usual time without anticoagulation."
+      ]
+    }
+  ],
+  "v119": [
+    {
+      "n": 0
+    }
+  ]
+}

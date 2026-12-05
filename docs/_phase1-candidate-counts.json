@@ -1,0 +1,353 @@
+{
+  "generated_at": "2026-11-21T18:44:22.281Z",
+  "candidate_count": 57,
+  "counts": {
+    "8a83b0b0-2649-4f11-a22a-b49b9bd66473": {
+      "profiles.id": 1,
+      "lecture_classroom_members.user_id": 1
+    },
+    "042ad0c7-a9b8-496b-a66a-f9972cca0eca": {
+      "profiles.id": 1,
+      "lecture_classroom_members.user_id": 1,
+      "lecture_classrooms.owner_id": 1
+    },
+    "5a09623f-0242-432c-a910-ab662e6dde96": {
+      "profiles.id": 1,
+      "lecture_classroom_members.user_id": 1
+    },
+    "f4a89164-878b-4bc9-a236-6e696dca39bc": {
+      "profiles.id": 1,
+      "lecture_classroom_members.user_id": 1,
+      "lecture_classrooms.owner_id": 1
+    },
+    "6a119503-237f-4d2f-9964-93b375c07b6f": {
+      "profiles.id": 1,
+      "lecture_classroom_members.user_id": 1
+    },
+    "ff7cbdce-7119-4245-a99a-eb7506459fc7": {
+      "profiles.id": 1,
+      "lecture_classroom_members.user_id": 1,
+      "lecture_classrooms.owner_id": 1
+    },
+    "a4b12319-819c-456c-97a8-02fd520dbd9a": {
+      "profiles.id": 1
+    },
+    "385b0d06-c1d4-4da2-8913-191460758fa7": {
+      "profiles.id": 1
+    },
+    "0ed4a062-f12f-45ee-9f53-68cca22df4fb": {
+      "profiles.id": 1,
+      "community_post_reactions.user_id": 1
+    },
+    "c6305fae-4b4d-4cfd-a828-7f5ab3328e36": {
+      "profiles.id": 1,
+      "community_posts.author_id": 1
+    },
+    "ff26db86-cbaf-4b97-a0a8-773dafe375a0": {
+      "profiles.id": 1
+    },
+    "1edca5bc-37c7-402b-8390-7163b4105758": {
+      "profiles.id": 1
+    },
+    "ec0f4c7d-8eeb-44b7-924a-7d5034b93442": {
+      "profiles.id": 1
+    },
+    "ecaf5468-cc7e-4655-9436-31d7182be975": {
+      "profiles.id": 1
+    },
+    "9da10703-bb60-4c0a-bf5e-1eb68435ec69": {
+      "profiles.id": 1
+    },
+    "797b0974-ad6d-41d3-961c-a8760265c089": {
+      "profiles.id": 1
+    },
+    "9399e345-0b72-480d-8d4e-28a7a3f4273c": {
+      "profiles.id": 1
+    },
+    "1322543c-52cc-4c52-8d32-b4fb823060d3": {
+      "profiles.id": 1
+    },
+    "41e82b2a-b0ca-4f47-b0b5-5edc92d1d746": {
+      "profiles.id": 1
+    },
+    "622744ce-1f94-4273-adee-e5a80c53d993": {
+      "profiles.id": 1
+    },
+    "057ba2a6-83cd-46ad-9bbb-910ed175ce14": {
+      "profiles.id": 1,
+      "community_posts.author_id": 2
+    },
+    "9c110154-10f9-4b79-a654-aa248409cbcc": {
+      "profiles.id": 1
+    },
+    "14c64cae-d906-431a-a482-0fef73b28d72": {
+      "profiles.id": 1,
+      "study_group_members.user_id": 1,
+      "study_groups.creator_id": 1
+    },
+    "adc2b599-361c-4e50-a6e8-feb21e0672aa": {
+      "profiles.id": 1
+    },
+    "33b5f7ec-c303-49b5-9d4f-f7901776b5ba": {
+      "profiles.id": 1,
+      "study_group_members.user_id": 1,
+      "study_groups.creator_id": 1
+    },
+    "ee22929a-7a95-4d18-9549-5d001c7ac6a8": {
+      "profiles.id": 1,
+      "anonymous_spectators.user_id": 1
+    },
+    "860518b1-9c53-4c24-b5d4-44daa576a1c7": {
+      "profiles.id": 1
+    },
+    "40d9aebd-83f7-4625-a034-455a59d2f399": {
+      "profiles.id": 1
+    },
+    "4d5fcc47-f1ab-4af4-ad2b-9d9a7a0cb6a3": {
+      "profiles.id": 1,
+      "study_group_members.user_id": 1
+    },
+    "84df2f2d-5f62-4808-bb38-8caa2a993d0f": {
+      "profiles.id": 1,
+      "community_posts.author_id": 3,
+      "study_group_members.user_id": 1
+    },
+    "92b312d2-9bcd-4ccf-8fe7-83e3009007ad": {
+      "profiles.id": 1,
+      "community_posts.author_id": 4,
+      "study_group_members.user_id": 1,
+      "community_reports.reporter_id": 1
+    },
+    "a2807bcd-335d-4d77-8c85-680582673167": {
+      "profiles.id": 1
+    },
+    "b85e38b8-b295-45d8-949c-426ad43cd113": {
+      "profiles.id": 1,
+      "community_posts.author_id": 3,
+      "study_group_members.user_id": 2,
+      "study_groups.creator_id": 3
+    },
+    "dd516926-072c-4eda-af9a-8292e007e7f3": {
+      "profiles.id": 1,
+      "community_posts.author_id": 1
+    },
+    "0ca2803d-9e0c-4321-a5ba-9eb1e761323a": {
+      "profiles.id": 1
+    },
+    "307f4cac-493c-41bd-bccf-272e6e1e3cb4": {
+      "profiles.id": 1
+    },
+    "ede3650e-6d19-44f5-8ed1-b2dd8cd997d2": {
+      "profiles.id": 1
+    },
+    "d83a5d94-2700-47fd-b7a1-ece429a287e6": {
+      "profiles.id": 1
+    },
+    "886865c5-76ba-4741-a317-bc774deddf1a": {
+      "profiles.id": 1
+    },
+    "8cde267d-d152-4cb9-a9b8-1ee960778a17": {
+      "profiles.id": 1
+    },
+    "893d2c75-b99c-49fc-a6dd-c1ee4556547b": {
+      "profiles.id": 1
+    },
+    "941dbaa2-6fdf-4f87-9b85-9ba7174a821c": {
+      "profiles.id": 1
+    },
+    "96e51e46-30ee-4712-b2b1-41544b46b900": {
+      "profiles.id": 1
+    },
+    "2984bd27-7124-4ce9-9762-4e39f9107f92": {
+      "profiles.id": 1,
+      "community_posts.author_id": 2
+    },
+    "e63f0fa2-31ca-42b8-8f0f-5dc2e143da75": {
+      "profiles.id": 1
+    },
+    "a5420f98-0263-49a0-a05e-ad21994b40a5": {
+      "profiles.id": 1,
+      "study_group_members.user_id": 1,
+      "study_groups.creator_id": 1
+    },
+    "dc2806f4-d9d4-44af-97ca-d140362fca15": {
+      "profiles.id": 1
+    },
+    "c73cbd72-f399-4f11-b135-28ad336b5ef7": {
+      "profiles.id": 1,
+      "study_group_members.user_id": 1,
+      "study_groups.creator_id": 1
+    },
+    "603b9a19-62d3-4664-96e5-acb8dd4b703f": {
+      "profiles.id": 1,
+      "anonymous_spectators.user_id": 1
+    },
+    "b5cbb963-93ac-4509-abca-11bf3eb5df13": {
+      "profiles.id": 1
+    },
+    "abb83246-47a4-4c2e-95b5-4a28df67fd57": {
+      "profiles.id": 1
+    },
+    "d289d6a3-eb86-4c9b-a78a-2fb380e46d27": {
+      "profiles.id": 1,
+      "study_group_members.user_id": 1
+    },
+    "23f39f5b-cee2-4cf7-a4b4-399bd58a66b4": {
+      "profiles.id": 1,
+      "community_posts.author_id": 2,
+      "study_group_members.user_id": 1
+    },
+    "0d58ec4a-5ffa-402d-a893-6a81df38187a": {
+      "profiles.id": 1,
+      "community_posts.author_id": 4,
+      "study_group_members.user_id": 1,
+      "community_reports.reporter_id": 1
+    },
+    "92eeb8d4-029c-4312-964a-6d5342fa07a8": {
+      "profiles.id": 1
+    },
+    "607d921c-3740-4e1b-83e6-5452f090bc2a": {
+      "profiles.id": 1,
+      "community_posts.author_id": 3,
+      "study_group_members.user_id": 2,
+      "study_groups.creator_id": 2
+    },
+    "4ce42934-a34c-4727-b540-c7265af13107": {
+      "profiles.id": 1
+    },
+    "_errors": [
+      {
+        "table": "marketplace_products",
+        "col": "seller_id",
+        "message": "invalid input syntax for type bigint: \"8a83b0b0-2649-4f11-a22a-b49b9bd66473\""
+      },
+      {
+        "table": "community_reports",
+        "col": "target_user_id",
+        "message": "column community_reports.target_user_id does not exist"
+      },
+      {
+        "table": "friendships",
+        "col": "user_id",
+        "message": "Could not find the table 'public.friendships' in the schema cache"
+      },
+      {
+        "table": "friendships",
+        "col": "friend_id",
+        "message": "Could not find the table 'public.friendships' in the schema cache"
+      },
+      {
+        "table": "rivalries",
+        "col": "user_id",
+        "message": "Could not find the table 'public.rivalries' in the schema cache"
+      },
+      {
+        "table": "rivalries",
+        "col": "rival_id",
+        "message": "Could not find the table 'public.rivalries' in the schema cache"
+      },
+      {
+        "table": "quiz_attempts",
+        "col": "user_id",
+        "message": "Could not find the table 'public.quiz_attempts' in the schema cache"
+      },
+      {
+        "table": "user_progress",
+        "col": "user_id",
+        "message": "Could not find the table 'public.user_progress' in the schema cache"
+      },
+      {
+        "table": "achievements",
+        "col": "user_id",
+        "message": "column achievements.user_id does not exist"
+      },
+      {
+        "table": "marketplace_orders",
+        "col": "buyer_id",
+        "message": "Could not find the table 'public.marketplace_orders' in the schema cache"
+      },
+      {
+        "table": "marketplace_orders",
+        "col": "seller_id",
+        "message": "Could not find the table 'public.marketplace_orders' in the schema cache"
+      },
+      {
+        "table": "support_tickets",
+        "col": "user_id",
+        "message": "Could not find the table 'public.support_tickets' in the schema cache"
+      },
+      {
+        "table": "feedback",
+        "col": "user_id",
+        "message": "Could not find the table 'public.feedback' in the schema cache"
+      }
+    ]
+  },
+  "errors": [
+    {
+      "table": "marketplace_products",
+      "col": "seller_id",
+      "message": "invalid input syntax for type bigint: \"8a83b0b0-2649-4f11-a22a-b49b9bd66473\""
+    },
+    {
+      "table": "community_reports",
+      "col": "target_user_id",
+      "message": "column community_reports.target_user_id does not exist"
+    },
+    {
+      "table": "friendships",
+      "col": "user_id",
+      "message": "Could not find the table 'public.friendships' in the schema cache"
+    },
+    {
+      "table": "friendships",
+      "col": "friend_id",
+      "message": "Could not find the table 'public.friendships' in the schema cache"
+    },
+    {
+      "table": "rivalries",
+      "col": "user_id",
+      "message": "Could not find the table 'public.rivalries' in the schema cache"
+    },
+    {
+      "table": "rivalries",
+      "col": "rival_id",
+      "message": "Could not find the table 'public.rivalries' in the schema cache"
+    },
+    {
+      "table": "quiz_attempts",
+      "col": "user_id",
+      "message": "Could not find the table 'public.quiz_attempts' in the schema cache"
+    },
+    {
+      "table": "user_progress",
+      "col": "user_id",
+      "message": "Could not find the table 'public.user_progress' in the schema cache"
+    },
+    {
+      "table": "achievements",
+      "col": "user_id",
+      "message": "column achievements.user_id does not exist"
+    },
+    {
+      "table": "marketplace_orders",
+      "col": "buyer_id",
+      "message": "Could not find the table 'public.marketplace_orders' in the schema cache"
+    },
+    {
+      "table": "marketplace_orders",
+      "col": "seller_id",
+      "message": "Could not find the table 'public.marketplace_orders' in the schema cache"
+    },
+    {
+      "table": "support_tickets",
+      "col": "user_id",
+      "message": "Could not find the table 'public.support_tickets' in the schema cache"
+    },
+    {
+      "table": "feedback",
+      "col": "user_id",
+      "message": "Could not find the table 'public.feedback' in the schema cache"
+    }
+  ]
+}

@@ -1,0 +1,158 @@
+[
+  {
+    "table": "profiles",
+    "col": "id",
+    "count": 0,
+    "error": null
+  },
+  {
+    "table": "smart_coin_ledger",
+    "col": "user_id",
+    "count": 0,
+    "error": null
+  },
+  {
+    "table": "smart_coin_ledger",
+    "col": "from_user_id",
+    "count": 0,
+    "error": null
+  },
+  {
+    "table": "smart_coin_ledger",
+    "col": "to_user_id",
+    "count": 0,
+    "error": null
+  },
+  {
+    "table": "community_posts",
+    "col": "author_id",
+    "count": 0,
+    "error": null
+  },
+  {
+    "table": "community_comments",
+    "col": "author_id",
+    "count": 0,
+    "error": null
+  },
+  {
+    "table": "community_post_reactions",
+    "col": "user_id",
+    "count": 0,
+    "error": null
+  },
+  {
+    "table": "community_reports",
+    "col": "reporter_id",
+    "count": 0,
+    "error": null
+  },
+  {
+    "table": "community_reports",
+    "col": "target_user_id",
+    "count": 0,
+    "error": "column community_reports.target_user_id does not exist"
+  },
+  {
+    "table": "study_groups",
+    "col": "creator_id",
+    "count": 0,
+    "error": null
+  },
+  {
+    "table": "study_group_members",
+    "col": "user_id",
+    "count": 0,
+    "error": null
+  },
+  {
+    "table": "anonymous_spectators",
+    "col": "user_id",
+    "count": 0,
+    "error": null
+  },
+  {
+    "table": "lecture_classrooms",
+    "col": "owner_id",
+    "count": 0,
+    "error": null
+  },
+  {
+    "table": "lecture_classroom_members",
+    "col": "user_id",
+    "count": 0,
+    "error": null
+  },
+  {
+    "table": "notifications",
+    "col": "user_id",
+    "count": 0,
+    "error": null
+  },
+  {
+    "table": "wallet_pins",
+    "col": "user_id",
+    "count": 0,
+    "error": null
+  },
+  {
+    "table": "push_subscriptions",
+    "col": "user_id",
+    "count": 0,
+    "error": null
+  },
+  {
+    "table": "notification_preferences",
+    "col": "user_id",
+    "count": 0,
+    "error": null
+  },
+  {
+    "table": "question_attempts",
+    "col": "user_id",
+    "count": 0,
+    "error": null
+  },
+  {
+    "table": "user_achievements",
+    "col": "user_id",
+    "count": 0,
+    "error": null
+  },
+  {
+    "table": "arena_presence",
+    "col": "user_id",
+    "count": 0,
+    "error": null
+  },
+  {
+    "table": "arena_queue",
+    "col": "user_id",
+    "count": 0,
+    "error": null
+  },
+  {
+    "table": "duels",
+    "col": "user_id",
+    "count": 0,
+    "error": null
+  },
+  {
+    "table": "competitive_matches",
+    "col": "creator_id",
+    "count": 0,
+    "error": null
+  },
+  {
+    "table": "competitive_matches",
+    "col": "opponent_id",
+    "count": 0,
+    "error": null
+  },
+  {
+    "table": "competitive_match_answers",
+    "col": "player_id",
+    "count": 0,
+    "error": null
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "createClient": 1,
+  "getSession": 3,
+  "getUser": 5,
+  "refresh": 5,
+  "onAuth": [
+    "src/components/CommunityAuthModal.jsx",
+    "src/context/AppContext.jsx"
+  ]
+}

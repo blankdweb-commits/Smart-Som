@@ -1,0 +1,144 @@
+{
+  "ok": true,
+  "status": 201,
+  "body": [
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 1,
+      "column_name": "id",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 2,
+      "column_name": "author_id",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 3,
+      "column_name": "content",
+      "data_type": "text"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 4,
+      "column_name": "image_url",
+      "data_type": "text"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 5,
+      "column_name": "section",
+      "data_type": "text"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 6,
+      "column_name": "group_id",
+      "data_type": "bigint"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 7,
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 8,
+      "column_name": "last_interaction_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 9,
+      "column_name": "lives_until",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 10,
+      "column_name": "display_name",
+      "data_type": "text"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 11,
+      "column_name": "avatar_url",
+      "data_type": "text"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 12,
+      "column_name": "year",
+      "data_type": "text"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 13,
+      "column_name": "like_count",
+      "data_type": "integer"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 14,
+      "column_name": "reply_count",
+      "data_type": "integer"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 15,
+      "column_name": "share_count",
+      "data_type": "integer"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 16,
+      "column_name": "liked_by_current_user",
+      "data_type": "boolean"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 17,
+      "column_name": "post_state",
+      "data_type": "text"
+    },
+    {
+      "table_name": "community_feed",
+      "ordinal_position": 18,
+      "column_name": "has_crown",
+      "data_type": "boolean"
+    },
+    {
+      "table_name": "community_profiles",
+      "ordinal_position": 1,
+      "column_name": "id",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "community_profiles",
+      "ordinal_position": 2,
+      "column_name": "display_name",
+      "data_type": "text"
+    },
+    {
+      "table_name": "community_profiles",
+      "ordinal_position": 3,
+      "column_name": "avatar_url",
+      "data_type": "text"
+    },
+    {
+      "table_name": "community_profiles",
+      "ordinal_position": 4,
+      "column_name": "year",
+      "data_type": "text"
+    },
+    {
+      "table_name": "community_profiles",
+      "ordinal_position": 5,
+      "column_name": "has_crown",
+      "data_type": "boolean"
+    }
+  ]
+}

@@ -59,14 +59,12 @@ const PageLoader = () => (
   </div>
 );
 
-// Session-aware root route: an authenticated device lands on the dashboard;
-// everyone else gets the PUBLIC crawlable landing page (real PolyNurse content,
-// no login wall) with clear navigation into the app. AdSense crawlers therefore
-// receive a genuine HTTP 200 page with meaningful content at "/".
+// Session-aware root route: authenticated users land on dashboard; unauthenticated
+// visitors see the Arena entry page with a sign-in card (investor round Task 3).
 const RootRedirect = () => {
   const { session, loadingAuth } = useAppContext();
   if (loadingAuth) return <PageLoader />;
-  return session ? <Navigate to="/dashboard" replace /> : <Landing />;
+  return session ? <Navigate to="/dashboard" replace /> : <Navigate to="/rumble" replace state={{ fromRoot: true }} />;
 };
 
 // Full-screen achievement celebration host — mounted ONCE at the app root (not
@@ -123,6 +121,7 @@ const AppRouter = () => (
       <Route path="/login" element={<Auth />} />
       <Route path="/signup" element={<Auth />} />
       <Route path="/rumble" element={<Rumble />} />
+      <Route path="/rumble/result/:matchId" element={<RequireAuth><Rumble /></RequireAuth>} />
       <Route path="/blitz-duel" element={<RequireAuth><BlitzDuel /></RequireAuth>} />
       <Route path="/rivals" element={<RequireAuth><Rivals /></RequireAuth>} />
       <Route path="/wallet" element={<RequireAuth><Wallet /></RequireAuth>} />

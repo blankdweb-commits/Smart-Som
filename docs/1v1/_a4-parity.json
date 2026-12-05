@@ -1,0 +1,152 @@
+{
+  "files": [
+    {
+      "file": "anat_bank_FINAL_1000_all_hard.json",
+      "total": 20,
+      "matched": 20,
+      "missing": 0,
+      "fieldCounts": {
+        "question_text": 20,
+        "options": 20,
+        "correct_answer": 20,
+        "explanation": 20,
+        "subject": 20,
+        "topic": 20,
+        "difficulty": 20
+      }
+    },
+    {
+      "file": "Foundation_Tournament_Pool_500.json",
+      "total": 20,
+      "matched": 20,
+      "missing": 0,
+      "fieldCounts": {
+        "question_text": 20,
+        "options": 20,
+        "correct_answer": 20,
+        "explanation": 20,
+        "subject": 20,
+        "topic": 20,
+        "difficulty": 20
+      }
+    },
+    {
+      "file": "medsurg_tournament_500.json",
+      "total": 20,
+      "matched": 20,
+      "missing": 0,
+      "fieldCounts": {
+        "question_text": 20,
+        "options": 20,
+        "correct_answer": 20,
+        "explanation": 20,
+        "subject": 20,
+        "topic": 0,
+        "difficulty": 20
+      }
+    }
+  ],
+  "liveStatements": 60,
+  "mismatches": [
+    {
+      "file": "medsurg_tournament_500.json",
+      "idx": 0,
+      "field": "topic"
+    },
+    {
+      "file": "medsurg_tournament_500.json",
+      "idx": 25,
+      "field": "topic"
+    },
+    {
+      "file": "medsurg_tournament_500.json",
+      "idx": 50,
+      "field": "topic"
+    },
+    {
+      "file": "medsurg_tournament_500.json",
+      "idx": 75,
+      "field": "topic"
+    },
+    {
+      "file": "medsurg_tournament_500.json",
+      "idx": 100,
+      "field": "topic"
+    },
+    {
+      "file": "medsurg_tournament_500.json",
+      "idx": 125,
+      "field": "topic"
+    },
+    {
+      "file": "medsurg_tournament_500.json",
+      "idx": 150,
+      "field": "topic"
+    },
+    {
+      "file": "medsurg_tournament_500.json",
+      "idx": 175,
+      "field": "topic"
+    },
+    {
+      "file": "medsurg_tournament_500.json",
+      "idx": 200,
+      "field": "topic"
+    },
+    {
+      "file": "medsurg_tournament_500.json",
+      "idx": 225,
+      "field": "topic"
+    },
+    {
+      "file": "medsurg_tournament_500.json",
+      "idx": 250,
+      "field": "topic"
+    },
+    {
+      "file": "medsurg_tournament_500.json",
+      "idx": 275,
+      "field": "topic"
+    },
+    {
+      "file": "medsurg_tournament_500.json",
+      "idx": 300,
+      "field": "topic"
+    },
+    {
+      "file": "medsurg_tournament_500.json",
+      "idx": 325,
+      "field": "topic"
+    },
+    {
+      "file": "medsurg_tournament_500.json",
+      "idx": 350,
+      "field": "topic"
+    },
+    {
+      "file": "medsurg_tournament_500.json",
+      "idx": 375,
+      "field": "topic"
+    },
+    {
+      "file": "medsurg_tournament_500.json",
+      "idx": 400,
+      "field": "topic"
+    },
+    {
+      "file": "medsurg_tournament_500.json",
+      "idx": 425,
+      "field": "topic"
+    },
+    {
+      "file": "medsurg_tournament_500.json",
+      "idx": 450,
+      "field": "topic"
+    },
+    {
+      "file": "medsurg_tournament_500.json",
+      "idx": 475,
+      "field": "topic"
+    }
+  ]
+}

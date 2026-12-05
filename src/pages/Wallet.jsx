@@ -64,9 +64,12 @@ const Wallet = () => {
   const [toQuery, setToQuery] = useState('');
   const [activeToQuery, setActiveToQuery] = useState('');
   const [people, setPeople] = useState([]);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchError, setSearchError] = useState(null);
   const [recipient, setRecipient] = useState(null);
   const [amount, setAmount] = useState('');
   const transferRequestIdRef = useRef(null);
+  const searchSeqRef = useRef(0);
 
   // bank
   const [borrowAmount, setBorrowAmount] = useState('');
@@ -136,15 +139,48 @@ const Wallet = () => {
   }, [toQuery]);
 
   useEffect(() => {
-    if (!supabase || !activeToQuery) { setPeople([]); return; }
+    if (!activeToQuery) {
+      setPeople([]);
+      setSearchLoading(false);
+      setSearchError(null);
+      return;
+    }
+    if (!supabase) {
+      setPeople([]);
+      setSearchLoading(false);
+      setSearchError('Search is unavailable right now.');
+      return;
+    }
     let stopped = false;
+    const seq = ++searchSeqRef.current;
+    setSearchLoading(true);
+    setSearchError(null);
     (async () => {
       const { searchPeople } = await import('../utils/economyApi');
-      const rows = await searchPeople(supabase, activeToQuery);
-      if (!stopped) setPeople(rows);
-    })();
+      const { results, error } = await searchPeople(supabase, activeToQuery);
+      if (stopped || seq !== searchSeqRef.current) return;
+      if (error) {
+        setPeople([]);
+        setSearchError('Could not search users. Check your connection and try again.');
+        return;
+      }
+      const seen = new Set();
+      const rows = (Array.isArray(results) ? results : []).filter((p) => {
+        const id = p?.userId;
+        if (!id || id === session?.user?.id || seen.has(id)) return false;
+        seen.add(id);
+        return true;
+      });
+      setPeople(rows);
+    })().catch(() => {
+      if (stopped || seq !== searchSeqRef.current) return;
+      setPeople([]);
+      setSearchError('Could not search users. Check your connection and try again.');
+    }).finally(() => {
+      if (!stopped && seq === searchSeqRef.current) setSearchLoading(false);
+    });
     return () => { stopped = true; };
-  }, [supabase, activeToQuery]);
+  }, [supabase, activeToQuery, session?.user?.id]);
 
   useEffect(() => { transferRequestIdRef.current = null; }, [recipient, amount]);
   useEffect(() => { borrowRequestIdRef.current = null; }, [borrowAmount]);
@@ -495,23 +531,35 @@ const Wallet = () => {
               {toQuery.trim() && toQuery.trim().length < SEARCH_MIN && (
                 <p className="mt-2 text-[10px] font-bold text-slate-400">Type at least {SEARCH_MIN} characters.</p>
               )}
-              {!recipient && people.length > 0 && (
+              {!recipient && searchLoading && activeToQuery && (
+                <p className="mt-2 text-xs font-bold text-slate-500 dark:text-slate-400 flex items-center gap-2"><Loader2 size={14} className="animate-spin" /> Searching...</p>
+              )}
+              {!recipient && searchError && (
+                <div className="mt-2 rounded-xl bg-red-50 dark:bg-red-900/20 px-3 py-2 text-xs font-bold text-red-600 dark:text-red-400 flex items-center justify-between gap-2">
+                  <span>{searchError}</span>
+                  <button onClick={() => { setActiveToQuery(''); setTimeout(() => setActiveToQuery(toQuery.trim().length >= SEARCH_MIN ? toQuery.trim() : ''), 0); }} className="shrink-0 underline">Retry</button>
+                </div>
+              )}
+              {!recipient && !searchLoading && !searchError && people.length > 0 && (
                 <ul className="mt-2 space-y-2">
                   {people.map((p) => (
                     <li key={p.userId}>
                       <button
-                        onClick={() => { setRecipient(p); setToQuery(''); }}
+                        onClick={() => { setRecipient(p); setToQuery(''); setPeople([]); setSearchError(null); }}
                         className="w-full text-left rounded-2xl border border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-3 hover:border-polynurse-300 transition"
                       >
                         <span className="font-black text-sm text-slate-900 dark:text-white">{p.name}</span>
+                        <span className="block text-[10px] font-bold uppercase tracking-widest text-slate-400 mt-0.5">
+                          {p.relStatus === 'friend' ? 'Friend' : p.relStatus === 'rival' ? 'Rival' : p.relStatus === 'pending_out' ? 'Request sent' : p.relStatus === 'pending_in' ? 'Pending request' : 'Scholar'}
+                        </span>
                       </button>
                     </li>
                   ))}
                 </ul>
               )}
-              {!recipient && activeToQuery && people.length === 0 && (
+              {!recipient && !searchLoading && !searchError && activeToQuery && people.length === 0 && (
                 <p className="mt-2 text-xs font-bold text-slate-500 dark:text-slate-400">
-                  Nobody matches “{activeToQuery}”. They may not have activated their account.
+                  Nobody matches ?{activeToQuery}?. Try a different name or handle.
                 </p>
               )}
             </section>

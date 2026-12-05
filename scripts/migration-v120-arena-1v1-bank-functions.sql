@@ -17,7 +17,7 @@
 -- Pharmacology has no data yet; a course with fewer than 40 rows returns NO_QUESTIONS. Works without Pharmacology.
 --
 -- Apply order: scripts/migration-v119-1v1-seed-blitz-bank.sql THEN scripts/migration-v120-arena-1v1-bank-functions.sql.
--- Deploy the client change together with v120 (old tabs get INVALID_COURSE until refreshed).
+-- DB first, client within minutes; between the two steps old tabs get INVALID_COURSE (expected, harmless); refresh fixes it.
 -- v119 seeds Reproductive Health; Blitz Duel (blitz_duel_*) is NOT modified; no blitz_duel_* function is recreated.
 -- Live error convention preserved: operational refusals are returned JSON {ok:false,error:'CODE'}, not raised exceptions;
 -- NULL from _arena_board/_cm_serve_questions is still converted to NO_QUESTIONS; NOT EXISTS matching keeps replay safe.
@@ -567,5 +567,7 @@ BEGIN
   IF (SELECT count(*) FROM _v120_blitz_before) <> (SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname LIKE 'blitz\_duel\_%' ESCAPE '\') THEN
     RAISE EXCEPTION 'v120: blitz_duel_* function count changed'; END IF;
 END $$;
+
+NOTIFY pgrst, 'reload schema';
 
 COMMIT;

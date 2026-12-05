@@ -1,0 +1,26 @@
+{
+  "groups": 9,
+  "groupIds": [
+    653,
+    654,
+    655,
+    656,
+    659,
+    660,
+    661,
+    662,
+    650
+  ],
+  "groupNonCandidateMembers": [],
+  "rooms": 3,
+  "roomIds": [
+    "9cf67128-780d-44b4-b14b-4ac40a36381a",
+    "4be341ed-da9a-4742-ad05-702aca59d576",
+    "cfa601a9-3cc7-4c01-876c-1e3771526724"
+  ],
+  "roomNonCandidateMembers": [],
+  "posts": 25,
+  "postNonCandidateReactions": [],
+  "postNonCandidateComments": [],
+  "postNonCandidateReplies": []
+}

@@ -1,0 +1,5 @@
+-- DRAFT ONLY - NEEDS REVIEW - DO NOT APPLY
+-- Caller graph incomplete. No JS callers found by grep; DB prosrc/triggers/views/policies/cron none found.
+-- Functions: bump_group_quiz_streak, get_course_difficulty_status, get_one_course_difficulty_status,
+-- record_course_difficulty_correct, record_question_seen, lecture_note_attempt, admin_set_activation, admin_set_role.
+-- _has_crown intentionally excluded (DO NOT TOUCH; community view dependency).

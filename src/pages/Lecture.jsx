@@ -12,7 +12,8 @@ import {
 import { useLectureRoomRealtime } from '../hooks/useLectureRoomRealtime';
 import { preflightAudio, audioStatus } from '../utils/lectureAudio';
 import LectureNotes from './lecture/LectureNotes';
-import { uploadFile, getPublicUrl } from '../utils/supabase';
+import { resolveStorageUrl } from '../utils/supabase';
+import { replaceUserImage, validateImageFile } from '../utils/imageUpload';
 import {
   ArrowRight, Radio, Mic, Volume2, ChevronLeft, Users, Clock, Send,
   RefreshCw, Loader2, Copy, Check, X, Shield, User, Plus, Trash2,
@@ -43,26 +44,41 @@ function ProfileGate({ onDone }) {
       try {
         const res = await profileGet(session);
         if (!cancelled && res?.profile) {
-          if (res.profile.photoReady || res.profile.photo_ready) onDone();
-          else { setName(res.profile.display_name || ''); setPhotoUrl(res.profile.photo_url || ''); setChecking(false); }
+          const ready = res.profile.photoReady || res.profile.photo_ready;
+          const url = res.profile.photoUrl || res.profile.photo_url || '';
+          if (ready && resolveStorageUrl(url)) onDone();
+          else { setName(res.profile.display_name || ''); setPhotoUrl(url); setChecking(false); }
         } else if (!cancelled) setChecking(false);
       } catch {
         if (!cancelled) setChecking(false);
       }
     })();
     return () => { cancelled = true; };
-  }, [session]);
+  }, [session, onDone]);
 
   if (checking) return <div className="py-10 text-center"><Loader2 className="animate-spin mx-auto" size={24} /></div>;
 
   const uploadPhoto = async (file) => {
     if (!file) return;
+    const validationError = validateImageFile(file);
+    if (validationError) {
+      setError({ message: validationError });
+      return;
+    }
     setBusy(true);
+    setError(null);
+    const previousPhoto = photoUrl;
     try {
-      const path = `lecture-profile/${session.user.id}-${Date.now()}.${(file.name.split('.').pop() || 'jpg').toLowerCase()}`;
-      await uploadFile('uploads', path, file);
-      setPhotoUrl(getPublicUrl('uploads', path));
+      const uploaded = await replaceUserImage({
+        userId: session?.user?.id,
+        file,
+        folder: 'lecture-profile',
+        bucket: 'uploads',
+        previousPath: previousPhoto,
+      });
+      setPhotoUrl(uploaded.path);
     } catch (err) {
+      setPhotoUrl(previousPhoto);
       setError({ message: 'Photo upload failed: ' + (err.message || 'unknown') });
     } finally {
       setBusy(false);
@@ -71,11 +87,13 @@ function ProfileGate({ onDone }) {
 
   const save = async () => {
     setBusy(true);
+    setError(null);
     try {
       await profileSet(session, name.trim(), photoUrl || null);
       onDone();
     } catch (err) {
       setError(lectureError(err));
+    } finally {
       setBusy(false);
     }
   };
@@ -88,7 +106,7 @@ function ProfileGate({ onDone }) {
       <div>
         <label className="text-xs font-black uppercase tracking-widest text-slate-400">Photo (required)</label>
         <input type="file" accept="image/*" onChange={(e) => uploadPhoto(e.target.files?.[0])} className="block w-full text-xs mt-1" />
-        {photoUrl && <img src={photoUrl} alt="Profile" className="w-16 h-16 rounded-full object-cover mt-2" />}
+        {photoUrl && <img src={resolveStorageUrl(photoUrl)} alt="Profile" className="w-16 h-16 rounded-full object-cover mt-2" onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.style.display = 'none'; }} />}
       </div>
       {error && <p className="text-xs font-bold text-red-500">{error.message}</p>}
       <button disabled={busy || name.trim().length < 2 || !photoUrl} onClick={save} className="w-full px-5 py-3 rounded-2xl bg-polynurse-600 text-white font-black text-xs uppercase tracking-widest disabled:opacity-40">
@@ -659,10 +677,9 @@ function StudentsTab({ classroomId, isOwner, session, onError }) {
         {members.map((m) => (
           <li key={m.userId} className="flex items-center gap-2.5 text-sm">
             {m.avatarUrl ? (
-              <img src={m.avatarUrl} alt="" className="w-7 h-7 rounded-full object-cover shrink-0" />
-            ) : (
-              <span className="w-7 h-7 rounded-full bg-polynurse-100 dark:bg-polynurse-900/40 text-polynurse-700 dark:text-polynurse-300 flex items-center justify-center text-[10px] font-black shrink-0">{m.displayName.slice(0, 1).toUpperCase()}</span>
-            )}
+              <img src={resolveStorageUrl(m.avatarUrl)} alt="" className="w-7 h-7 rounded-full object-cover shrink-0" onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.nextElementSibling?.classList.remove('hidden'); }} />
+            ) : null}
+            <span className={`${m.avatarUrl ? 'hidden' : ''} w-7 h-7 rounded-full bg-polynurse-100 dark:bg-polynurse-900/40 text-polynurse-700 dark:text-polynurse-300 flex items-center justify-center text-[10px] font-black shrink-0`}>{m.displayName.slice(0, 1).toUpperCase()}</span>
             <span className="flex-1 min-w-0 truncate font-bold">{m.displayName}{m.role === 'owner' ? ' (lecturer)' : ''}</span>
             {isOwner && m.role !== 'owner' && (
               <>

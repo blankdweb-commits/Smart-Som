@@ -1,0 +1,147 @@
+[
+  {
+    "grantee": "postgres",
+    "specific_name": "_arena_board_30760",
+    "privilege_type": "EXECUTE"
+  },
+  {
+    "grantee": "service_role",
+    "specific_name": "_arena_board_30760",
+    "privilege_type": "EXECUTE"
+  },
+  {
+    "grantee": "postgres",
+    "specific_name": "_arena_bot_turn_30779",
+    "privilege_type": "EXECUTE"
+  },
+  {
+    "grantee": "service_role",
+    "specific_name": "_arena_bot_turn_30779",
+    "privilege_type": "EXECUTE"
+  },
+  {
+    "grantee": "postgres",
+    "specific_name": "_arena_create_match_core_30984",
+    "privilege_type": "EXECUTE"
+  },
+  {
+    "grantee": "service_role",
+    "specific_name": "_arena_create_match_core_30984",
+    "privilege_type": "EXECUTE"
+  },
+  {
+    "grantee": "postgres",
+    "specific_name": "_cm_serve_questions_29199",
+    "privilege_type": "EXECUTE"
+  },
+  {
+    "grantee": "service_role",
+    "specific_name": "_cm_serve_questions_29199",
+    "privilege_type": "EXECUTE"
+  },
+  {
+    "grantee": "authenticated",
+    "specific_name": "arena_answer_30786",
+    "privilege_type": "EXECUTE"
+  },
+  {
+    "grantee": "postgres",
+    "specific_name": "arena_answer_30786",
+    "privilege_type": "EXECUTE"
+  },
+  {
+    "grantee": "service_role",
+    "specific_name": "arena_answer_30786",
+    "privilege_type": "EXECUTE"
+  },
+  {
+    "grantee": "authenticated",
+    "specific_name": "arena_create_match_31583",
+    "privilege_type": "EXECUTE"
+  },
+  {
+    "grantee": "postgres",
+    "specific_name": "arena_create_match_31583",
+    "privilege_type": "EXECUTE"
+  },
+  {
+    "grantee": "service_role",
+    "specific_name": "arena_create_match_31583",
+    "privilege_type": "EXECUTE"
+  },
+  {
+    "grantee": "authenticated",
+    "specific_name": "arena_enqueue_30794",
+    "privilege_type": "EXECUTE"
+  },
+  {
+    "grantee": "postgres",
+    "specific_name": "arena_enqueue_30794",
+    "privilege_type": "EXECUTE"
+  },
+  {
+    "grantee": "service_role",
+    "specific_name": "arena_enqueue_30794",
+    "privilege_type": "EXECUTE"
+  },
+  {
+    "grantee": "authenticated",
+    "specific_name": "arena_invite_31196",
+    "privilege_type": "EXECUTE"
+  },
+  {
+    "grantee": "postgres",
+    "specific_name": "arena_invite_31196",
+    "privilege_type": "EXECUTE"
+  },
+  {
+    "grantee": "service_role",
+    "specific_name": "arena_invite_31196",
+    "privilege_type": "EXECUTE"
+  },
+  {
+    "grantee": "authenticated",
+    "specific_name": "arena_invite_respond_31198",
+    "privilege_type": "EXECUTE"
+  },
+  {
+    "grantee": "postgres",
+    "specific_name": "arena_invite_respond_31198",
+    "privilege_type": "EXECUTE"
+  },
+  {
+    "grantee": "service_role",
+    "specific_name": "arena_invite_respond_31198",
+    "privilege_type": "EXECUTE"
+  },
+  {
+    "grantee": "authenticated",
+    "specific_name": "arena_invites_list_31197",
+    "privilege_type": "EXECUTE"
+  },
+  {
+    "grantee": "postgres",
+    "specific_name": "arena_invites_list_31197",
+    "privilege_type": "EXECUTE"
+  },
+  {
+    "grantee": "service_role",
+    "specific_name": "arena_invites_list_31197",
+    "privilege_type": "EXECUTE"
+  },
+  {
+    "grantee": "authenticated",
+    "specific_name": "submit_competitive_answer_30256",
+    "privilege_type": "EXECUTE"
+  },
+  {
+    "grantee": "postgres",
+    "specific_name": "submit_competitive_answer_30256",
+    "privilege_type": "EXECUTE"
+  },
+  {
+    "grantee": "service_role",
+    "specific_name": "submit_competitive_answer_30256",
+    "privilege_type": "EXECUTE"
+  }
+]

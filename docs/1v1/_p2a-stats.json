@@ -1,0 +1,105 @@
+{
+  "inv": [
+    {
+      "file": "Foundation_Tournament_Pool_500.json",
+      "size": 516738,
+      "format": "json",
+      "rows": 500,
+      "keys": [
+        "number",
+        "question",
+        "options",
+        "correct",
+        "correct_text",
+        "explanation",
+        "subject",
+        "topic",
+        "difficulty",
+        "cognitive_level",
+        "category"
+      ],
+      "valid": 0,
+      "invalid": 500,
+      "dupWithin": 3,
+      "parseErr": null
+    },
+    {
+      "file": "anat_bank_FINAL_1000_all_hard.json",
+      "size": 1256896,
+      "format": "json",
+      "rows": 1000,
+      "keys": [
+        "id",
+        "course",
+        "topic",
+        "question",
+        "options",
+        "correct_answer",
+        "rationale",
+        "difficulty",
+        "cognitive_level",
+        "tested_concept",
+        "verify_flag"
+      ],
+      "valid": 0,
+      "invalid": 1000,
+      "dupWithin": 0,
+      "parseErr": null
+    },
+    {
+      "file": "medsurg_tournament_500.json",
+      "size": 504567,
+      "format": "json",
+      "rows": 500,
+      "keys": [
+        "number",
+        "stem",
+        "options",
+        "correct",
+        "rationale",
+        "tag"
+      ],
+      "valid": 0,
+      "invalid": 500,
+      "dupWithin": 0,
+      "parseErr": null
+    },
+    {
+      "file": "pharmacology_tournament_500.json",
+      "size": 421394,
+      "format": "json",
+      "rows": 0,
+      "course": "UNKNOWN(pharmacology by filename?)",
+      "keys": [],
+      "valid": 0,
+      "invalid": 0,
+      "parseErr": "ALL_ZERO_BYTES",
+      "nonZero": false
+    },
+    {
+      "file": "reproductive_health_500.json",
+      "size": 617813,
+      "format": "json",
+      "rows": 500,
+      "keys": [
+        "id",
+        "course",
+        "topic",
+        "question",
+        "options",
+        "correct_answer",
+        "rationale",
+        "difficulty",
+        "cognitive_level",
+        "tested_concept",
+        "verify_flag"
+      ],
+      "valid": 0,
+      "invalid": 500,
+      "dupWithin": 0,
+      "parseErr": null
+    }
+  ],
+  "dupAcross": 0,
+  "totalUniqueNorms": 2497
+}

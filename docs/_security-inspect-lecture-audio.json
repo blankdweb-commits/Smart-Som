@@ -1,0 +1,37 @@
+{
+  "lecture_notes_audio_refs": {
+    "ok": true,
+    "status": 201,
+    "body": []
+  },
+  "objects_lecture_like": {
+    "ok": true,
+    "status": 201,
+    "body": []
+  },
+  "view_defs_with_security": {
+    "ok": true,
+    "status": 201,
+    "body": [
+      {
+        "nspname": "public",
+        "relname": "community_feed",
+        "relkind": "v",
+        "reloptions": null,
+        "def": " SELECT p.id,\n    p.author_id,\n    p.content,\n    p.image_url,\n    p.section,\n    p.group_id,\n    p.created_at,\n    p.last_interaction_at,\n    community_post_lives_until(p.*) AS lives_until,\n    cp.display_name,\n    cp.avatar_url,\n    cp.year,\n    ( SELECT count(*)::integer AS count\n           FROM community_post_likes l\n          WHERE l.post_id = p.id) AS like_count,\n    ( SELECT count(*)::integer AS count\n           FROM community_comments c\n          WHERE c.post_id = p.id AND NOT c.is_deleted) AS reply_count,\n    ( SELECT count(*)::integer AS count\n           FROM community_post_shares s\n          WHERE s.post_id = p.id) AS share_count,\n    (EXISTS ( SELECT 1\n           FROM community_post_likes l2\n          WHERE l2.post_id = p.id AND l2.user_id = auth.uid())) AS liked_by_current_user,\n        CASE\n            WHEN now() <= (COALESCE(p.last_interaction_at, p.created_at) + '00:01:50'::interval) THEN 'active'::text\n            ELSE 'cold'::text\n        END AS post_state,\n    COALESCE(cp.has_crown, false) AS has_crown\n   FROM community_posts p\n     LEFT JOIN community_profiles cp ON cp.id = p.author_id\n  WHERE NOT p.is_deleted AND NOT p.is_hidden AND now() <= community_post_lives_until(p.*) AND (p.group_id IS NULL OR NOT (EXISTS ( SELECT 1\n           FROM study_groups ag\n          WHERE ag.id = p.group_id AND ag.type = 'anonymous'::text)));"
+      },
+      {
+        "nspname": "public",
+        "relname": "community_profiles",
+        "relkind": "v",
+        "reloptions": null,
+        "def": " SELECT id,\n        CASE\n            WHEN COALESCE(NULLIF(TRIM(BOTH FROM identity_name), ''::text), ''::text) = ''::text THEN 'Scholar'::text\n            ELSE TRIM(BOTH FROM identity_name)\n        END AS display_name,\n    ''::text AS avatar_url,\n        CASE\n            WHEN level ~ '^\\d'::text THEN regexp_replace(level, '[^0-9]'::text, ''::text, 'g'::text)\n            ELSE NULL::text\n        END AS year,\n    _has_crown(id) AS has_crown\n   FROM profiles p;"
+      }
+    ]
+  },
+  "pg_settings_security_invoker": {
+    "ok": true,
+    "status": 201,
+    "body": []
+  }
+}

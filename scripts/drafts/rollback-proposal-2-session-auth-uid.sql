@@ -1,0 +1,2 @@
+-- DRAFT ONLY - NEEDS REVIEW - DO NOT APPLY
+-- Restore exact live defs for session functions from docs/1v1/_live-fndefs-proposal2.sql.

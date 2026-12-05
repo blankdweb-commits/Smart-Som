@@ -1,0 +1,2 @@
+-- DRAFT ONLY - DO NOT APPLY ON LIVE
+-- Rollback: restore previous grants from pre-change audit/backup.

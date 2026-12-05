@@ -1,0 +1,122 @@
+[
+  {
+    "id": 1928,
+    "group_id": 653,
+    "user_id": "c73cbd72-f399-4f11-b135-28ad336b5ef7",
+    "role": "owner",
+    "joined_at": "2026-11-06T17:57:28.134094+00:00",
+    "group_quiz_streak": 0,
+    "group_quiz_last_date": null,
+    "group_quiz_last_activity": null,
+    "last_activity_at": "2026-11-06T17:57:28.134094+00:00",
+    "warning_sent_at": null
+  },
+  {
+    "id": 1930,
+    "group_id": 654,
+    "user_id": "a5420f98-0263-49a0-a05e-ad21994b40a5",
+    "role": "owner",
+    "joined_at": "2026-11-06T17:57:35.069611+00:00",
+    "group_quiz_streak": 0,
+    "group_quiz_last_date": null,
+    "group_quiz_last_activity": null,
+    "last_activity_at": "2026-11-06T17:57:35.069611+00:00",
+    "warning_sent_at": null
+  },
+  {
+    "id": 1932,
+    "group_id": 655,
+    "user_id": "607d921c-3740-4e1b-83e6-5452f090bc2a",
+    "role": "owner",
+    "joined_at": "2026-11-06T17:57:58.464997+00:00",
+    "group_quiz_streak": 0,
+    "group_quiz_last_date": null,
+    "group_quiz_last_activity": null,
+    "last_activity_at": "2026-11-06T17:58:11.596201+00:00",
+    "warning_sent_at": null
+  },
+  {
+    "id": 1933,
+    "group_id": 656,
+    "user_id": "b85e38b8-b295-45d8-949c-426ad43cd113",
+    "role": "owner",
+    "joined_at": "2026-11-06T18:00:51.14773+00:00",
+    "group_quiz_streak": 0,
+    "group_quiz_last_date": null,
+    "group_quiz_last_activity": null,
+    "last_activity_at": "2026-11-06T18:00:51.14773+00:00",
+    "warning_sent_at": null
+  },
+  {
+    "id": 1934,
+    "group_id": 656,
+    "user_id": "92b312d2-9bcd-4ccf-8fe7-83e3009007ad",
+    "role": "member",
+    "joined_at": "2026-11-06T18:00:52.63557+00:00",
+    "group_quiz_streak": 0,
+    "group_quiz_last_date": null,
+    "group_quiz_last_activity": null,
+    "last_activity_at": "2026-11-06T17:43:47.02+00:00",
+    "warning_sent_at": null
+  },
+  {
+    "id": 1939,
+    "group_id": 659,
+    "user_id": "33b5f7ec-c303-49b5-9d4f-f7901776b5ba",
+    "role": "owner",
+    "joined_at": "2026-11-06T18:03:53.16459+00:00",
+    "group_quiz_streak": 0,
+    "group_quiz_last_date": null,
+    "group_quiz_last_activity": null,
+    "last_activity_at": "2026-11-06T18:03:53.16459+00:00",
+    "warning_sent_at": null
+  },
+  {
+    "id": 1941,
+    "group_id": 660,
+    "user_id": "14c64cae-d906-431a-a482-0fef73b28d72",
+    "role": "owner",
+    "joined_at": "2026-11-06T18:03:58.534383+00:00",
+    "group_quiz_streak": 0,
+    "group_quiz_last_date": null,
+    "group_quiz_last_activity": null,
+    "last_activity_at": "2026-11-06T18:03:58.534383+00:00",
+    "warning_sent_at": null
+  },
+  {
+    "id": 1943,
+    "group_id": 661,
+    "user_id": "b85e38b8-b295-45d8-949c-426ad43cd113",
+    "role": "owner",
+    "joined_at": "2026-11-06T18:04:17.839726+00:00",
+    "group_quiz_streak": 0,
+    "group_quiz_last_date": null,
+    "group_quiz_last_activity": null,
+    "last_activity_at": "2026-11-06T18:04:32.7453+00:00",
+    "warning_sent_at": null
+  },
+  {
+    "id": 1936,
+    "group_id": 656,
+    "user_id": "4d5fcc47-f1ab-4af4-ad2b-9d9a7a0cb6a3",
+    "role": "member",
+    "joined_at": "2026-11-06T18:00:56.13572+00:00",
+    "group_quiz_streak": 0,
+    "group_quiz_last_date": null,
+    "group_quiz_last_activity": null,
+    "last_activity_at": "2026-11-06T18:05:10.682615+00:00",
+    "warning_sent_at": null
+  },
+  {
+    "id": 1935,
+    "group_id": 656,
+    "user_id": "84df2f2d-5f62-4808-bb38-8caa2a993d0f",
+    "role": "member",
+    "joined_at": "2026-11-06T18:00:53.306275+00:00",
+    "group_quiz_streak": 0,
+    "group_quiz_last_date": null,
+    "group_quiz_last_activity": null,
+    "last_activity_at": "2026-11-06T18:06:53.010105+00:00",
+    "warning_sent_at": null
+  }
+]

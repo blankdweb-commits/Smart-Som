@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>1v1 Other Endings</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@600;700&amp;display=swap">
+<style>
+body{margin:0}
+button{font-family:Inter,system-ui,sans-serif;cursor:pointer}
+@keyframes pn-pulse{0%,100%{opacity:.45}50%{opacity:1}}
+@media (prefers-reduced-motion: reduce){.pn-anim{animation:none!important}}
+</style>
+</helmet>
+<div style="width:390px;height:1080px;box-sizing:border-box;padding:18px 16px 24px;background:#0a1128;color:#eef3ff;font-family:Inter,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;gap:18px">
+
+<section aria-label="Draw" style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:11px;font-weight:600;letter-spacing:.1em;color:#a3b4d8">DRAW</span>
+<div style="box-sizing:border-box;background:#111c3a;border:1px solid #24376b;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center">
+<h2 style="margin:0;font-family:'Space Grotesk',Inter,sans-serif;font-size:30px;letter-spacing:.04em;color:#ffd166">DEAD HEAT</h2>
+<p style="margin:0;font-size:14px;line-height:1.4">24–24 with <b>kemi_n</b> · FON · stakes returned</p>
+<button type="button" style="width:100%;height:48px;margin-top:4px;border:0;border-radius:12px;background:#ffd166;color:#07101f;font-size:15px;font-weight:700">Rematch kemi_n</button>
+</div>
+</section>
+
+<section aria-label="Opponent left" style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:11px;font-weight:600;letter-spacing:.1em;color:#a3b4d8">OPPONENT LEFT</span>
+<div style="box-sizing:border-box;background:#111c3a;border:2px solid #3ee6a8;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center">
+<h2 style="margin:0;font-family:'Space Grotesk',Inter,sans-serif;font-size:30px;letter-spacing:.04em;color:#3ee6a8">YOU WIN</h2>
+<p style="margin:0;font-size:14px;line-height:1.4"><b>kemi_n</b> left the match. You win by forfeit.</p>
+<div style="display:flex;gap:16px;font-size:13px"><span><b style="color:#ffd166">+80</b> SC</span><span><b style="color:#5cd6ff">+15</b> XP</span></div>
+<button type="button" style="width:100%;height:48px;margin-top:4px;border:0;border-radius:12px;background:#3ee6a8;color:#07101f;font-size:15px;font-weight:700">New opponent</button>
+</div>
+</section>
+
+<section aria-label="Practice" style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:11px;font-weight:600;letter-spacing:.1em;color:#a3b4d8">PRACTICE VS HOUSE</span>
+<div style="box-sizing:border-box;background:#111c3a;border:1px solid #5cd6ff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center">
+<h2 style="margin:0;font-family:'Space Grotesk',Inter,sans-serif;font-size:30px;letter-spacing:.04em;color:#5cd6ff">PRACTICE DONE</h2>
+<p style="margin:0;font-size:14px;line-height:1.4">26 correct · Anatomy · House bot</p>
+<span style="font-size:12px;color:#a3b4d8">Not ranked · no stakes · no SC, XP or rank change</span>
+<div style="display:flex;gap:10px;width:100%;margin-top:4px">
+<button type="button" style="flex:1;height:48px;border:1px solid #3a5290;border-radius:12px;background:#16244a;color:#eef3ff;font-size:14px;font-weight:600">Practise again</button>
+<button type="button" style="flex:1;height:48px;border:0;border-radius:12px;background:#5cd6ff;color:#07101f;font-size:14px;font-weight:700">Play ranked</button>
+</div>
+</div>
+</section>
+
+<section aria-label="Loading" style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:11px;font-weight:600;letter-spacing:.1em;color:#a3b4d8">WAITING FOR THE SERVER</span>
+<div style="box-sizing:border-box;background:#111c3a;border:1px solid #24376b;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center">
+<h2 style="margin:0;font-family:'Space Grotesk',Inter,sans-serif;font-size:24px;letter-spacing:.03em">Confirming your score</h2>
+<div class="pn-anim" style="display:flex;gap:10px;width:100%;animation:pn-pulse 1.4s ease-in-out infinite">
+<div style="flex:1;height:64px;border-radius:12px;background:#16244a"></div>
+<div style="flex:1;height:64px;border-radius:12px;background:#16244a"></div>
+</div>
+<span style="font-size:12px;line-height:1.45;color:#a3b4d8">Winner and rewards only show once the server confirms. If it takes longer than 5 seconds, your tally appears marked unconfirmed.</span>
+</div>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

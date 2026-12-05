@@ -1,0 +1,32 @@
+[
+  {
+    "fn": "_arena_board",
+    "args": "p_count integer",
+    "identical": true
+  },
+  {
+    "fn": "_arena_create_match_core",
+    "args": "p_mode text, p_stake integer, p_opponent_id uuid, p_bot text, p_practice boolean",
+    "identical": true
+  },
+  {
+    "fn": "arena_create_match",
+    "args": "p_mode text, p_stake integer, p_opponent_id uuid, p_bot text, p_practice boolean",
+    "identical": true
+  },
+  {
+    "fn": "arena_enqueue",
+    "args": "p_mode text, p_stake integer, p_format text",
+    "identical": true
+  },
+  {
+    "fn": "arena_invite",
+    "args": "p_to_user uuid, p_stake integer",
+    "identical": true
+  },
+  {
+    "fn": "arena_invite_respond",
+    "args": "p_invite_id bigint, p_accept boolean",
+    "identical": true
+  }
+]

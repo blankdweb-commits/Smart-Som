@@ -1,0 +1,159 @@
+{
+  "profiles_policies": {
+    "ok": true,
+    "status": 201,
+    "body": [
+      {
+        "policyname": "profiles_admin_read_all",
+        "cmd": "SELECT",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "qual": "is_admin()",
+        "with_check": null
+      },
+      {
+        "policyname": "profiles_select_own",
+        "cmd": "SELECT",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "qual": "(auth.uid() = id)",
+        "with_check": null
+      },
+      {
+        "policyname": "profiles_update_own",
+        "cmd": "UPDATE",
+        "permissive": "PERMISSIVE",
+        "roles": "{public}",
+        "qual": "(auth.uid() = id)",
+        "with_check": "((auth.uid() = id) AND (role = my_role()))"
+      }
+    ]
+  },
+  "table_privs_profiles": {
+    "ok": true,
+    "status": 201,
+    "body": [
+      {
+        "grantee": "anon",
+        "privilege_type": "DELETE"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "INSERT"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "SELECT"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "grantee": "anon",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "DELETE"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "INSERT"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "SELECT"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "grantee": "authenticated",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "DELETE"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "INSERT"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "SELECT"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "grantee": "postgres",
+        "privilege_type": "UPDATE"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "DELETE"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "INSERT"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "REFERENCES"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "SELECT"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "TRIGGER"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "TRUNCATE"
+      },
+      {
+        "grantee": "service_role",
+        "privilege_type": "UPDATE"
+      }
+    ]
+  },
+  "can_anon_select_profiles_cols": {
+    "ok": true,
+    "status": 201,
+    "body": [
+      {
+        "email": true,
+        "identity_name": true,
+        "level": true,
+        "id": true
+      }
+    ]
+  },
+  "anon_profile_row": {
+    "ok": true,
+    "status": 201,
+    "body": []
+  }
+}

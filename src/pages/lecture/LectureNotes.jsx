@@ -5,7 +5,7 @@ import {
   transcriptCorrect, noteQuestion, listenTick, checkSet, checkAnswer, lectureError,
 } from '../../utils/lectureApi';
 import { Play, Clock, Download, RefreshCw, Loader2, BookOpen, Send, Check, X, Copy } from '../../components/Icons';
-import { uploadFile, getPublicUrl } from '../../utils/supabase';
+import { resolveStorageUrl, uploadFile, removeFiles, isStoragePath } from '../../utils/supabase';
 
 const fmt = (s) => {
   const total = Math.max(0, Math.floor(Number(s) || 0));
@@ -139,7 +139,7 @@ function NotePlayer({ noteId, isOwner, onBack }) {
 
       {audioUrl ? (
         <div className="rounded-3xl border border-slate-200 dark:border-slate-700 p-4 space-y-3">
-          <audio ref={audioRef} src={audioUrl} className="hidden" preload="metadata" />
+          <audio ref={audioRef} src={resolveStorageUrl(audioUrl)} className="hidden" preload="metadata" />
           <div className="flex items-center gap-3">
             <button
               onClick={() => { const a = audioRef.current; if (!a) return; if (a.paused) { a.playbackRate = speed; a.play().catch(() => {}); setPlaying(true); } else { a.pause(); setPlaying(false); } }}
@@ -335,12 +335,30 @@ function DraftReview({ noteId, classroomId, onBack, onChanged }) {
 
   const uploadAudio = async (file) => {
     if (!file) return;
+    const validationError = !file.type?.startsWith('audio/') ? 'Select an audio file.' : (file.size > 100 * 1024 * 1024 ? 'Audio is too large. Use a file under 100 MB.' : null);
+    if (validationError) {
+      setError({ message: validationError });
+      return;
+    }
+    if (!session?.user?.id) {
+      setError({ message: 'You must be signed in to upload audio.' });
+      return;
+    }
     setUploading(true);
+    setError(null);
+    const previous = audioUrl;
     try {
-      const path = `lecture/${noteId}/${Date.now()}-${file.name.replace(/[^\w.-]/g, '_')}`;
-      await uploadFile('uploads', path, file);
-      setAudioUrl(getPublicUrl('uploads', path));
+      const ext = (file.name.split('.').pop() || 'webm').toLowerCase().replace(/[^a-z0-9]/g, '') || 'webm';
+      const id = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      const path = `${session.user.id}/lecture-notes/${noteId}/${id}.${ext}`;
+      await uploadFile('uploads', path, file, { contentType: file.type || undefined, upsert: false, cacheControl: '3600' });
+      setAudioUrl(path);
+      const prev = previous && isStoragePath(previous, 'uploads') ? previous.replace(/^\/+/, '') : '';
+      if (prev && prev !== path && prev.startsWith(`${session.user.id}/`)) {
+        try { await removeFiles('uploads', [prev]); } catch { /* non-fatal */ }
+      }
     } catch (err) {
+      setAudioUrl(previous);
       setError({ message: 'Upload failed: ' + (err.message || 'unknown') });
     } finally {
       setUploading(false);

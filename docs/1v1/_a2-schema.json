@@ -1,0 +1,151 @@
+{
+  "cols": [
+    {
+      "column_name": "id",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "character_maximum_length": null
+    },
+    {
+      "column_name": "question_text",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "character_maximum_length": null
+    },
+    {
+      "column_name": "options",
+      "data_type": "jsonb",
+      "is_nullable": "NO",
+      "column_default": null,
+      "character_maximum_length": null
+    },
+    {
+      "column_name": "correct_answer",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "character_maximum_length": null
+    },
+    {
+      "column_name": "explanation",
+      "data_type": "jsonb",
+      "is_nullable": "YES",
+      "column_default": null,
+      "character_maximum_length": null
+    },
+    {
+      "column_name": "subject",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "character_maximum_length": null
+    },
+    {
+      "column_name": "topic",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "character_maximum_length": null
+    },
+    {
+      "column_name": "difficulty",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "character_maximum_length": null
+    },
+    {
+      "column_name": "cognitive_level",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "character_maximum_length": null
+    },
+    {
+      "column_name": "category",
+      "data_type": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "character_maximum_length": null
+    },
+    {
+      "column_name": "source",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "character_maximum_length": null
+    },
+    {
+      "column_name": "content_hash",
+      "data_type": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "character_maximum_length": null
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "character_maximum_length": null
+    },
+    {
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "character_maximum_length": null
+    }
+  ],
+  "cons": [
+    {
+      "conname": "blitz_duel_questions_correct_answer_check",
+      "def": "CHECK ((correct_answer = ANY (ARRAY['A'::text, 'B'::text, 'C'::text, 'D'::text])))"
+    },
+    {
+      "conname": "blitz_duel_questions_options_complete",
+      "def": "CHECK (((options ? 'A'::text) AND (options ? 'B'::text) AND (options ? 'C'::text) AND (options ? 'D'::text) AND (length(COALESCE((options ->> 'A'::text), ''::text)) > 0) AND (length(COALESCE((options ->> 'B'::text), ''::text)) > 0) AND (length(COALESCE((options ->> 'C'::text), ''::text)) > 0) AND (length(COALESCE((options ->> 'D'::text), ''::text)) > 0)))"
+    },
+    {
+      "conname": "blitz_duel_questions_options_object",
+      "def": "CHECK ((jsonb_typeof(options) = 'object'::text))"
+    },
+    {
+      "conname": "blitz_duel_questions_pkey",
+      "def": "PRIMARY KEY (id)"
+    },
+    {
+      "conname": "blitz_duel_questions_text_present",
+      "def": "CHECK ((length(TRIM(BOTH FROM question_text)) >= 8))"
+    }
+  ],
+  "idx": [
+    {
+      "indexname": "blitz_duel_questions_pkey",
+      "indexdef": "CREATE UNIQUE INDEX blitz_duel_questions_pkey ON public.blitz_duel_questions USING btree (id)"
+    },
+    {
+      "indexname": "idx_blitz_duel_questions_subject",
+      "indexdef": "CREATE INDEX idx_blitz_duel_questions_subject ON public.blitz_duel_questions USING btree (subject, difficulty)"
+    }
+  ],
+  "counts": [
+    {
+      "subject": "Anatomy & Physiology",
+      "source": "anat_bank_FINAL_1000_all_hard.json",
+      "n": 1000
+    },
+    {
+      "subject": "Foundation of Nursing",
+      "source": "Foundation_Tournament_Pool_500.json",
+      "n": 500
+    },
+    {
+      "subject": "Medical-Surgical Nursing",
+      "source": "medsurg_tournament_500.json",
+      "n": 500
+    }
+  ]
+}

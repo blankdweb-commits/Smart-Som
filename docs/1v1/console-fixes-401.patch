@@ -1,0 +1,48 @@
+diff --git a/src/context/AppContext.jsx b/src/context/AppContext.jsx
+--- a/src/context/AppContext.jsx
++++ b/src/context/AppContext.jsx
+@@ -167,39 +167,13 @@ const callApexApi = async (url, { method = 'GET', headers = {}, body } = {}) =>
+     return { ok: res.ok, status: res.status, data };
+   };
+ 
++  if (!/^Bearer\s+\S+/.test(headers.Authorization || '')) {
++    return { ok: false, status: 401, authExpired: false, networkError: false, error: 'No active session' };
++  }
+   let result = await doFetch(headers);
+-
+-  const hadBearer = /^Bearer\s+\S+/.test(headers.Authorization || '');
+-  if (result.status === 401 && hadBearer && !result.networkError) {
+-    const { session: freshSession, recoverable } = await ensureFreshSessionToken();
+-    if (freshSession?.access_token) {
+-      result = await doFetch({ ...headers, Authorization: `Bearer ${freshSession.access_token}` });
+-    } else if (recoverable) {
+-      // The refresh hit a transient network problem (DNS/timeout/offline). Keep
+-      // the user signed in and degrade this one call instead of tearing the
+-      // session down — a slow network must never log the user out.
+-      return {
+-        ok: false,
+-        status: 0,
+-        networkError: true,
+-        authExpired: false,
+-        error: 'Session refresh failed',
+-        data: result.data
+-      };
+-    } else {
+-      // Refresh failed definitively — the session is beyond repair. Sign out so
+-      // the app lands on the login screen instead of showing 401s everywhere.
+-      try { await supabase?.auth.signOut(); } catch { /* best effort */ }
+-      return {
+-        ok: false,
+-        status: 401,
+-        authExpired: true,
+-        data: result.data,
+-        error: result.data?.error || 'Session expired',
+-      };
+-    }
++  if (result.status === 401 && !result.networkError) {
++    return { ok: false, status: 401, authExpired: true, data: result.data, error: result.data?.error || 'Session expired' };
+   }
+-
+   return result;
+ };
+ 

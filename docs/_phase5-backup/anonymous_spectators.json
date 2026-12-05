@@ -1,0 +1,24 @@
+[
+  {
+    "id": 370,
+    "group_id": 656,
+    "user_id": "ee22929a-7a95-4d18-9549-5d001c7ac6a8",
+    "reference": "e2e-spec-88044612",
+    "amount": 190,
+    "status": "active",
+    "created_at": "2026-11-06T18:02:01.745067+00:00",
+    "revoked_at": null,
+    "tier": "paid"
+  },
+  {
+    "id": 367,
+    "group_id": 650,
+    "user_id": "603b9a19-62d3-4664-96e5-acb8dd4b703f",
+    "reference": "e2e-spec-87653788",
+    "amount": 190,
+    "status": "revoked",
+    "created_at": "2026-11-06T17:55:34.544156+00:00",
+    "revoked_at": "2026-11-21T18:47:58.317471+00:00",
+    "tier": "paid"
+  }
+]

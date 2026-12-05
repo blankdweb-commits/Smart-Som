@@ -1,0 +1,118 @@
+{
+  "fon_subjects": [
+    {
+      "subject_id": "Fundamentals of Nursing",
+      "exam_framework": null,
+      "is_active": false,
+      "n": 97
+    },
+    {
+      "subject_id": "Fundamentals of Nursing",
+      "exam_framework": null,
+      "is_active": true,
+      "n": 715
+    }
+  ],
+  "exam_framework_dist": [
+    {
+      "exam_framework": "NMCN",
+      "n": 8562
+    },
+    {
+      "exam_framework": null,
+      "n": 6483
+    },
+    {
+      "exam_framework": "NCLEX",
+      "n": 195
+    }
+  ],
+  "fon_shape": {
+    "active": 715,
+    "inactive": 97,
+    "shape_valid": 715
+  },
+  "fon_cols": [
+    "id",
+    "course_id",
+    "subject_id",
+    "topic_id",
+    "subtopic_id",
+    "concept_id",
+    "difficulty",
+    "question_type",
+    "exam_framework",
+    "question_text",
+    "options",
+    "correct_answer",
+    "explanation",
+    "hint",
+    "source",
+    "metadata",
+    "is_active",
+    "created_at"
+  ],
+  "fon_sample": [
+    {
+      "stem": "What is the primary purpose of range-of-motion exercises in a patient with impai"
+    },
+    {
+      "stem": "Which type of traction involves applying force directly to a bone through a pin "
+    },
+    {
+      "stem": "A patient with prolonged immobilization develops reduced movement around a joint"
+    },
+    {
+      "stem": "Which principle best explains why active range-of-motion exercises are generally"
+    },
+    {
+      "stem": "A nurse moves a patient's stiff shoulder gently until resistance is encountered."
+    },
+    {
+      "stem": "Why is correct alignment particularly important when a patient is receiving trac"
+    },
+    {
+      "stem": "A traction rope is found rubbing against part of the bed and the prescribed weig"
+    },
+    {
+      "stem": "Which finding most strongly suggests neurovascular compromise in an extremity un"
+    },
+    {
+      "stem": "Why does skeletal traction generally provide a more direct application of force "
+    },
+    {
+      "stem": "Which situation best illustrates the purpose of traction in fracture management?"
+    }
+  ],
+  "fon_source": [
+    {
+      "source": "Nursing 200-Level (v2) - fon",
+      "n": 715
+    },
+    {
+      "source": "Nursing 200-Level",
+      "n": 97
+    }
+  ],
+  "fon_created": [
+    {
+      "minc": "2026-09-03T15:44:39.536927+00:00",
+      "maxc": "2026-09-13T20:23:31.899772+00:00",
+      "n": 812
+    }
+  ],
+  "blitz_subjects": [
+    {
+      "subject": "Anatomy & Physiology",
+      "n": 1000
+    },
+    {
+      "subject": "Foundation of Nursing",
+      "n": 500
+    },
+    {
+      "subject": "Medical-Surgical Nursing",
+      "n": 500
+    }
+  ]
+}

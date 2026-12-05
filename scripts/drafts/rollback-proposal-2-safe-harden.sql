@@ -1,0 +1,2 @@
+-- DRAFT ONLY - DO NOT APPLY
+-- Restore exact live sc_transfer definition from docs/1v1/_live-fndefs-proposal2.sql snapshot before apply.

@@ -1,0 +1,221 @@
+{
+  "zero": [
+    "dev-fix.err.log",
+    "dev-smoke3.err.log",
+    "plan.md",
+    "vite.err"
+  ],
+  "nul": [
+    {
+      "file": "src/data/flashcards/1v1-questions/pharmacology_tournament_500.json",
+      "size": 421394
+    }
+  ],
+  "flash": [
+    {
+      "file": "src/data/flashcards/1v1-questions/anat_bank_FINAL_1000_all_hard.json",
+      "size": 1256896,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/1v1-questions/Foundation_Tournament_Pool_500.json",
+      "size": 516738,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/1v1-questions/medsurg_tournament_500.json",
+      "size": 504567,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/1v1-questions/pharmacology_tournament_500.json",
+      "size": 421394,
+      "allZero": true
+    },
+    {
+      "file": "src/data/flashcards/1v1-questions/reproductive_health_500.json",
+      "size": 617813,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/curriculum/general-nursing/year-1/semester-1/normalized.json",
+      "size": 689887,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/curriculum/general-nursing/year-1/semester-2/normalized.json",
+      "size": 466301,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/curriculum/general-nursing/year-2/semester-1/normalized.json",
+      "size": 470354,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/curriculum/general-nursing/year-2/semester-2/normalized.json",
+      "size": 677469,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/curriculum/general-nursing/year-3/semester-1/normalized.json",
+      "size": 479978,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/curriculum/general-nursing/year-3/semester-2/normalized.json",
+      "size": 502642,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/curriculum/midwifery/year-1/semester-1/normalized.json",
+      "size": 4685,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/curriculum/midwifery/year-1/semester-2/normalized.json",
+      "size": 2556,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/curriculum/midwifery/year-2/semester-1/normalized.json",
+      "size": 4218,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/curriculum/midwifery/year-2/semester-2/normalized.json",
+      "size": 2388,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/curriculum/midwifery/year-3/semester-1/normalized.json",
+      "size": 2839,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/curriculum/midwifery/year-3/semester-2/normalized.json",
+      "size": 2655,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/curriculum/osce_comprehensive.json",
+      "size": 3841,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/nclex/high-yield.json",
+      "size": 16727,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/nclex/nclex-pn.json",
+      "size": 4,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/nclex/nclex-rn-ngn.json",
+      "size": 4174,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/nmcn/200-level-midwifery second semester.json",
+      "size": 2990239,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/nmcn/200-level-midwifery.json",
+      "size": 706333,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/nmcn/200level questions.json",
+      "size": 3532393,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/nmcn/300 level midwifery.json",
+      "size": 3292083,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/nmcn/300 Level Nursing.json",
+      "size": 3446103,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/nmcn/council-prep.json",
+      "size": 4713,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/nmcn/fluid-electrolytes.json",
+      "size": 122947,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/nmcn/more-prep.json",
+      "size": 1396,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/nmcn/muscleskeletal-Richard.json",
+      "size": 90784,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/nmcn/Neurological-Nursing.json",
+      "size": 131938,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/nmcn/nmcn-anatomy.json",
+      "size": 1567,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/nmcn/nmcn-basics.json",
+      "size": 1939,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/nmcn/nmcn-community-health.json",
+      "size": 2242,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/nmcn/nmcn-ethics.json",
+      "size": 2199,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/nmcn/nmcn-maternal-child.json",
+      "size": 2105,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/nmcn/nmcn-medsurg.json",
+      "size": 1786,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/nmcn/nmcn-pharmacology.json",
+      "size": 1532,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/nmcn/Phamarcology-Richard.json",
+      "size": 62952,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/nmcn/Respiration-richard.json",
+      "size": 31268,
+      "allZero": false
+    },
+    {
+      "file": "src/data/flashcards/nmcn/uselu-posting-tests.json",
+      "size": 204838,
+      "allZero": false
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "src": [
+    {
+      "subject": "Anatomy & Physiology",
+      "source": "anat_bank_FINAL_1000_all_hard.json",
+      "n": 1000,
+      "minc": "2026-10-19 17:33:33.851054+00",
+      "maxc": "2026-10-19 17:33:35.747213+00"
+    },
+    {
+      "subject": "Foundation of Nursing",
+      "source": "Foundation_Tournament_Pool_500.json",
+      "n": 500,
+      "minc": "2026-10-19 17:33:27.960853+00",
+      "maxc": "2026-10-19 17:33:31.40553+00"
+    },
+    {
+      "subject": "Medical-Surgical Nursing",
+      "source": "medsurg_tournament_500.json",
+      "n": 500,
+      "minc": "2026-10-19 17:33:32.476858+00",
+      "maxc": "2026-10-19 17:33:33.14435+00"
+    }
+  ],
+  "cols": [
+    {
+      "column_name": "id"
+    },
+    {
+      "column_name": "question_text"
+    },
+    {
+      "column_name": "options"
+    },
+    {
+      "column_name": "correct_answer"
+    },
+    {
+      "column_name": "explanation"
+    },
+    {
+      "column_name": "subject"
+    },
+    {
+      "column_name": "topic"
+    },
+    {
+      "column_name": "difficulty"
+    },
+    {
+      "column_name": "cognitive_level"
+    },
+    {
+      "column_name": "category"
+    },
+    {
+      "column_name": "source"
+    },
+    {
+      "column_name": "content_hash"
+    },
+    {
+      "column_name": "created_at"
+    },
+    {
+      "column_name": "updated_at"
+    }
+  ]
+}
