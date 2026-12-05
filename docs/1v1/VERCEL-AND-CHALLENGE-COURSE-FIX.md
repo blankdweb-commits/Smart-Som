@@ -39,7 +39,7 @@
 1. Open **Vercel Dashboard -> Your Project -> Settings -> Environment Variables**.
 2. Verify all required variables exist and have **Preview** checked (in addition to **Production**):
    - `VITE_SUPABASE_URL` (your Supabase Project URL)
-   - `VITE_SUPABASE_PUBLISHABLE_KEY` (your Supabase `sb_publishable_...` key, or same as anon key)
+   - `VITE_SUPABASE_PUBLISHABLE_KEY` (your Supabase project publishable key, or same as anon key)
    - `VITE_SUPABASE_ANON_KEY` (your Supabase anon public key)
    - `SUPABASE_SERVICE_ROLE_KEY` (server-side only; never prefix with `VITE_`)
    - `VITE_PAYSTACK_PUBLIC_KEY` and `PAYSTACK_SECRET_KEY`
