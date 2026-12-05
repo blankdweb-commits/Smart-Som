@@ -14,3 +14,7 @@
 ## M1
 - S0: DONE - removed 6 dangling `settleDoneRef` usages in `src/pages/Rumble.jsx`; `eslint --rule "no-undef: error"` 0 errors (5 warnings), `check-encoding` OK, `vite build` to `C:\polynurse-build\dist` green. Backup: `C:\polynurse-backup\20261205-1318-wire\`.
 - S1: DONE - installed `ArenaResultScreen.jsx`, `arenaResultFixtures.js`, `scripts/dev/test-arena-result.mjs`; `test-arena-result.mjs` -> `103 passed, 0 failed, 103 total`; `check-encoding` OK.
+- S2: DONE - created `src/components/arena/ArenaResultHost.jsx` adapting `buildAuthoritativeMatchView` + `useArenaSettle` state to `ArenaResultScreen` contract.
+- S3: DONE - created `src/components/arena/DevResultPreview.jsx`, wired `ArenaResultHost` behind `USE_NEW_RESULT = true` and `DevResultPreview` behind `import.meta.env.DEV` + `?devResult=` in `src/pages/Rumble.jsx` (`RumbleMain` + `Rumble` wrapper); fixed `retrySettle` timer/attempt reset and `no-empty` in `src/hooks/useArenaSettle.js` and unused `useMemo` in `src/components/arena/ArenaLanding.jsx`.
+- S4: DONE - `vite build` to `C:\polynurse-build\dist` green; dist grep counts all 0 (`Player One`, `Player Two`, `ada_rn`, `tobi_rn`, `kemi_n`, `Silver II`, `winMinimal`, `devResult`); `eslint --rule "no-undef: error"` 0 errors; `check-encoding` OK; `npm run lint` 0 errors, 41 warnings.
+- S5: DONE - checkpoint committed (awaiting M1 RESUME for F4/F5/F6/cleanup/final verification).

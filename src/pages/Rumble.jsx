@@ -11,8 +11,11 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Brain, Zap, Star, ChevronLeft, ArrowRight, Users, AlertCircle, RefreshCw, Trophy, Award, Shield, User, Volume2, VolumeX, X, Search, Swords } from "../components/Icons";
 import { useMatchRealtime } from "../hooks/useMatchRealtime";
 import useArenaSettle from "../hooks/useArenaSettle";
+import ArenaResultHost from "../components/arena/ArenaResultHost";
 import { BLOCKED_COPY } from "../data/challengeCopy";
 import { COURSES, COURSE_KEY } from "../data/courses";
+const USE_NEW_RESULT = true;
+const DevResultPreview = import.meta.env.DEV ? React.lazy(() => import("../components/arena/DevResultPreview.jsx")) : null;
 // ---------------------------------------------------------------------------
 // Constants. The stake is FIXED and shown upfront: no wager selector, so nobody
 // can be surprised and the >=10 SC high-wager confirmation can never fire.
@@ -165,7 +168,7 @@ const ScoreCard = ({ title, card, tone }) => (
   </div>
 );
 
-const Rumble = () => {
+const RumbleMain = () => {
   // The context carries a complete no-op default, so the hook never throws
   // and is always called in the same order.
   const { registerDuelState } = useWarhallExit();
@@ -230,6 +233,7 @@ const Rumble = () => {
   const [blitzAnswers, setBlitzAnswers] = useState([]);
   const [blitzTimeLeft, setBlitzTimeLeft] = useState(BLITZ_DURATION_MS);
   const [blitzResult, setBlitzResult] = useState(null);
+  const [arenaFinalState, setArenaFinalState] = useState(null);
   const [achievements, setAchievements] = useState([]);
   const [arenaReview, setArenaReview] = useState(null);
   const [oppDown, setOppDown] = useState(false);
@@ -390,6 +394,7 @@ const Rumble = () => {
     setOppCard(EMPTY_CARD);
     setBlitzAnswers([]);
     setBlitzResult(null);
+    setArenaFinalState(null);
     setAchievements([]);
     setArenaReview(null);
     setOppDown(false);
@@ -554,13 +559,18 @@ const Rumble = () => {
 
   // Practice vs a tutor. stake 0 / p_practice: the server forces it, so no
   // coins are held, no history row is written and no verified stat is recorded.
-  const startVsBot = useCallback(async (botKey, botName) => {
+  const startVsBot = useCallback(async (botKey, botName, courseOverride = null) => {
+    const courseToUse = courseOverride && COURSES.includes(courseOverride) ? courseOverride : selectedCourse;
+    if (courseOverride && COURSES.includes(courseOverride)) {
+      setSelectedCourse(courseOverride);
+      try { localStorage.setItem(COURSE_KEY, courseOverride); } catch { /* ignore */ }
+    }
     try { ensureAudioRef.current?.(); } catch { /* ignore */ }
     setPhaseError(null);
     setFinding('bot');
     setOpponent(botName);
     goPhase('blitz-waiting', 'practice');
-    const res = await arenaCreateMatch({ stake: 0, bot: botKey, practice: true, course: selectedCourse });
+    const res = await arenaCreateMatch({ stake: 0, bot: botKey, practice: true, course: courseToUse });
     if (res?.matchId) { await adoptArena(res, botName); return; }
     if (res?.error === 'ALREADY_IN_MATCH' && res.matchId) { await resumeArena(res.matchId); return; }
     arenaFailure('practice', res, 'bots');
@@ -888,10 +898,10 @@ const Rumble = () => {
     if (!res?.ok) return;
     setBlitzResult(res);
     try { sessionStorage.removeItem(ACTIVE_ARENA_KEY); } catch { /* ignore */ }
-    const mid = matchIdRef.current;
+    const mid = matchIdRef.current || res.matchId;
     if (mid) {
       const st = await arenaState(mid);
-      if (st?.ok) { setArenaReview(Array.isArray(st.review) ? st.review : null); applyArenaState(st); }
+      if (st?.ok) { setArenaFinalState(st); setArenaReview(Array.isArray(st.review) ? st.review : null); applyArenaState(st); }
     }
     // The wallet is the whole point of a duel: make sure the pill is right even
     // if this tab missed the settlement payload.
@@ -909,7 +919,7 @@ const Rumble = () => {
     try { sendMatch({ type: 'end', id: meId }); } catch { /* ignore */ }
   }, [arenaState, applyArenaState, fetchHistory, refreshSmartCoins, syncAchievements, sendMatch, meId, goPhase]);
 
-  const { settleState, startSettle, resetSettle } = useArenaSettle({
+  const { settleState, startSettle, resetSettle, retrySettle } = useArenaSettle({
     settle: arenaSettle,
     fallbackState: async (mid) => await arenaState(mid),
     onConfirmed: async (res) => { await finishArena(res); },
@@ -918,9 +928,10 @@ const Rumble = () => {
   const settleArena = useCallback(async (midArg) => {
     const mid = midArg || matchIdRef.current;
     if (!mid) return;
+    if (USE_NEW_RESULT) goPhase('blitz-result', 'settling');
     const endsAt = blitzMatch?.endsAt || (endTimeRef.current ? new Date(endTimeRef.current).toISOString() : null);
     await startSettle({ matchId: mid, endsAt });
-  }, [startSettle, blitzMatch?.endsAt]);
+  }, [goPhase, startSettle, blitzMatch?.endsAt]);
 
   // Voluntary forfeit: immediate, no grace. The leaver loses the stake and the
   // other player is refunded - both decided server-side.
@@ -1166,6 +1177,7 @@ const Rumble = () => {
     setBlitzQuestions([]);
     setBlitzIndex(0);
     setBlitzResult(null);
+    setArenaFinalState(null);
     setAchievements([]);
     setArenaReview(null);
     setMyCard(EMPTY_CARD);
@@ -1189,7 +1201,7 @@ const Rumble = () => {
     setSelectedOption(null);
     setDisplayedQNumber(0);
     try { sessionStorage.removeItem(ACTIVE_ARENA_KEY); } catch { /* ignore */ }
-  }, []);
+  }, [resetSettle]);
 
   const resetToHub = useCallback((trigger = 'reset-hub') => {
     clearMatch();
@@ -1204,6 +1216,60 @@ const Rumble = () => {
     setFinding(null);
     goPhase('picker', trigger);
   }, [clearMatch, goPhase]);
+
+  const retryArenaSettle = useCallback(async () => {
+    const mid = matchIdRef.current || blitzMatch?.matchId || arenaFinalState?.matchId || blitzResult?.matchId;
+    if (!mid) return;
+    const endsAt = blitzMatch?.endsAt || (endTimeRef.current ? new Date(endTimeRef.current).toISOString() : null);
+    await retrySettle({ matchId: mid, endsAt });
+  }, [retrySettle, blitzMatch?.matchId, blitzMatch?.endsAt, arenaFinalState?.matchId, blitzResult?.matchId]);
+
+  const requeueWithCourse = useCallback((course, trigger = 'requeue') => {
+    if (!COURSES.includes(course)) {
+      setPhaseError('INVALID_COURSE');
+      return false;
+    }
+    if (smartCoins < ARENA_MIN_SC) {
+      setPhaseError('INSUFFICIENT_SC');
+      goPhase('picker', `${trigger}-low-sc`);
+      return false;
+    }
+    clearMatch();
+    setPhaseError(null);
+    setSelectedCourse(course);
+    try { localStorage.setItem(COURSE_KEY, course); } catch { /* ignore */ }
+    setFinding('human');
+    setOpponent('Rival Scholar');
+    goPhase('blitz-waiting', trigger);
+    return true;
+  }, [smartCoins, clearMatch, goPhase]);
+
+  const rematchWithCourse = useCallback(async ({ opponentUserId, oppLabel, course, stake }) => {
+    if (!COURSES.includes(course)) {
+      setPhaseError('INVALID_COURSE');
+      return { ok: false, error: 'INVALID_COURSE' };
+    }
+    if (!opponentUserId) {
+      const ok = requeueWithCourse(course, 'rematch-queue');
+      return { ok };
+    }
+    if (smartCoins < ARENA_MIN_SC) {
+      setPhaseError('INSUFFICIENT_SC');
+      return { ok: false, error: 'INSUFFICIENT_SC' };
+    }
+    setPhaseError(null);
+    const res = await arenaInvite({ userId: opponentUserId, stake: Number(stake) || ARENA_STAKE, course });
+    if (res?.ok) {
+      await refreshInvites();
+      clearMatch();
+      setSelectedCourse(course);
+      try { localStorage.setItem(COURSE_KEY, course); } catch { /* ignore */ }
+      setOpponent(oppLabel || 'Rival Scholar');
+      goPhase('scholars', 'rematch-invite');
+      return res;
+    }
+    return res || { ok: false, error: 'NETWORK_OR_RPC' };
+  }, [smartCoins, requeueWithCourse, arenaInvite, refreshInvites, clearMatch, goPhase]);
 
   // ---- derived ------------------------------------------------------------
   const myName = (userProfile?.identityName || 'YOU').toUpperCase();
@@ -1897,7 +1963,36 @@ const Rumble = () => {
           )}
 
           {/* ---- the result --------------------------------------------- */}
-          {phase === 'blitz-result' && blitzResult && (() => {
+          {phase === 'blitz-result' && (USE_NEW_RESULT ? (
+            <ArenaResultHost
+              settleState={settleState}
+              matchState={arenaFinalState}
+              settleResult={blitzResult}
+              meId={meId}
+              myDisplayName={userProfile?.identityName || 'You'}
+              opponentName={opponent}
+              myCard={myCard}
+              review={arenaReview}
+              onRematch={rematchWithCourse}
+              onNewOpponent={(course) => requeueWithCourse(course, 'new-opponent')}
+              onChangeCourse={() => resetToPicker('change-course')}
+              onBack={() => resetToHub('result-back')}
+              onRetryConfirm={retryArenaSettle}
+              onPractiseAgain={({ botKey, botName, course }) => {
+                if (botKey) startVsBot(botKey, botName || opponent, course);
+                else {
+                  if (course && COURSES.includes(course)) {
+                    setSelectedCourse(course);
+                    try { localStorage.setItem(COURSE_KEY, course); } catch { /* ignore */ }
+                  }
+                  clearMatch();
+                  goPhase('bots', 'practise-again');
+                }
+              }}
+              onPlayRanked={(course) => requeueWithCourse(course, 'play-ranked')}
+              errorCopy={ARENA_ERROR_COPY}
+            />
+          ) : blitzResult && (() => {
             const r = resultForMe;
             if (!r) return null;
 
@@ -2040,7 +2135,7 @@ const Rumble = () => {
                 </div>
               </motion.div>
             );
-          })(          )}
+          })())}
         </AnimatePresence>
       </div>
 
@@ -2118,4 +2213,16 @@ const Rumble = () => {
   );
 };
 
-export default Rumble;
+export default function Rumble(props) {
+  if (import.meta.env.DEV && DevResultPreview) {
+    const devVariant = new URLSearchParams(window.location.search).get('devResult');
+    if (devVariant) {
+      return (
+        <React.Suspense fallback={null}>
+          <DevResultPreview variant={devVariant} />
+        </React.Suspense>
+      );
+    }
+  }
+  return <RumbleMain {...props} />;
+}

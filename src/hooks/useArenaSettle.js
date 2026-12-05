@@ -61,7 +61,7 @@ export default function useArenaSettle({ settle, fallbackState, onConfirmed, onU
       inFlightRef.current = false;
       if (fallbackState && attemptsRef.current < 999) {
         attemptsRef.current = 999;
-        try { const fb = await fallbackState(matchId); if (fb?.ok || fb?.settled || fb?.status === 'settled') { doneRef.current = true; clearTimer(); setSettleState('confirmed'); onConfirmed?.(fb); return; } } catch {}
+        try { const fb = await fallbackState(matchId); if (fb?.ok || fb?.settled || fb?.status === 'settled') { doneRef.current = true; clearTimer(); setSettleState('confirmed'); onConfirmed?.(fb); return; } } catch { /* ignore */ }
       }
       clearTimer(); setSettleState('unconfirmed'); onUnconfirmed?.(e);
     } finally {
@@ -71,5 +71,13 @@ export default function useArenaSettle({ settle, fallbackState, onConfirmed, onU
     }
   }, [settle, fallbackState, onConfirmed, onUnconfirmed, reset]);
 
-  return { settleState, startSettle: run, resetSettle: reset, retrySettle: run, settleInFlightRef: inFlightRef };
+  const retrySettle = useCallback(async (opts = {}) => {
+    if (inFlightRef.current || doneRef.current) return;
+    clearTimer();
+    attemptsRef.current = 0;
+    startedAtRef.current = 0;
+    return run(opts);
+  }, [run]);
+
+  return { settleState, startSettle: run, resetSettle: reset, retrySettle, settleInFlightRef: inFlightRef };
 }
