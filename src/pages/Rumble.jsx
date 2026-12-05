@@ -422,6 +422,7 @@ const RumbleMain = () => {
         stake: numOr(st.stake, ARENA_STAKE),
         practice: !!st.practice,
         escrowed: st.escrowed ?? 0,
+        course: st.course || m?.course || null,
       }));
       applyArenaState(st);
       if (st.status === 'active' && st.endsAt) {
@@ -463,6 +464,7 @@ const RumbleMain = () => {
       stake: numOr(st.stake, ARENA_STAKE),
       practice: !!st.practice,
       escrowed: st.escrowed ?? 0,
+      course: st.course || m?.course || null,
     }));
     setBlitzQuestions(questions);
     setOpponent(st.opponentName || 'Rival Scholar');
@@ -619,11 +621,11 @@ const RumbleMain = () => {
     }
     setPhaseError(null);
     setInviteBusy(scholar.userId);
-    const res = await arenaInvite({ userId: scholar.userId, stake: ARENA_STAKE });
+    const res = await arenaInvite({ userId: scholar.userId, stake: ARENA_STAKE, course: selectedCourse });
     setInviteBusy(null);
     if (res?.ok) { await refreshInvites(); return; }
     arenaFailure('invite', res, null);
-  }, [smartCoins, arenaInvite, refreshInvites, arenaFailure]);
+  }, [smartCoins, arenaInvite, refreshInvites, arenaFailure, selectedCourse]);
 
   const answerInvite = useCallback(async (invite, accept) => {
     setPhaseError(null);
@@ -963,6 +965,7 @@ const RumbleMain = () => {
           stake: numOr(st.stake, saved.stake ?? ARENA_STAKE),
           practice: !!st.practice,
           escrowed: st.escrowed ?? 0,
+          course: st.course || null,
         });
         setBlitzQuestions(questions);
         setOpponent(st.opponentName || 'Rival Scholar');
@@ -1742,7 +1745,7 @@ const RumbleMain = () => {
                           Duel challenge
                         </span>
                         <span className="block truncate text-sm font-bold text-white">
-                          {iv.name || 'A scholar'} challenges you to {iv.stake} SC
+                          {iv.name || 'A scholar'} challenges you to {iv.stake} SC{iv.course ? ` · ${iv.course}` : ''}
                         </span>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
@@ -1770,7 +1773,7 @@ const RumbleMain = () => {
                           Waiting for a reply
                         </span>
                         <span className="block truncate text-sm font-bold text-white/80">
-                          Challenged {iv.name || 'a scholar'} to {iv.stake} SC — nothing held yet
+                          Challenged {iv.name || 'a scholar'} to {iv.stake} SC{iv.course ? ` · ${iv.course}` : ''} — nothing held yet
                         </span>
                       </div>
                       <button

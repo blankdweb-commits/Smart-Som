@@ -128,6 +128,12 @@ const ChallengePopup = ({ invite, windowSeconds = 600, busy, onRespond, onDismis
         </div>
 
         <div className="mt-4 rounded-xl bg-slate-900/60 border border-white/10 p-3.5">
+          {invite.course && (
+            <div className="mb-2 flex items-center justify-between text-[11px] font-black uppercase tracking-widest text-slate-400">
+              <span>Subject</span>
+              <span className="text-cyan-300 text-xs">{invite.course}</span>
+            </div>
+          )}
           <div className="flex items-center justify-between text-[11px] font-black uppercase tracking-widest text-slate-400">
             <span>Stake per player</span>
             <span className="text-amber-300 text-sm">{invite.stake} SC</span>

@@ -1076,9 +1076,13 @@ const [scEarnedTotal, setScEarnedTotal] = useState(0);
 // default and with every caller.
 const arenaCourses = useCallback(() => arenaRpc('arena_courses', {}), [arenaRpc]);
 const arenaHistory = useCallback((limit = 10) => arenaRpc('arena_history', { p_limit: Number(limit) || 10 }), [arenaRpc]);
-const arenaInvite = useCallback(async ({ userId, stake = 2, course = null }) =>
-  arenaRpc('arena_invite', course ? { p_to_user: userId, p_stake: Number(stake) || 0, p_course: course } : { p_to_user: userId, p_stake: Number(stake) || 0 }),
-[arenaRpc]);
+const arenaInvite = useCallback(async ({ userId, stake = 2, course = null }) => {
+  const res = await arenaRpc('arena_invite', course ? { p_to_user: userId, p_stake: Number(stake) || 0, p_course: course } : { p_to_user: userId, p_stake: Number(stake) || 0 });
+  if (course && res?.error === 'PGRST202') {
+    return arenaRpc('arena_invite', { p_to_user: userId, p_stake: Number(stake) || 0 });
+  }
+  return res;
+}, [arenaRpc]);
 
 const arenaInvites = useCallback(async () => {
   const res = await arenaRpc('arena_invites_list', {});
