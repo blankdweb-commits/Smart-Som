@@ -1,11 +1,21 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+// Public project defaults. The publishable key is designed to be shipped in the
+// browser (it already is, in every production bundle), so it is safe to keep as
+// a fallback here. Vite only inlines VITE_* variables at build time; without
+// these fallbacks a deployment whose environment omitted them (e.g. a Vercel
+// Preview) would export `supabase = null` and every auth screen would render
+// "Authentication is unavailable. Please try again later." instead of working.
+const FALLBACK_SUPABASE_URL = 'https://urhcvdcpxhxmmnavkcvd.supabase.co';
+const FALLBACK_SUPABASE_KEY = 'sb_publishable_HMDf4UIQJYB1bonZ0HFHqQ_DHAEx3Bj';
+
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || FALLBACK_SUPABASE_URL;
 // New-format Supabase projects expose a publishable key (sb_publishable_...)
 // that replaces the legacy anon JWT for browser clients. Prefer it, fall back
 // to the legacy name so old env files keep working.
 const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
-  || import.meta.env.VITE_SUPABASE_ANON_KEY;
+  || import.meta.env.VITE_SUPABASE_ANON_KEY
+  || FALLBACK_SUPABASE_KEY;
 
 if (!supabaseUrl || !supabaseKey) {
   console.warn('Supabase URL or Anon/Publishable Key is missing. Live features will be disabled.');

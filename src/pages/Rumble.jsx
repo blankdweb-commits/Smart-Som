@@ -176,6 +176,7 @@ const RumbleMain = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const {
     session,
+    loadingAuth,
     userProfile, soundEnabled, toggleSound,
     smartCoins, syncAchievements, refreshSmartCoins,
     arenaCreateMatch, arenaReady, arenaStart, arenaAnswer, arenaHeartbeat,
@@ -289,6 +290,21 @@ const RumbleMain = () => {
     setPhase(next);
   }, []);
 
+  // /rumble is the app's landing page and is intentionally NOT behind
+  // RequireAuth, so a logged-out visitor can see the War Hall. But every way
+  // INTO a match needs an account (coins, invites, history are all per-user),
+  // so the entry points are gated and routed through the login screen, which
+  // returns here via `state.from`. The banner in the hub explains why.
+  const isGuest = !loadingAuth && !session;
+  const requireAuth = useCallback((action) => {
+    if (loadingAuth) return;
+    if (!session) {
+      navigate('/login', { state: { from: '/rumble' } });
+      return;
+    }
+    action?.();
+  }, [loadingAuth, session, navigate]);
+
   // Back must return to the PREVIOUS screen within the War Hall, or show an
   // exit warning and return to the dashboard when leaving the War Hall entirely.
   const goBack = useCallback(() => {
@@ -332,6 +348,15 @@ const RumbleMain = () => {
   useEffect(() => {
     setMeId(session?.user?.id || null);
   }, [session?.user?.id]);
+
+  // A challenge deep link is meaningless to a guest (an invite belongs to a
+  // signed-in account). Send them to sign in and bring them straight back to
+  // the same challenge instead of showing a banner for an invite they can't see.
+  useEffect(() => {
+    if (loadingAuth || session) return;
+    if (!challengeTargetId) return;
+    navigate('/login', { state: { from: `/rumble?challenge=${encodeURIComponent(challengeTargetId)}` } });
+  }, [loadingAuth, session, challengeTargetId, navigate]);
 
   // ---- duel history: the LAST 5, newest first ---------------------------
   const fetchHistory = useCallback(async () => {
@@ -562,6 +587,11 @@ const RumbleMain = () => {
   // Practice vs a tutor. stake 0 / p_practice: the server forces it, so no
   // coins are held, no history row is written and no verified stat is recorded.
   const startVsBot = useCallback(async (botKey, botName, courseOverride = null) => {
+    if (loadingAuth) return;
+    if (!session) {
+      navigate('/login', { state: { from: '/rumble' } });
+      return;
+    }
     const courseToUse = courseOverride && COURSES.includes(courseOverride) ? courseOverride : selectedCourse;
     if (courseOverride && COURSES.includes(courseOverride)) {
       setSelectedCourse(courseOverride);
@@ -576,7 +606,7 @@ const RumbleMain = () => {
     if (res?.matchId) { await adoptArena(res, botName); return; }
     if (res?.error === 'ALREADY_IN_MATCH' && res.matchId) { await resumeArena(res.matchId); return; }
     arenaFailure('practice', res, 'bots');
-  }, [arenaCreateMatch, adoptArena, resumeArena, goPhase, arenaFailure, selectedCourse]);
+  }, [arenaCreateMatch, adoptArena, resumeArena, goPhase, arenaFailure, selectedCourse, loadingAuth, session, navigate]);
 
   // Cancel is the ONLY exit while a stake is held. It ALWAYS leaves the
   // matchmaking queue first: the queued path used to call resetToBetting,
@@ -1429,8 +1459,34 @@ const RumbleMain = () => {
                 <p className="text-slate-400 font-medium mt-2 text-sm">One arena. One clock. Winner takes the pot.</p>
               </div>
 
+              {isGuest && (
+                <div className="rounded-[2rem] p-6 bg-gradient-to-br from-indigo-600/20 to-purple-700/20 border border-indigo-400/30 text-center space-y-4">
+                  <div className="text-3xl" aria-hidden="true">🔐</div>
+                  <div>
+                    <h2 className="text-lg font-black tracking-tight">Sign in to enter the War Hall</h2>
+                    <p className="text-sm text-white/60 font-medium mt-1">
+                      Create a free account to challenge scholars, earn Smart Coins and keep your duel history.
+                    </p>
+                  </div>
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <button
+                      onClick={() => navigate('/login', { state: { from: '/rumble' } })}
+                      className="flex-1 py-3.5 rounded-2xl bg-white text-slate-900 font-black uppercase tracking-widest text-xs active:scale-95 transition-all"
+                    >
+                      Sign in
+                    </button>
+                    <button
+                      onClick={() => navigate('/signup', { state: { from: '/rumble' } })}
+                      className="flex-1 py-3.5 rounded-2xl bg-white/10 border border-white/15 text-white font-black uppercase tracking-widest text-xs active:scale-95 transition-all"
+                    >
+                      Create account
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {/* The one highlighted action. */}
-              <button onClick={() => goPhase('picker', 'hub-1v1')}
+              <button onClick={() => requireAuth(() => goPhase('picker', 'hub-1v1'))}
                 className="relative w-full text-left p-7 rounded-[2rem] bg-gradient-to-br from-indigo-600 to-purple-700 border border-indigo-500/30 shadow-2xl shadow-indigo-500/40 active:scale-[0.98] transition-all overflow-hidden group"
                 style={{ background: 'linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%)' }}
               >
@@ -1549,7 +1605,7 @@ const RumbleMain = () => {
                     style={{ height: '46px', padding: '0 14px', fontSize: '14px', touchAction: 'manipulation', userSelect: 'none' }}>
                     <span>Flow State · {preferredPace}s</span><span aria-hidden="true">›</span>
                   </button>
-                  <button onClick={enterArena} disabled={!canAffordStake}
+                  <button onClick={() => requireAuth(enterArena)} disabled={!canAffordStake}
                     className="w-full py-7 rounded-[2rem] bg-gradient-to-r from-indigo-600 to-purple-600 font-black uppercase tracking-[0.25em] text-sm shadow-2xl shadow-indigo-500/30 active:scale-[0.98] transition-all disabled:opacity-30 disabled:pointer-events-none flex flex-col items-center gap-2"
                   >
                     <span className="flex items-center gap-3"><Zap size={18} fill="currentColor" /> Enter arena · {selectedCourse}</span>
@@ -1802,7 +1858,7 @@ const RumbleMain = () => {
               )}
 
               <div className="flex items-center justify-center gap-3 pt-2 flex-wrap">
-                <button onClick={() => goPhase('bots', 'scholars-bot')}
+                <button onClick={() => requireAuth(() => goPhase('bots', 'scholars-bot'))}
                   className="px-4 py-2.5 rounded-full border border-white/10 bg-white/5 text-[10px] font-black uppercase tracking-widest text-white/50 active:scale-95 transition-all">
                   Nobody around? Practise vs a bot
                 </button>
