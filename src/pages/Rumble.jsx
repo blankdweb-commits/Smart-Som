@@ -196,7 +196,14 @@ const RumbleMain = () => {
 
   // ---- shell --------------------------------------------------------------
   const [phase, setPhase] = useState('hub');
-  const [selectedCourse, setSelectedCourse] = useState(() => { try { return localStorage.getItem(COURSE_KEY) || 'Pharmacology'; } catch { return 'Pharmacology'; } });
+  const [selectedCourse, setSelectedCourse] = useState(() => {
+    // A persisted course from an older build (or a cleared/edited key) must not
+    // leave the picker with no chip selected and an unusable course on Enter.
+    try {
+      const saved = localStorage.getItem(COURSE_KEY);
+      return COURSES.includes(saved) ? saved : COURSES[0];
+    } catch { return COURSES[0]; }
+  });
   const phaseRef = useRef('hub');
   const [meId, setMeId] = useState(null);
   const [duelHistory, setDuelHistory] = useState([]);
