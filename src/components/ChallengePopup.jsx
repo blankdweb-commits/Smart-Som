@@ -91,6 +91,10 @@ const ChallengePopup = ({ invite, windowSeconds = 600, busy, onRespond, onDismis
   if (!invite) return null;
 
   const working = busy === invite.inviteId;
+  // A display name is player-authored, so it is trimmed, capped and rendered as
+  // plain text. An empty/absent name must still read as a sentence, not "null".
+  const rawOpponent = typeof invite.name === 'string' ? invite.name.trim() : '';
+  const opponentName = rawOpponent ? rawOpponent.slice(0, 40) : 'A scholar';
 
   return (
     <div className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-0 sm:p-4">
@@ -122,7 +126,7 @@ const ChallengePopup = ({ invite, windowSeconds = 600, busy, onRespond, onDismis
               Duel challenge
             </p>
             <p className="text-base font-black text-white truncate">
-              {invite.name || 'A scholar'} challenges you
+              {opponentName} challenges you
             </p>
           </div>
         </div>

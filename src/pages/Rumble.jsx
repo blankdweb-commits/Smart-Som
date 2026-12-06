@@ -480,6 +480,13 @@ const RumbleMain = () => {
     const st = await arenaState(mid);
     if (!st?.ok) return;
     matchIdRef.current = mid;
+    // The accepted challenge decides the course, server-side. Mirror it into the
+    // picker state so a later rematch/requeue does not silently revert to a
+    // course the player was merely browsing before the invite arrived.
+    if (st.course && COURSES.includes(st.course)) {
+      setSelectedCourse(st.course);
+      try { localStorage.setItem(COURSE_KEY, st.course); } catch { /* ignore */ }
+    }
     const questions = st.questions || [];
     setBlitzMatch((m) => ({
       ...(m || {}),
@@ -653,38 +660,47 @@ const RumbleMain = () => {
     }
     setPhaseError(null);
     setInviteBusy(scholar.userId);
-    const res = await arenaInvite({ userId: scholar.userId, stake: ARENA_STAKE, course: selectedCourse });
-    setInviteBusy(null);
-    if (res?.ok) { await refreshInvites(); return; }
-    arenaFailure('invite', res, null);
-  }, [smartCoins, arenaInvite, refreshInvites, arenaFailure, selectedCourse]);
+    try {
+      const res = await arenaInvite({ userId: scholar.userId, stake: ARENA_STAKE, course: selectedCourse });
+      if (res?.ok) { await refreshInvites(); return; }
+      if (res?.error === 'ALREADY_IN_MATCH' && res.matchId) { await resumeArena(res.matchId); return; }
+      arenaFailure('invite', res, null);
+    } finally {
+      setInviteBusy(null);
+    }
+  }, [smartCoins, arenaInvite, refreshInvites, arenaFailure, resumeArena, selectedCourse]);
 
   const answerInvite = useCallback(async (invite, accept) => {
     setPhaseError(null);
     setInviteBusy(invite.inviteId);
-    const res = await arenaInviteRespond({ inviteId: invite.inviteId, accept });
-    if (!res?.ok && accept) {
-      setInviteBusy(null);
+    try {
+      const res = await arenaInviteRespond({ inviteId: invite.inviteId, accept });
+      if (!res?.ok && accept) {
+        await refreshInvites();
+        arenaFailure('invite-accept', res, null);
+        return;
+      }
       await refreshInvites();
-      arenaFailure('invite-accept', res, null);
-      return;
-    }
-    setInviteBusy(null);
-    await refreshInvites();
-    // Accepting returns the create result, so the match can be adopted without
-    // another round trip. Escrow has already happened server-side.
-    if (accept && res?.matchId) {
-      setFinding('human');
-      setOpponent(invite.name || 'Rival Scholar');
-      await adoptArena(res, invite.name);
+      // Accepting returns the create result, so the match can be adopted without
+      // another round trip. Escrow has already happened server-side.
+      if (accept && res?.matchId) {
+        setFinding('human');
+        setOpponent(invite.name || 'Rival Scholar');
+        await adoptArena(res, invite.name);
+      }
+    } finally {
+      setInviteBusy(null);
     }
   }, [arenaInviteRespond, refreshInvites, arenaFailure, adoptArena]);
 
   const cancelInvite = useCallback(async (invite) => {
     setInviteBusy(invite.inviteId);
-    await arenaInviteCancel({ inviteId: invite.inviteId });
-    setInviteBusy(null);
-    await refreshInvites();
+    try {
+      await arenaInviteCancel({ inviteId: invite.inviteId });
+      await refreshInvites();
+    } finally {
+      setInviteBusy(null);
+    }
   }, [arenaInviteCancel, refreshInvites]);
 
   const cancelArena = useCallback(async () => {
@@ -1609,6 +1625,12 @@ const RumbleMain = () => {
                 </div>
               ) : (
                 <>
+                  {phaseError && (
+                    <div className="rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-[11px] font-bold text-amber-200">
+                      {ARENA_ERROR_COPY[phaseError] || ARENA_ERROR_COPY.NETWORK_OR_RPC}
+                      <button onClick={() => setPhaseError(null)} className="ml-2 underline underline-offset-2 hover:text-white">Dismiss</button>
+                    </div>
+                  )}
                   <p className="text-center text-[12px] font-medium" style={{ color: 'rgba(255,255,255,.65)' }}>Pick the course for this duel. Questions come only from it.</p>
                   <div className="flex flex-col" style={{ gap: '8px' }} role="radiogroup" aria-label="Course">
                     {COURSES.map((c) => {
