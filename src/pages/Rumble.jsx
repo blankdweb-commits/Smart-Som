@@ -12,9 +12,11 @@ import { Brain, Zap, Star, ChevronLeft, ArrowRight, Users, AlertCircle, RefreshC
 import { useMatchRealtime } from "../hooks/useMatchRealtime";
 import useArenaSettle from "../hooks/useArenaSettle";
 import ArenaResultHost from "../components/arena/ArenaResultHost";
+import ArenaLanding from "../components/arena/ArenaLanding";
 import { BLOCKED_COPY } from "../data/challengeCopy";
 import { COURSES, COURSE_KEY } from "../data/courses";
 const USE_NEW_RESULT = true;
+const USE_ARENA_LANDING = true;
 const DevResultPreview = import.meta.env.DEV ? React.lazy(() => import("../components/arena/DevResultPreview.jsx")) : null;
 // ---------------------------------------------------------------------------
 // Constants. The stake is FIXED and shown upfront: no wager selector, so nobody
@@ -1377,6 +1379,28 @@ const RumbleMain = () => {
   // =======================================================================
   // RENDER
   // =======================================================================
+  // Signed-out visitors get the standalone Arena landing (pitch + free demo)
+  // instead of the War Hall shell. Every match entry still requires an account,
+  // so the two CTAs use the same `state.from` round-trip as the in-hub guest
+  // card. A `?challenge=` deep link is handled by the redirect effect above and
+  // must never see this screen (an invite belongs to an account).
+  if (USE_ARENA_LANDING && isGuest && !challengeTargetId) {
+    return (
+      <div className="min-h-screen bg-slate-950 text-white relative overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-purple-600/10 blur-[150px] rounded-full" />
+          <div className="absolute bottom-0 left-0 w-80 h-80 bg-amber-500/8 blur-[120px] rounded-full" />
+        </div>
+        <div className="relative z-10">
+          <ArenaLanding
+            onSignIn={() => navigate('/login', { state: { from: '/rumble' } })}
+            onCreateAccount={() => navigate('/signup', { state: { from: '/rumble' } })}
+          />
+        </div>
+      </div>
+    );
+  }
+
   const isMatch = phase === 'blitz-play';
   return (
     <div className={isMatch ? "bg-[#0a0f1f] text-white relative" : "min-h-screen bg-slate-950 text-white relative overflow-hidden"}>
