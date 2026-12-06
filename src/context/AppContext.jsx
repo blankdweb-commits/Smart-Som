@@ -6,6 +6,7 @@ import { authHeaders } from '../utils/apiHeaders';
 import { ensureFreshSessionToken } from '../utils/apexFetch';
 import { safeGet, safeSet, safeRemove } from '../utils/safeStorage';
 import { dedupe, getCacheFirst, cacheClearAll, cacheTtl } from '../utils/cache';
+import { arenaCourseFlagOn, buildCreateMatchArgs, buildEnqueueArgs, buildInviteArgs } from '../lib/arenaRpcArgs';
 import { audioManager } from '../utils/audio';
 import {
   computeCurrentIdentity,
@@ -964,14 +965,11 @@ const [scEarnedTotal, setScEarnedTotal] = useState(0);
 
   // `practice` is the free tutor duel: no escrow, no history row, no stats.
   const arenaCreateMatch = useCallback(async ({ stake, opponentId = null, bot = null, practice = false, course = null }) => {
-    const res = await arenaRpc('arena_create_match', {
-      p_mode: 'duel',
-      p_stake: Number(stake) || 0,
-      p_opponent_id: opponentId,
-      p_bot: bot,
-      p_practice: !!practice,
-      p_course: course,
-    });
+    const res = await arenaRpc('arena_create_match', buildCreateMatchArgs(
+      { stake, opponentId, bot, practice },
+      course,
+      arenaCourseFlagOn(import.meta.env)
+    ));
     syncArenaBalance(res);
     return res;
   }, [arenaRpc, syncArenaBalance]);
@@ -1057,7 +1055,11 @@ const [scEarnedTotal, setScEarnedTotal] = useState(0);
   }, [arenaRpc, arenaState, syncArenaBalance]);
 
   const arenaEnqueue = useCallback(async ({ stake, course = null }) => {
-    const res = await arenaRpc('arena_enqueue', { p_mode: 'duel', p_stake: Number(stake) || 0, p_format: 'blitz', p_course: course });
+    const res = await arenaRpc('arena_enqueue', buildEnqueueArgs(
+      { stake },
+      course,
+      arenaCourseFlagOn(import.meta.env)
+    ));
     syncArenaBalance(res);
     return res;
   }, [arenaRpc, syncArenaBalance]);
@@ -1077,9 +1079,10 @@ const [scEarnedTotal, setScEarnedTotal] = useState(0);
 const arenaCourses = useCallback(() => arenaRpc('arena_courses', {}), [arenaRpc]);
 const arenaHistory = useCallback((limit = 10) => arenaRpc('arena_history', { p_limit: Number(limit) || 10 }), [arenaRpc]);
 const arenaInvite = useCallback(async ({ userId, stake = 2, course = null }) => {
-  const res = await arenaRpc('arena_invite', course ? { p_to_user: userId, p_stake: Number(stake) || 0, p_course: course } : { p_to_user: userId, p_stake: Number(stake) || 0 });
-  if (course && res?.error === 'PGRST202') {
-    return arenaRpc('arena_invite', { p_to_user: userId, p_stake: Number(stake) || 0 });
+  const flagOn = arenaCourseFlagOn(import.meta.env);
+  const res = await arenaRpc('arena_invite', buildInviteArgs({ userId, stake }, course, flagOn));
+  if (flagOn && course && res?.error === 'PGRST202') {
+    return arenaRpc('arena_invite', buildInviteArgs({ userId, stake }, null, false));
   }
   return res;
 }, [arenaRpc]);
