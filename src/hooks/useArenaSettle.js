@@ -2,6 +2,21 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 const clamp = (n,min,max)=>Math.max(min,Math.min(max,n));
 
+// A settlement is only "done" once the server reports a terminal state. A bare
+// `arena_state` fallback can answer `{ ok: true, status: 'active' }` when the
+// clock has run out but the sweep has not swept the row yet; treating that as
+// confirmed leaves the result screen with no authoritative view and it spins on
+// "loading" forever. Such a fallback must stay unconfirmed so the player can
+// retry (which lets the server settle it).
+const isTerminalSettlement = (r) =>
+  !!r && (
+    r.settled === true ||
+    r.alreadySettled === true ||
+    r.status === 'settled' ||
+    r.status === 'completed' ||
+    r.status === 'abandoned'
+  );
+
 export default function useArenaSettle({ settle, fallbackState, onConfirmed, onUnconfirmed }) {
   const [settleState, setSettleState] = useState('idle'); // idle|confirming|confirmed|unconfirmed
   const inFlightRef = useRef(false);
@@ -54,14 +69,14 @@ export default function useArenaSettle({ settle, fallbackState, onConfirmed, onU
       if (attemptsRef.current < 999 && fallbackState) {
         attemptsRef.current = 999;
         const fb = await fallbackState(matchId);
-        if (fb?.ok || fb?.settled || fb?.status === 'settled') { doneRef.current = true; clearTimer(); setSettleState('confirmed'); onConfirmed?.(fb); return; }
+        if (isTerminalSettlement(fb)) { doneRef.current = true; clearTimer(); setSettleState('confirmed'); onConfirmed?.(fb); return; }
       }
       clearTimer(); setSettleState('unconfirmed'); onUnconfirmed?.(res);
     } catch (e) {
       inFlightRef.current = false;
       if (fallbackState && attemptsRef.current < 999) {
         attemptsRef.current = 999;
-        try { const fb = await fallbackState(matchId); if (fb?.ok || fb?.settled || fb?.status === 'settled') { doneRef.current = true; clearTimer(); setSettleState('confirmed'); onConfirmed?.(fb); return; } } catch { /* ignore */ }
+        try { const fb = await fallbackState(matchId); if (isTerminalSettlement(fb)) { doneRef.current = true; clearTimer(); setSettleState('confirmed'); onConfirmed?.(fb); return; } } catch { /* ignore */ }
       }
       clearTimer(); setSettleState('unconfirmed'); onUnconfirmed?.(e);
     } finally {

@@ -151,7 +151,18 @@ export default function ArenaResultHost({
   }, [matchView?.review, review]);
 
   const { view, handlers } = useMemo(() => {
-    if (settleState === "unconfirmed") {
+    if (settleState === "confirming") {
+      return {
+        view: { status: "loading" },
+        handlers: {},
+      };
+    }
+
+    // A "confirmed" run with no authoritative view means the server has not
+    // actually reached a terminal state yet (e.g. an expired match that has not
+    // been swept). Show the retryable unconfirmed screen rather than an endless
+    // loading spinner.
+    if (settleState === "unconfirmed" || !matchView) {
       return {
         view: {
           status: "unconfirmed",
@@ -168,13 +179,6 @@ export default function ArenaResultHost({
           onRetryConfirm: typeof onRetryConfirm === "function" ? onRetryConfirm : undefined,
           onBack: typeof onBack === "function" ? onBack : undefined,
         },
-      };
-    }
-
-    if (settleState === "confirming" || !matchView) {
-      return {
-        view: { status: "loading" },
-        handlers: {},
       };
     }
 
