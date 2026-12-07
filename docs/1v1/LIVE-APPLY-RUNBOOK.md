@@ -1,178 +1,252 @@
-# LIVE APPLY RUNBOOK (WRITE ONLY - DO NOT RUN)
+LIVE APPLY RUNBOOK (W2) - DRAFT, NOTHING APPLIED, NOTHING REHEARSED YET
+Scope: v118 -> v119 -> v120 -> v121 on LIVE + staged client promotion.
+Every step is UNVERIFIED until the TEST rehearsal in section 1 passes;
+this doc never claims otherwise. SQL below is SELECT-only text for the
+operator/management shell. No runnable apply script exists by design.
 
-Date: 2026-11-23
-Branch: fix/arena-investor-round
-Scope: v117 and v118 only. **Nothing in this runbook has been executed.** No test project available.
+================================================================
+1. PRECONDITIONS (all must hold before anything else)
+================================================================
+[ ] Owner has said "go" for the LIVE window explicitly.        UNVERIFIED (owner decision, not technical)
+[ ] Every suite in the runner default set is green on TEST:
+    arena, duel-lobby, blitz-duel, economy, arena-rules
+    (scripts/dev/e2e-test-run.mjs --yes on TEST).              UNVERIFIED (TEST access pending)
+[ ] Rehearsal on TEST clean: v118, v119, fixture seed if needed,
+    v120, v121 applied in order, then BOTH generated rollbacks
+    (rollback-v121 then rollback-v120), each followed by the
+    section-4 SELECT verifications passing.                   UNVERIFIED (the rehearsal itself)
+[ ] TEST parity printed PARITY OK by the rehearsal comparison
+    (function signatures/grants/subject counts match the
+    pre-apply snapshot shape used in section 2).               UNVERIFIED
+[ ] Pharmacology decision recorded: either (a) tournament file
+    restored from OneDrive, validated, seeded (v119 regen or a
+    v119b), or (b) agreed client gating for Pharmacology while it
+    has 0 rows (today: picker shows it, create returns the specific
+    NO_QUESTIONS naming Pharmacology - honest, not a default board).
+    Until one is chosen, Pharmacology stays a known dead pick. UNVERIFIED (owner decision pending)
+[ ] Previous production deployment ID recorded (rollback target in
+    section 6) and a staged preview deployment exists (section 3).
+    UNVERIFIED until staged for real.
+[ ] Quiet window chosen: no matches expected in progress at apply
+    time (v120 aborts otherwise - see section 4).
 
-## STOP / preconditions
-- **Do not apply live now** until FON coverage blocker is resolved (LIVE-READONLY-CHECKS 3a: FON has 0 mapped active shape-valid NMCN questions; v117 would return NO_QUESTIONS for FON).
-- Confirm v117/v118 text-diff against live defs (`docs/1v1/_live-fndefs-v117-related.sql`, `docs/1v1/_live-v_competitive_base.sql`) and signature audit.
-- Have rollback SQL ready and reviewed. No automatic Supabase free-plan backups.
-- Schedule low-traffic window; arena RPC signature changes can cause PGRST203 or client errors during apply.
+================================================================
+2. PRE-FLIGHT ON LIVE (SELECT only, via sql-live-readonly.mjs)
+================================================================
+Who: agent (reads) + owner (reads the STOP/GO lines). All queries are
+SELECTs through scripts/dev/sql-live-readonly.mjs (keyword-guarded).
+[ ] 2.1 In-progress matches must be 0:
+      select status, count(*) from public.competitive_matches
+        where status in ('waiting','ready','active') group by status;
+      Expected: no rows. Any row = STOP (v120 would abort anyway).
+[ ] 2.2 Pending invites count (expect some; NULL/any course):
+      select count(*) from public.arena_invites where status='pending';
+      Note: v120 expires NULL-course pending invites at apply time.
+[ ] 2.3 Drift check on the six arena functions + board/serve/core:
+      for arena_create_match, arena_enqueue, arena_invite,
+      arena_invite_respond, arena_state, arena_settle (and _arena_board,
+      _cm_serve_questions, _arena_create_match_core, arena_answer,
+      _arena_bot_turn, arena_invites_list) compare
+      pg_get_functiondef(oid) md5 + proacl + owner against
+      docs/1v1/_live-inventory.json (def_md5/proacl fields).
+      ANY difference = STOP. Do not apply over drift.
+[ ] 2.4 Subject counts (expected today): Anatomy & Physiology 1000,
+      Foundation of Nursing 500, Medical-Surgical Nursing 500,
+      Reproductive Health 0, Pharmacology 0:
+      select subject, count(*) from public.blitz_duel_questions
+        group by subject order by subject;
+[ ] 2.5 Record baselines: count(*) competitive_matches,
+      count(*) arena_queue, count(*) arena_invites (row counts
+      unchanged check in section 4 uses these numbers).
+[ ] 2.6 Save rollback reference: dump pg_get_functiondef + proacl +
+      owner for every function in 2.3 to a LOCAL file outside git
+      (e.g. C:\polynurse-backup\preapply-<date>\live-defs.sql).
+      Check it against the generated rollback: extract each function
+      block from scripts/rollback-v120-...sql and from the saved file,
+      sha256 per block must be equal (same method as
+      scripts/dev/gen-rollbacks.mjs --check, which already proves
+      block equality against the SAVED live snapshots in docs/1v1).
+      Mismatch = STOP (snapshots stale; regenerate snapshots first).
+[ ] 2.7 Reminder out loud: there are NO Supabase backups on this
+      plan tier beyond what section 2.6 saves locally. The saved
+      definitions file + generated rollbacks ARE the backup.
 
-## 1) Preflight SELECTs (run first, read-only)
+================================================================
+3. STAGED CLIENT (before the window opens)
+================================================================
+Who: agent builds, owner confirms staged URL (no promotion yet).
+[ ] Build with VITE_ARENA_COURSE_RPC=1 and stage in Vercel WITHOUT
+    promoting (preview deployment). Verify the staged build loads.
+[ ] Record: current production deployment id (rollback target) and
+    staged deployment id/url.
+Why staging matters: the CURRENT client fails every match start
+after v120 applies (old argument sets hit the new core validation ->
+INVALID_COURSE), and the NEW flag-on client fails against the OLD
+functions (p_course arg unknown -> PostgREST PGRST202, mapped for
+invite with a no-course retry, unmapped-retry for create/enqueue ->
+specific banner + (PGRST202) code). There is no compatible
+intermediate state, so the DB->promote window must be opened only
+when promotion is one click away.
+Target window: DB applied (start of v120) -> new client promoted
+<= 15 minutes. Done BEFORE the window opens: sections 1-2, staged
+build verified, previous deployment id recorded, smoke accounts
+ready (section 5), rollback files at hand (section 6).
 
-```sql
--- A. Course coverage (must be >=40 for every 1v1 course before v117)
-select subject_id, count(*)::int as n
-from public.questions
-where exam_framework='NMCN' and is_active=true
-  and question_text is not null and correct_answer is not null and options is not null
-  and jsonb_typeof(options)='array' and jsonb_array_length(options)>=2
-group by subject_id order by subject_id;
+================================================================
+4. APPLY ORDER (one transaction each; verify after each)
+================================================================
+Who: owner runs the apply commands (agent reads verifications).
+Stop rule: ANY failed check below = STOP, do not proceed to the next
+migration; go to section 6 rollback decision with the owner.
+[ ] v118 (view security_invoker only).                       UNVERIFIED
+    Verify: select relname, reloptions from pg_class where
+    relname='v_competitive_base'; expect security_invoker=true.
+[ ] v119 (seeds Reproductive Health 441; no-op elsewhere).    UNVERIFIED
+    Verify: subject counts - RH 441, others unchanged from 2.4;
+    total competitive_matches count unchanged from 2.5.
+[ ] v120 (course columns, partitioned serve, canonical labels).UNVERIFIED
+    Guards inside fire first: aborts if matches in progress exist,
+    if arena_courses() exists, expires NULL-course pending invites.
+    Verify (SELECT only): exactly 1 overload per touched function
+    (pg_proc count by proname); grants per inventory
+    (has_function_privilege anon=false for touched fns);
+    select public._arena_course_subject(' fon ') =
+    'Foundation of Nursing'; row counts unchanged (2.5 numbers);
+    queue/invite course columns exist and are NULL/default as seeded.
+[ ] v121 (results fields, arena_courses/history, partitioned serve).
+    UNVERIFIED
+    Verify: arena_state on a completed match returns course /
+    courseSubject / questionCount / coursesPlayed; subject counts
+    unchanged; _arena_board courses still resolve via
+    _arena_course_subject('FON').
+[ ] Full verify pass: signatures+grants for all touched functions vs
+    inventory/v120-state expectations; no p_course ambiguity
+    (pg_proc count = 1 per name, as in v120 hardening block).
+Any failure: STOP. Section 6 decides rollback vs fix-forward.
 
--- B. Current live signatures
-select p.proname, pg_get_function_identity_arguments(p.oid) as args
-from pg_proc p join pg_namespace n on n.oid=p.pronamespace
-where n.nspname='public'
-  and p.proname in ('_arena_board','_arena_create_match_core','arena_create_match','arena_enqueue','arena_invite','arena_invite_respond','arena_answer','arena_state')
-order by 1,2;
+================================================================
+5. PROMOTE + SMOKE (writes to LIVE - owner accounts only)
+================================================================
+Who: owner promotes; owner runs smoke with their own accounts.
+THIS SECTION WRITES TO LIVE: matches, answers and (for the invite
+smoke) 2 SC stakes move between the owner's two accounts.
+[ ] Promote staged deployment (section 3). Window closes here.
+[ ] Practice vs each bot (House/Zainab/Apollo) in each READY course
+    (Anatomy, FON, Medsurg, + RH once v119 landed): free (0 coins
+    moved), questions visibly from the picked course, same 90s
+    clock/scoring, result screen renders with settlement.
+[ ] Pharmacology: observe the agreed behaviour (section 1 decision):
+    either a seeded board, or the specific NO_QUESTIONS message
+    naming Pharmacology with no match created.
+[ ] Challenge invite second account -> accept: popup shows
+    "Play {course}", Decline, Switch course; accepted match course
+    equals invite course; both players see the same 40 questions.
+[ ] Any smoke failure = section 6 trigger, immediately.
 
--- C. v_competitive_base state
-select c.relname, c.reloptions, pg_get_viewdef(c.oid,true)
-from pg_class c join pg_namespace n on n.oid=c.relnamespace
-where n.nspname='public' and c.relname='v_competitive_base';
+================================================================
+6. ROLLBACK
+================================================================
+Triggers: any smoke test fails, or error banners spike (section 7).
+Who: owner promotes previous deployment; agent/owner run rollbacks.
+Order (keeps broken window shortest):
+  1. Promote the PREVIOUS deployment first (flag-unset client works
+     against either DB state for browsing; match starts failing
+     INVALID_COURSE is the symptom - promoting old client narrows
+     wrong-client damage immediately).
+     UNVERIFIED (promotion mechanics rehearsed on TEST only)
+  2. Run scripts/rollback-v121-...sql (one transaction; restores
+     v120-state functions byte-identical, drops v121-only objects).
+  3. Run scripts/rollback-v120-...sql (restores live bodies with
+     replayed owner/grants from inventory; drops v120 objects).
+  4. Verify with section-4 SELECTs (signatures/grants/counts).
+Not reversible / costs:
+  - NULL-course pending invites expired by v120 stay expired
+    (users re-invite; no coins were held on invites).
+  - v119 seed rows stay in blitz_duel_questions (harmless; remove
+    only via the separate rollback-v119 file if ever needed).
+  - course columns stay (nullable, ignored by old code).
+  - Matches created during the window keep course values; old
+    functions ignore them and serve via NULL-course legacy paths
+    only where their ids resolve - expect in-flight matches at
+    rollback to finish or expire, not to migrate back.
+Prerequisite stated plainly: rollback needs the previous deployment
+staged/ready (section 3) - without it step 1 cannot happen.
 
--- D. Grants snapshot
-select table_name, grantee, privilege_type
-from information_schema.role_table_grants
-where table_schema='public' and table_name='v_competitive_base'
-order by 1,2,3;
-```
+================================================================
+7. AFTER THE APPLY (first hours)
+================================================================
+Watch (SELECT-only, phone-runnable via sql-live-readonly):
+  - Matches started per course per hour:
+    select course, count(*) from public.competitive_matches
+      where created_at > now() - interval '1 hour' group by course;
+    Expect: only ready courses producing matches; Pharmacology 0
+    (or seeded counts after its decision).
+  - Bot win rates vs 40/60/90 targets:
+    select opponent_bot, avg((bot_will_win)::int),
+           count(*) from public.competitive_matches
+      where opponent_bot is not null and created_at > now() - interval '1 day'
+      group by opponent_bot;
+    (pre-decided rate; actual outcomes via winner_id vs creator_id
+    once enough finished matches exist - recalibrate per BOT-ANALYSIS.)
+  - Error pressure (client-side banners are not in the DB): watch
+    support reports for NO_QUESTIONS / INVALID_COURSE / (PGRST202)
+    strings; a spike right after promote = rollback trigger.
+  - Queue health: select count(*) from public.arena_queue;
+    stranded NULL-course rows should trend to 0.
 
-## 2) Backup (free plan: no automatic backups)
+================================================================
+8. TIMELINE + APPLY-DAY CHECKLIST
+================================================================
+Estimates (minutes, quiet window, everything pre-staged):
+  Preconditions + pre-flight reads (sec 1-2) .......... 25
+  Save defs + compare vs generated rollback (2.6) ..... 10
+  Build + stage client, verify staged loads (sec 3) ... 20  (before window)
+  v118 apply + verify .................................  5
+  v119 apply + verify ................................. 10
+  v120 apply + quick verify ........................... 11  <- window opens
+  v121 apply + quick verify ........................... 11
+  Promote staged client ...............................  2   <- window closes (<=15)
+  Smoke tests (sec 5) ................................. 15
+  Full verification pass (sec 4 tail) ................. 10
+Total apply-day wall clock approx 2 hours including checks.
 
-**Exact method available with tools on this laptop (best effort):**
-- Use Supabase Management API / SQL editor exports manually: save results of preflight SELECTs, and export `pg_get_functiondef` for all functions touched by v117/v118 into a timestamped local file.
-- Save schema/function defs locally (already partially done): `docs/1v1/_live-fndefs-v117-related.sql`, `docs/1v1/_live-v_competitive_base.sql`.
-- Optional: `pg_dump` **not available** (psql/pg tools not installed; no test DB URL; do not install). Supabase CLI not verified.
+One-page checklist (tick in order):
+  [ ] Owner "go" + Pharmacology decision recorded (sec 1)
+  [ ] Default-set e2e green on TEST; TEST rehearsal clean incl. rollbacks
+  [ ] Pre-flight: 0 in progress; invites counted; drift check clean
+  [ ] Baselines saved (counts + live defs/grants file, hashes compared)
+  [ ] Staged client built (flag=1), loads, NOT promoted; prev deployment id noted
+  [ ] v118 apply + verify
+  [ ] v119 apply + verify (RH=441, others unchanged, match rows unchanged)
+  [ ] v120 apply (guards pass) + quick verify (1 overload each, grants, lookup)
+  [ ] v121 apply + quick verify (state fields present, counts unchanged)
+  [ ] PROMOTE staged client (window closes; start the clock at v120)
+  [ ] Smoke: practice x bots x ready courses; Pharmacology agreed behaviour;
+      invite accept course check (writes to LIVE - owner accounts)
+  [ ] Full verify pass; watch section 7 for first hours
+  [ ] Any failure above: rollback section 6 (promote prev, rollback-v121, rollback-v120)
 
-**Plainly:** There is **no reliable full automatic backup/point-in-time restore path confirmed** on the free plan with current laptop tooling. You can capture definitions and data samples, but you cannot guarantee full DB rollback to a point in time. Treat live apply as high-risk.
-
-## 3) Exact apply commands (DO NOT RUN)
-
-Run in Supabase SQL editor or an approved privileged SQL runner for the **live** project only after explicit approval. Do not use Management API if not approved for DDL.
-
-1. **v117**: paste/run contents of `scripts/migration-v117-arena-course-filter.sql`.
-2. **v118**: paste/run contents of `scripts/migration-v118-v-competitive-base-security-invoker.sql`.
-
-If using psql (only if installed and authorized):
-```powershell
-# DO NOT RUN without explicit approval
-psql "$LIVE_DB_URL" -v ON_ERROR_STOP=1 -f scripts/migration-v117-arena-course-filter.sql
-psql "$LIVE_DB_URL" -v ON_ERROR_STOP=1 -f scripts/migration-v118-v-competitive-base-security-invoker.sql
-```
-
-## 4) Post-apply SELECT checks
-
-```sql
--- v117 signatures include p_course
-select p.proname, pg_get_function_identity_arguments(p.oid) as args
-from pg_proc p join pg_namespace n on n.oid=p.pronamespace
-where n.nspname='public'
-  and p.proname in ('_arena_board','_arena_create_match_core','arena_create_match','arena_enqueue')
-order by 1,2;
-
--- No old overloads remain (expect 0)
-select p.proname, pg_get_function_identity_arguments(p.oid) as args
-from pg_proc p join pg_namespace n on n.oid=p.pronamespace
-where n.nspname='public'
-  and (
-    (p.proname='_arena_board' and pg_get_function_identity_arguments(p.oid)='p_count integer')
-    or (p.proname='arena_enqueue' and pg_get_function_identity_arguments(p.oid)='p_mode text, p_stake integer, p_format text')
-    or (p.proname='arena_create_match' and pg_get_function_identity_arguments(p.oid)='p_mode text, p_stake integer, p_opponent_id uuid, p_bot text, p_practice boolean')
-  );
-
--- Course filter smoke (read-only RPCs not possible here; validate via controlled app test after apply):
--- Expect Pharmacology board only returns subject_id in mapped Pharmacology/Pharmacology in Midwifery.
--- Expect null/unsupported course returns INVALID_COURSE/NO_QUESTIONS per function contract.
-
--- v118 view
-select c.relname, c.reloptions, pg_get_viewdef(c.oid,true)
-from pg_class c join pg_namespace n on n.oid=c.relnamespace
-where n.nspname='public' and c.relname='v_competitive_base';
--- Expect reloptions contains security_invoker=true
-
--- v118 view columns unchanged
-select column_name, data_type
-from information_schema.columns
-where table_schema='public' and table_name='v_competitive_base'
-order by ordinal_position;
-```
-
-## 5) Rollback commands (DO NOT RUN)
-
-```sql
--- v118 rollback
--- run scripts/rollback-v118-v-competitive-base-security-invoker.sql
-
--- v117 rollback
--- run scripts/rollback-v117-arena-course-filter.sql
-```
-
-**Rollback does not undo:**
-- Any matches/queue rows created while v117 was live with `course` populated; rollback drops `arena_queue.course` column and loses that metadata.
-- Any user-facing wrong behavior experienced during window.
-- v118 rollback may not restore exact prior grants if migration changed them (verify grant snapshot first).
-- No point-in-time DB restore on free plan.
-
-## 6) Risks (no test project)
-- **CRITICAL**: FON coverage is 0 on live for v117 mapping - FON practice/arena will fail with NO_QUESTIONS.
-- **HIGH**: PGRST203 overload risk during/after signature migration.
-- **HIGH**: Invite/rematch/course propagation bugs; v117 touches invite functions and queue schema.
-- **HIGH**: No disposable DB validation; static review only.
-- **MEDIUM**: v118 grant tightening may affect consumers of `v_competitive_base`.
-- **MEDIUM**: Rollback fidelity not text-proven identical to live.
-
-
-## 7) Round 3 hardening applied to drafts (still DO NOT RUN)
-
-- v117: wrapped in `BEGIN; ... COMMIT;`, explicit REVOKE/GRANT after CREATE, post-check DO block aborts if overload count != 1 or anon can execute target functions.
-- v117 rollback: wrapped in BEGIN/COMMIT with explicit grants. **Still needs byte-for-byte live-def restore proof** (see 6e below).
-- v118 rollback: restores explicit v_competitive_base grants from live snapshot (`docs/1v1/_live-v_competitive_base-grants.json`).
-
-## 8) Optional dry-run in transaction ending ROLLBACK (NEEDS USER APPROVAL)
-
-**DO NOT RUN without explicit user approval.** This is a rehearsal only.
-
-- **Script requirement:** The SQL file must contain **no COMMIT**. For dry run, use a copy of the migration with final `COMMIT;` replaced by `ROLLBACK;`, or wrap execution in an outer transaction that rolls back.
-- **Locks:** CREATE OR REPLACE FUNCTION takes locks on function objects; DROP FUNCTION/ALTER TABLE/CREATE INDEX can take heavier locks (including relation locks on `arena_queue`/affected tables). Can block concurrent arena RPCs/queries briefly.
-- **Exact command (example, DO NOT RUN):**
-  ```powershell
-  # NEEDS USER APPROVAL - DO NOT RUN
-  # Copy migration, replace final COMMIT with ROLLBACK for rehearsal
-  Copy-Item scripts/migration-v117-arena-course-filter.sql scripts/_dryrun-v117.sql
-  (Get-Content scripts/_dryrun-v117.sql -Raw) -replace '\bCOMMIT;\s*$','ROLLBACK;' | Set-Content scripts/_dryrun-v117.sql -NoNewline
-  psql "$LIVE_DB_URL" -v ON_ERROR_STOP=1 -f scripts/_dryrun-v117.sql
-  Remove-Item scripts/_dryrun-v117.sql
-  ```
-- **After dry run:** verify signatures unchanged and no partial state. Do not trust dry run as full production proof.
-
-
-## 9) Round 4 addendum
-
-### v117 rollback rebuilt (step 1)
-- Rebuilt from live `pg_get_functiondef`/proacl/owner snapshot `docs/1v1/_live-v117-fns-now.json` by script (not hand-edited).
-- Covers 6 core functions touched by v117: `_arena_board(p_count integer)`, `_arena_create_match_core(...5 args)`, `arena_create_match(...5 args)`, `arena_enqueue(p_mode text, p_stake integer, p_format text)`, `arena_invite(p_to_user uuid, p_stake integer)`, `arena_invite_respond(p_invite_id bigint, p_accept boolean)`.
-- Static proof: `docs/1v1/_v117-rollback-def-check.json` - all 6 identical=true.
-- Rollback has `BEGIN;...COMMIT;`, drops v117 new signatures if present, recreates old defs verbatim, restores owner/SECDEF/search_path/grants. **No data-delete statements; leaves v117-added columns in place.**
-
-### Rollback does not undo (updated)
-- Any rows/matches created while v117 live; any `arena_queue.course` / `competitive_matches.course` / `arena_invites.course` columns and their data remain in place.
-- No free-plan PITR restore.
-
-### FON hold (addendum A)
-- Evidence only in `docs/1v1/FON-EVIDENCE.md`. **No v117 mapping change applied.** Candidate drafted in `scripts/drafts/v117-fon-block.sql` marked PENDING USER OK. Await "FON OK" or "FON HIDE".
-
-### Superseded 20261107 migration
-- `supabase/migrations/20261107000000_1v1_courses.sql` header marked DO NOT APPLY (superseded by v117).
-- Preflight SELECT before any 1v1 migration work:
-```sql
-select
-  exists(select 1 from information_schema.columns where table_schema='public' and table_name='competitive_matches' and column_name='course') as cm_course,
-  exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname='_arena_board' and pg_get_function_identity_arguments(p.oid)='p_count integer, p_course text') as board_course_sig;
--- Expect false/false on live until v117 applied; if true, stop and inspect.
-```
-
-### Dry run script
-- Updated `scripts/drafts/dryrun-v117-v118.sql` (write-only, not run). No finalize-tx statement anywhere. Includes fingerprint capture/compare, B5 invite course checks placeholders, FON pending note. NEEDS USER APPROVAL before run.
+================================================================
+UNVERIFIED STEPS - everything that needs the TEST rehearsal first
+================================================================
+U1. Section 1: default-set e2e green on TEST (TEST access pending).
+U2. Section 1/4: v118->v119->v120->v121 apply cleanly in order on an
+    empty-ish TEST database, including v120's in-progress abort and
+    v121 marker rerun guard firing correctly.
+U3. Section 4: every per-migration verification SELECT returns the
+    expected shape on TEST (signatures, grants, lookup, counts).
+U4. Section 6: both generated rollbacks restore the prior state on
+    TEST (functions byte-identical per gen-rollbacks --check already
+    proves text equality; behaviour parity needs the rehearsal).
+U5. Section 3/5: staged flag-on client against old functions and
+    current client against new DB fail exactly as described
+    (NO_QUESTIONS/INVALID_COURSE/PGRST202 mapping on screen).
+U6. Section 5 smoke behaviours: practice coins/clock/scoring, invite
+    popup strings ("Play {course}"), result screen on course boards.
+U7. Pharmacology path (sec 1 decision): restored-file validation +
+    seeding, or client gating behaviour - whichever is chosen.
+What verifies them: one TEST rehearsal pass in section-4 order plus
+section-6 rollbacks, with the section-2 snapshot/compare method,
+followed by the gated runner default set (scripts/dev/e2e-test-run.mjs).
+Static checks (check-migrations, gen-rollbacks --check) already pass
+locally and are necessary but NOT sufficient evidence for any step above.
