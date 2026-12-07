@@ -15,6 +15,10 @@
 --   Reproductive Health -> "Reproductive Health and Maternity Nursing"
 --   anything else / NULL -> NULL (caller raises INVALID_COURSE)
 -- Pharmacology has no data yet; a course with fewer than 40 rows returns NO_QUESTIONS. Works without Pharmacology.
+-- R1 revisions (G2 items 1,2,4,8,11): course lookup trims + ignores case; board size 40 lives in
+-- _arena_board_size(); serve is partitioned by course (blitz-only when a course is passed, legacy
+-- public.questions only when course IS NULL - unreachable for new boards); top-of-transaction guards
+-- abort on in-progress matches, expire NULL-course pending invites, and refuse to rerun over v121.
 --
 -- Apply order: scripts/migration-v119-1v1-seed-blitz-bank.sql THEN scripts/migration-v120-arena-1v1-bank-functions.sql.
 -- DB first, client within minutes; between the two steps old tabs get INVALID_COURSE (expected, harmless); refresh fixes it.
@@ -37,6 +41,25 @@ ALTER TABLE public.arena_queue ADD COLUMN IF NOT EXISTS course text;
 ALTER TABLE public.competitive_matches ADD COLUMN IF NOT EXISTS course text;
 ALTER TABLE public.arena_invites ADD COLUMN IF NOT EXISTS course text;
 
+-- R1 guards (G2 items 8 + 11). Board size constant: public._arena_board_size() = 40
+-- (defined below; board LIMIT/guard read it - single source, no other literal).
+DO $$
+DECLARE v_n int;
+BEGIN
+  -- Rerun guard (item 11): never downgrade v121. Marker = v121-only arena_courses().
+  IF EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public' AND p.proname = 'arena_courses') THEN
+    RAISE EXCEPTION 'v120 aborted: v121-only object public.arena_courses already exists; do not rerun v120 after v121';
+  END IF;
+  -- Precondition (item 8): no match in progress at apply time.
+  SELECT count(*) INTO v_n FROM public.competitive_matches WHERE status IN ('waiting', 'ready', 'active');
+  IF v_n > 0 THEN
+    RAISE EXCEPTION 'v120 aborted: % match(es) in progress (waiting/ready/active); apply in a quiet window', v_n;
+  END IF;
+END $$;
+-- Pre-v120 pending invites have NULL course and can never be accepted post-v120:
+-- expire them with the existing 'expired' status value (used by arena_invites_list).
+UPDATE public.arena_invites SET status = 'expired', responded_at = now() WHERE status = 'pending' AND course IS NULL;
+
 -- B3. Single place for course->subject mapping. INTERNAL. Owner-only. NULL for anything else incl NULL.
 CREATE OR REPLACE FUNCTION public._arena_course_subject(p_course text)
 RETURNS text
@@ -45,17 +68,30 @@ IMMUTABLE
 SECURITY DEFINER
 SET search_path TO 'public'
 AS $$
-  SELECT CASE p_course
-    WHEN 'Pharmacology' THEN 'Pharmacology'
-    WHEN 'FON' THEN 'Foundation of Nursing'
-    WHEN 'Medsurg' THEN 'Medical-Surgical Nursing'
-    WHEN 'Anatomy' THEN 'Anatomy & Physiology'
-    WHEN 'Reproductive Health' THEN 'Reproductive Health and Maternity Nursing'
-    ELSE NULL
-  END;
+  -- R1 (G2 item 2): one lookup, trim + case-insensitive on the picker label.
+  -- Returns NULL (no row) for NULL/empty/unknown input -> caller INVALID_COURSE.
+  SELECT m.v_subject FROM (VALUES
+    ('pharmacology', 'Pharmacology'),
+    ('fon', 'Foundation of Nursing'),
+    ('medsurg', 'Medical-Surgical Nursing'),
+    ('anatomy', 'Anatomy & Physiology'),
+    ('reproductive health', 'Reproductive Health and Maternity Nursing')
+  ) AS m(v_label, v_subject)
+  WHERE m.v_label = lower(btrim(coalesce(p_course, '')));
 $$;
 ALTER FUNCTION public._arena_course_subject(text) OWNER TO postgres;
 REVOKE ALL ON FUNCTION public._arena_course_subject(text) FROM PUBLIC, anon, authenticated, service_role;
+
+-- Board size constant (R1 item 4): the ONE place 40 lives. Board LIMIT/guard read it.
+CREATE OR REPLACE FUNCTION public._arena_board_size()
+RETURNS integer
+LANGUAGE sql
+IMMUTABLE
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $$ SELECT 40 $$;
+ALTER FUNCTION public._arena_board_size() OWNER TO postgres;
+REVOKE ALL ON FUNCTION public._arena_board_size() FROM PUBLIC, anon, authenticated, service_role;
 
 -- 2. Board: resolve subject, 40 random rows, no repeated normalized question text, NO correct answers.
 DROP FUNCTION IF EXISTS public._arena_board(integer);
@@ -99,10 +135,10 @@ BEGIN
     ) z
     LEFT JOIN (SELECT t.fill_rank, t.want FROM (VALUES (0,8),(1,12),(2,12),(3,8)) AS t(fill_rank,want)) t ON t.fill_rank = z.diff_rank
     ORDER BY (CASE WHEN z.rn_by_diff <= coalesce(t.want,0) THEN 0 ELSE 1 END), z.sub_key, z.within_subject
-    LIMIT p_count
+    LIMIT coalesce(p_count, public._arena_board_size())
   );
 
-  IF v_ids IS NULL OR coalesce(array_length(v_ids,1),0) < 40 THEN RETURN NULL; END IF;  -- <40 valid rows -> NO_QUESTIONS
+  IF v_ids IS NULL OR coalesce(array_length(v_ids,1),0) < public._arena_board_size() THEN RETURN NULL; END IF;  -- <board-size valid rows -> caller NO_QUESTIONS (names the course; never a short board, never a fallback)
   RETURN (SELECT coalesce(jsonb_agg(x.id::text ORDER BY x.ord),'[]'::jsonb) FROM unnest(v_ids) WITH ORDINALITY AS x(id, ord));
 END;
 $$;
@@ -110,11 +146,18 @@ ALTER FUNCTION public._arena_board(integer, text) OWNER TO postgres;
 REVOKE ALL ON FUNCTION public._arena_board(integer, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public._arena_board(integer, text) TO service_role;  -- live proacl: postgres + service_role
 
--- Serve questions. IDENTICAL output shape. Live options jsonb ARRAY -> keep array; blitz options object A-D -> array [A,B,C,D].
--- Output keys (nothing else): index(int), id(text), difficulty(text|null), questionType(text|null), question(text), options(jsonb array).
--- No correct_answer / explanation. Live _cm_serve_questions reads public.questions; v120 adds blitz_duel_questions serving.
+-- Serve questions, partitioned by course (R1, G2 item 1). IDENTICAL output shape.
+-- p_course NOT NULL -> public.blitz_duel_questions ONLY, subject-filtered by the
+--   mapped subject; public.questions is never read on this path.
+-- p_course NULL     -> legacy public.questions ONLY (pre-v120 matches, incl.
+--   completed ones still read via arena_state). New boards are built AND served
+--   in _arena_create_match_core with the validated v_course, so the legacy
+--   branch is unreachable for any new match by construction (parameter, not
+--   id-guessing). Output keys: index, id, difficulty, questionType, question,
+--   options (array). No correct_answer / explanation on either path.
 DROP FUNCTION IF EXISTS public._cm_serve_questions(jsonb);
-CREATE OR REPLACE FUNCTION public._cm_serve_questions(p_ids jsonb)
+DROP FUNCTION IF EXISTS public._cm_serve_questions(jsonb, text);
+CREATE OR REPLACE FUNCTION public._cm_serve_questions(p_ids jsonb, p_course text DEFAULT NULL)
 RETURNS jsonb
 LANGUAGE plpgsql
 VOLATILE
@@ -130,33 +173,33 @@ BEGIN
   v_ids := (SELECT array_agg(v) FROM jsonb_array_elements_text(p_ids) v);
   IF v_ids IS NULL OR array_length(v_ids,1)=0 THEN RETURN NULL; END IF;
 
-  FOR v_row IN
-    SELECT id, difficulty, question_type, question_text, options, ord FROM (
-      SELECT q.id::text AS id, q.difficulty, q.question_type, q.question_text, q.options,
-             array_position(v_ids, q.id::text) AS ord
-      FROM public.questions q
-      WHERE q.id::text = ANY(v_ids) AND q.exam_framework='NMCN' AND q.is_active
-        AND q.question_text IS NOT NULL AND q.correct_answer IS NOT NULL AND q.options IS NOT NULL
-        AND jsonb_typeof(q.options)='array' AND jsonb_array_length(q.options) >= 2
-    ) s ORDER BY ord
-  LOOP
-    v_out := v_out || jsonb_build_object('index',v_i,'id',v_row.id,'difficulty',v_row.difficulty,
-      'questionType',v_row.question_type,'question',v_row.question_text,'options',v_row.options);
-    v_i := v_i + 1;
-  END LOOP;
-
-  IF v_i = 0 THEN
-    v_i := 0;
+  IF p_course IS NOT NULL THEN
     FOR v_row IN
       SELECT id, difficulty, question_type, question_text, options, ord FROM (
         SELECT q.id::text AS id, q.difficulty, NULL::text AS question_type, q.question_text,
                jsonb_build_array(q.options->>'A',q.options->>'B',q.options->>'C',q.options->>'D') AS options,
                array_position(v_ids, q.id::text) AS ord
         FROM public.blitz_duel_questions q
-        WHERE q.id::text = ANY(v_ids) AND q.question_text IS NOT NULL AND q.correct_answer IS NOT NULL
+        WHERE q.id::text = ANY(v_ids) AND q.subject = public._arena_course_subject(p_course)
+          AND q.question_text IS NOT NULL AND q.correct_answer IS NOT NULL AND q.correct_answer IN ('A','B','C','D')
           AND q.options IS NOT NULL AND jsonb_typeof(q.options)='object'
           AND length(coalesce(q.options->>'A',''))>0 AND length(coalesce(q.options->>'B',''))>0
           AND length(coalesce(q.options->>'C',''))>0 AND length(coalesce(q.options->>'D',''))>0
+      ) s ORDER BY ord
+    LOOP
+      v_out := v_out || jsonb_build_object('index',v_i,'id',v_row.id,'difficulty',v_row.difficulty,
+        'questionType',v_row.question_type,'question',v_row.question_text,'options',v_row.options);
+      v_i := v_i + 1;
+    END LOOP;
+  ELSE
+    FOR v_row IN
+      SELECT id, difficulty, question_type, question_text, options, ord FROM (
+        SELECT q.id::text AS id, q.difficulty, q.question_type, q.question_text, q.options,
+               array_position(v_ids, q.id::text) AS ord
+        FROM public.questions q
+        WHERE q.id::text = ANY(v_ids) AND q.exam_framework='NMCN' AND q.is_active
+          AND q.question_text IS NOT NULL AND q.correct_answer IS NOT NULL AND q.options IS NOT NULL
+          AND jsonb_typeof(q.options)='array' AND jsonb_array_length(q.options) >= 2
       ) s ORDER BY ord
     LOOP
       v_out := v_out || jsonb_build_object('index',v_i,'id',v_row.id,'difficulty',v_row.difficulty,
@@ -169,9 +212,139 @@ BEGIN
   RETURN v_out;
 END;
 $$;
-ALTER FUNCTION public._cm_serve_questions(jsonb) OWNER TO postgres;
-REVOKE ALL ON FUNCTION public._cm_serve_questions(jsonb) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public._cm_serve_questions(jsonb) TO service_role;  -- live proacl: postgres + service_role
+ALTER FUNCTION public._cm_serve_questions(jsonb, text) OWNER TO postgres;
+REVOKE ALL ON FUNCTION public._cm_serve_questions(jsonb, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public._cm_serve_questions(jsonb, text) TO service_role;  -- live proacl: postgres + service_role
+
+-- arena_state: live body preserved verbatim EXCEPT the serve call passes the
+-- match course (R1 item 1) so course matches serve from blitz_duel_questions
+-- and legacy NULL-course matches keep the public.questions path. Grants replayed.
+DROP FUNCTION IF EXISTS public.arena_state(uuid);
+CREATE OR REPLACE FUNCTION public.arena_state(p_match_id uuid)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $function$
+declare
+  v_user uuid := auth.uid();
+  v_m public.competitive_matches%rowtype;
+  v_rules jsonb;
+  v_questions jsonb;
+  v_review jsonb;
+  v_bot_id uuid;
+  v_my_answers jsonb;
+  v_opp_live uuid;
+  v_opp_score jsonb;
+  v_opp_answers jsonb;
+  v_remaining bigint;
+  v_flow jsonb;
+  v_elapsed_ms bigint := 0;
+  v_flow_on bigint := 0;
+begin
+  if v_user is null then
+    return jsonb_build_object('ok', false, 'error', 'UNAUTHENTICATED');
+  end if;
+  perform public._arena_claim_write();
+  perform public._arena_sweep();
+  perform public._arena_touch_presence(v_user);
+
+  select * into v_m from public.competitive_matches where id = p_match_id;
+  if v_m.id is null then
+    return jsonb_build_object('ok', false, 'error', 'MATCH_NOT_FOUND');
+  end if;
+  if not (v_m.creator_id = v_user or v_m.opponent_id = v_user) then
+    return jsonb_build_object('ok', false, 'error', 'NOT_YOUR_MATCH');
+  end if;
+
+  v_rules := public._arena_rules();
+  v_questions := public._cm_serve_questions(v_m.question_ids, v_m.course);
+  if v_questions is null then
+    return jsonb_build_object('ok', false, 'error', 'MATCH_TAMPERED');
+  end if;
+
+  v_bot_id := case when v_m.opponent_bot is not null
+                   then public._arena_bot_id(v_m.opponent_bot) else null end;
+  v_opp_live := case when v_m.creator_id = v_user then v_m.opponent_id
+                     else v_m.creator_id end;
+
+  v_my_answers := (
+    select coalesce(jsonb_agg(
+      jsonb_build_object('index', a.question_index, 'selected', a.selected_answer,
+                         'isCorrect', a.is_correct, 'multiplier', a.multiplier,
+                         'points', a.points, 'skipped', a.skipped)
+      order by a.question_index), '[]'::jsonb)
+    from public.competitive_match_answers a
+    where a.match_id = p_match_id and a.player_id = v_user
+  );
+
+  v_opp_answers := (
+    select coalesce(jsonb_agg(
+      jsonb_build_object('index', a.question_index, 'selected', a.selected_answer,
+                         'isCorrect', a.is_correct, 'multiplier', a.multiplier,
+                         'points', a.points, 'skipped', a.skipped)
+      order by a.question_index), '[]'::jsonb)
+    from public.competitive_match_answers a
+    where a.match_id = p_match_id
+      and a.player_id = coalesce(v_opp_live, v_bot_id)
+  );
+
+  v_opp_score := public._arena_score(p_match_id, coalesce(v_opp_live, v_bot_id));
+
+  v_remaining := case when v_m.starts_at is null then null
+    else greatest(0, (extract(epoch from (now() - v_m.starts_at))) * 1000)::bigint) end;
+
+  -- Flow: the caller's own rhythm only. Elapsed uses extract(epoch), never a
+  -- raw interval cast (v101 42846).
+  v_flow := public._arena_flow_state(v_m.flow_events, v_user);
+  if v_m.starts_at is not null and v_m.ends_at is not null then
+    v_elapsed_ms := greatest(
+      0,
+      least(
+        ((extract(epoch from (now() - v_m.starts_at))) * 1000)::bigint,
+        greatest(0, (extract(epoch from (v_m.ends_at - v_m.starts_at))) * 1000)::bigint)
+      )
+    );
+  end if;
+  v_flow_on := public._arena_flow_ms(v_m.flow_events, v_user, v_elapsed_ms);
+
+  v_review := public._arena_review(p_match_id, v_user);
+
+  return jsonb_build_object(
+    'ok', true, 'matchId', v_m.id, 'status', v_m.status,
+    'mode', v_m.match_type, 'format', 'blitz',
+    'stake', coalesce(v_m.stake, 0),
+    'practice', (coalesce(v_m.stake, 0) = 0),
+    'framework', 'NMCN', 'questionCount', v_m.question_count,
+    'opponentBot', v_m.opponent_bot,
+    'opponentName', public._arena_name(v_m, v_opp_live),
+    'opponentIsBot', (v_m.opponent_bot is not null),
+    'escrowed', coalesce(v_m.escrow_amount, 0),
+    'balance', (select smart_coins from public.profiles where id = v_user),
+    'creatorReady', v_m.creator_ready, 'opponentReady', v_m.opponent_ready,
+    'startsAt', v_m.starts_at, 'endsAt', v_m.ends_at,
+    'remainingMs', v_remaining,
+    'graceSeconds', coalesce((v_rules ->> 'grace_seconds')::int, 15),
+    'opponentDisconnected', (v_m.opponent_id is not null
+      and v_m.disconnected_opponent_at is not null),
+    'canCancel', (v_m.creator_id = v_user and v_m.starts_at is null),
+    'canForfeit', (v_m.status in ('ready', 'active')),
+    'myScore', public._arena_score(p_match_id, v_user),
+    'opponentScore', v_opp_score,
+    'flowActive', coalesce((v_flow->>'active')::boolean, false),
+    'pace', coalesce((v_flow->>'pace')::integer, 6),
+    'flowOnMs', coalesce(v_flow_on, 0),
+    'myAnswers', v_my_answers,
+    'opponentAnswers', v_opp_answers,
+    'questions', v_questions,
+    'review', v_review,
+    'outcome', v_m.outcome,
+    'abandonReason', v_m.abandon_reason);
+end;
+$function$;
+ALTER FUNCTION public.arena_state(uuid) OWNER TO postgres;
+REVOKE ALL ON FUNCTION public.arena_state(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.arena_state(uuid) TO authenticated, service_role;  -- live proacl: postgres + authenticated + service_role
 
 -- 3/4/5/6. Core with p_course. Live body preserved; only course validation + board source + course storage + convention change.
 DROP FUNCTION IF EXISTS public._arena_create_match_core(text, integer, uuid, text, boolean);
@@ -242,7 +415,7 @@ begin
       or (v_opp is not null and cm.creator_id=v_opp and cm.opponent_id=v_user))
   order by cm.created_at desc limit 1;
   if v_existing is not null then
-    v_questions := public._cm_serve_questions((select cm.question_ids from public.competitive_matches cm where cm.id=v_existing));
+    v_questions := public._cm_serve_questions((select cm.question_ids from public.competitive_matches cm where cm.id=v_existing), v_course);
     if v_questions is null then return jsonb_build_object('ok',false,'error','MATCH_TAMPERED'); end if;
     return jsonb_build_object('ok',true,'replay',true,'matchId',v_existing,
       'status',(select cm.status from public.competitive_matches cm where cm.id=v_existing),
@@ -256,7 +429,7 @@ begin
   -- B4: board reads blitz_duel_questions for new match; <40 rows or unsupported -> NO_QUESTIONS.
   v_qids := public._arena_board(v_count, v_course);
   if v_qids is null then return jsonb_build_object('ok',false,'error','NO_QUESTIONS','course',v_course); end if;
-  v_questions := public._cm_serve_questions(v_qids);
+  v_questions := public._cm_serve_questions(v_qids, v_course);
   if v_questions is null then return jsonb_build_object('ok',false,'error','MATCH_TAMPERED'); end if;
 
   v_m := gen_random_uuid(); v_status := case when v_bot is not null then 'ready' else 'waiting' end;
@@ -548,7 +721,7 @@ GRANT EXECUTE ON FUNCTION public._arena_bot_turn(uuid, integer) TO service_role;
 DO $$
 DECLARE v_name text; v_count int;
 BEGIN
-  FOREACH v_name IN ARRAY ARRAY['_arena_course_subject','_arena_board','_cm_serve_questions','_arena_create_match_core','arena_create_match','arena_enqueue','arena_invite','arena_invite_respond','arena_invites_list','arena_answer','_arena_bot_turn'] LOOP
+  FOREACH v_name IN ARRAY ARRAY['_arena_course_subject','_arena_board_size','_arena_board','_cm_serve_questions','arena_state','_arena_create_match_core','arena_create_match','arena_enqueue','arena_invite','arena_invite_respond','arena_invites_list','arena_answer','_arena_bot_turn'] LOOP
     SELECT count(*) INTO v_count FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname=v_name;
     IF v_count <> 1 THEN RAISE EXCEPTION 'v120: % has % overloads (expected 1)', v_name, v_count; END IF;
     IF has_function_privilege('anon', (SELECT p.oid FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname=v_name LIMIT 1), 'EXECUTE') THEN
