@@ -108,3 +108,8 @@ Hard, so real accuracy on the new boards may be lower and must be
 recalibrated on TEST and early live. The 2.15s median also mixes
 first-answer latency from starts_at with rapid-fire answering;
 think-time in the sim is a modelling choice, not a measurement.
+
+DECISION (U2): bot parameter tuning is DEFERRED until TEST
+recalibration data exists. No win_rate / accuracy / skip / Double
+knobs are changed in U2; sim-bots.mjs stays as the measuring stick
+to rerun against the recalibrated human reference.

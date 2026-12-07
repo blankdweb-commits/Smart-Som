@@ -60,7 +60,7 @@ const SUITES = [
   ['e2e-speed-toggles.mjs', 'browser/localhost', false, false, false, 'browser/localhost app'],
   ['e2e-study-groups.mjs', 'browser/localhost', false, false, false, 'browser/localhost app'],
   ['e2e-v99-onboarding-event.mjs', 'browser/localhost', true, true, false, 'browser/localhost app'],
-  ['e2e-wallet-http.mjs', 'localhost', true, true, true, 'wallet (default set; localhost serve-api child with TEST env mapped in S2)'],
+  ['e2e-wallet-http.mjs', 'localhost', true, true, false, 'dropped from default set to strict supabase-only (owner decision U2); localhost serve-api child'],
   ['e2e-weakness.mjs', 'browser/localhost', false, false, false, 'browser/localhost app'],
 ];
 
@@ -69,7 +69,6 @@ const ORDER = [
   'e2e-duel-lobby.mjs',
   'e2e-blitz-duel.mjs',
   'e2e-economy.mjs',
-  'e2e-wallet-http.mjs',
   'e2e-arena-rules.mjs',
 ];
 
