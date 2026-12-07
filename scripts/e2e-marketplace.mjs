@@ -12,6 +12,9 @@ import initiateHandler from '../api/initiate-payment.js';
 import verifyHandler from '../api/verify-payment.js';
 import webhookHandler from '../api/payments-webhook.js';
 
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
+
 const results = [];
 const log = (step, ok, detail = '') => {
   results.push({ step, ok, detail });
@@ -20,13 +23,13 @@ const log = (step, ok, detail = '') => {
 
 const env = loadEnv();
 Object.assign(process.env, {
-  VITE_SUPABASE_URL: env.VITE_SUPABASE_URL,
-  SUPABASE_SERVICE_ROLE_KEY: env.SUPABASE_SERVICE_ROLE_KEY,
+  SUPABASE_TEST_URL: env.SUPABASE_TEST_URL,
+  SUPABASE_TEST_SECRET_KEY: env.SUPABASE_TEST_SECRET_KEY,
   PAYSTACK_SECRET_KEY: env.PAYSTACK_SECRET_KEY || 'sk_test_stub',
   APP_URL: 'http://localhost:5173',
 });
-const admin = createClient(env.VITE_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
-const pub = createClient(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_PUBLISHABLE_KEY || env.VITE_SUPABASE_ANON_KEY);
+const admin = createClient(env.SUPABASE_TEST_URL, env.SUPABASE_TEST_SECRET_KEY);
+const pub = createClient(env.SUPABASE_TEST_URL, env.SUPABASE_TEST_PUBLISHABLE_KEY || env.SUPABASE_TEST_PUBLISHABLE_KEY);
 
 const stamp = Date.now().toString().slice(-8);
 const email = `mkt${stamp}@apextest.local`;

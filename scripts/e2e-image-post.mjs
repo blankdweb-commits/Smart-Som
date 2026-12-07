@@ -4,6 +4,9 @@ import fs from 'fs';
 import path from 'path';
 import os from 'os';
 
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
+
 // E2E: signup -> community -> attach image -> post -> image renders in feed
 // and the DB row carries image_url pointing at Supabase storage.
 const env = {};

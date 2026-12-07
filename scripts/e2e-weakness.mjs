@@ -8,6 +8,9 @@ import {
   exit
 } from './e2e-utils.mjs';
 
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
+
 const env = loadEnv();
 const BASE = env.E2E_BASE_URL || 'http://localhost:5173';
 const stamp = Date.now().toString().slice(-8);

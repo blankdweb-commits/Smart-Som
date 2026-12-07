@@ -2,14 +2,17 @@ import { chromium } from 'playwright';
 import fs from 'fs';
 import path from 'path';
 
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
+
 // Admin creates a question via /admin/questions -> must persist as a GLOBAL card (user_id IS NULL)
 const env = {};
 for (const line of fs.readFileSync(path.join(process.cwd(), '.env'), 'utf8').split(/\r?\n/)) {
   const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
   if (m && m[2]) env[m[1]] = m[2];
 }
-const SUPABASE_URL = env.VITE_SUPABASE_URL;
-const SERVICE_KEY = env.SUPABASE_SERVICE_ROLE_KEY;
+const SUPABASE_TEST_URL = env.SUPABASE_TEST_URL;
+const SERVICE_KEY = env.SUPABASE_TEST_SECRET_KEY;
 
 const stamp = Date.now().toString().slice(-6);
 const QUESTION = `E2E admin global card ${stamp}: primary survey initial step?`;
@@ -45,7 +48,7 @@ try {
   console.log('  (modal still open after submit:', await page.locator('textarea[placeholder="Front of card..."]').count() > 0, ')');
 
   // Verify in DB: global card => user_id is null
-  const rows = await (await fetch(`${SUPABASE_URL}/rest/v1/custom_flashcards?select=id,question,user_id&question=eq.${encodeURIComponent(QUESTION)}`, {
+  const rows = await (await fetch(`${SUPABASE_TEST_URL}/rest/v1/custom_flashcards?select=id,question,user_id&question=eq.${encodeURIComponent(QUESTION)}`, {
     headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` }
   })).json();
 
@@ -53,8 +56,8 @@ try {
   console.log(`${ok ? 'PASS' : 'FAIL'}  admin card persisted as GLOBAL (user_id null)`, JSON.stringify(rows[0] || {}));
 
   // And visible to an anonymous reader via the client query path
-  const anon = await (await fetch(`${SUPABASE_URL}/rest/v1/custom_flashcards?select=id&question=eq.${encodeURIComponent(QUESTION)}`, {
-    headers: { apikey: env.VITE_SUPABASE_ANON_KEY }
+  const anon = await (await fetch(`${SUPABASE_TEST_URL}/rest/v1/custom_flashcards?select=id&question=eq.${encodeURIComponent(QUESTION)}`, {
+    headers: { apikey: env.SUPABASE_TEST_PUBLISHABLE_KEY }
   })).json();
   const anonOk = (anon || []).length === 1;
   console.log(`${anonOk ? 'PASS' : 'FAIL'}  global card readable anonymously`);

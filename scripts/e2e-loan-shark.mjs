@@ -24,8 +24,8 @@
 //   11. RLS: clients read only their own loans and cannot insert; the loan RPCs
 //       are NOT client-executable
 //
-// Requires a reachable Supabase project (VITE_SUPABASE_URL + VITE_SUPABASE_ANON_KEY
-// + SUPABASE_SERVICE_ROLE_KEY in .env). Run:
+// Requires a reachable Supabase project (SUPABASE_TEST_URL + SUPABASE_TEST_PUBLISHABLE_KEY
+// + SUPABASE_TEST_SECRET_KEY in .env). Run:
 //   npm run e2e:loan-shark
 import crypto from 'crypto';
 import { createClient } from '@supabase/supabase-js';
@@ -35,14 +35,17 @@ import {
   handleLoanReject, handleLoanCancel, handleLoanSharkBuy, handleLoanDefault,
 } from '../api/_loans.js';
 
-const env = loadEnv();
-process.env.VITE_SUPABASE_URL = process.env.VITE_SUPABASE_URL || env.VITE_SUPABASE_URL;
-process.env.SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_SERVICE_ROLE_KEY;
-process.env.VITE_SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY;
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
 
-const URL = env.VITE_SUPABASE_URL;
-const ANON = env.VITE_SUPABASE_ANON_KEY;
-const SERVICE = env.SUPABASE_SERVICE_ROLE_KEY;
+const env = loadEnv();
+process.env.SUPABASE_TEST_URL = process.env.SUPABASE_TEST_URL || env.SUPABASE_TEST_URL;
+process.env.SUPABASE_TEST_SECRET_KEY = process.env.SUPABASE_TEST_SECRET_KEY || env.SUPABASE_TEST_SECRET_KEY;
+process.env.SUPABASE_TEST_PUBLISHABLE_KEY = process.env.SUPABASE_TEST_PUBLISHABLE_KEY || env.SUPABASE_TEST_PUBLISHABLE_KEY;
+
+const URL = env.SUPABASE_TEST_URL;
+const ANON = env.SUPABASE_TEST_PUBLISHABLE_KEY;
+const SERVICE = env.SUPABASE_TEST_SECRET_KEY;
 
 const admin = createClient(URL, SERVICE, { auth: { persistSession: false } });
 

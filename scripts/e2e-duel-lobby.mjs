@@ -24,10 +24,13 @@ import crypto from 'crypto';
 import { createClient } from '@supabase/supabase-js';
 import { loadEnv } from './e2e-utils.mjs';
 
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
+
 const env = loadEnv();
-const URL = env.VITE_SUPABASE_URL;
-const ANON = env.VITE_SUPABASE_ANON_KEY;
-const SERVICE = env.SUPABASE_SERVICE_ROLE_KEY;
+const URL = env.SUPABASE_TEST_URL;
+const ANON = env.SUPABASE_TEST_PUBLISHABLE_KEY;
+const SERVICE = env.SUPABASE_TEST_SECRET_KEY;
 const admin = createClient(URL, SERVICE, { auth: { persistSession: false } });
 
 const results = [];

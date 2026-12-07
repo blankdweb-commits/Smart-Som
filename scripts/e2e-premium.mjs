@@ -19,20 +19,23 @@
 import fs from 'fs';
 import crypto from 'crypto';
 
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
+
 const env = {};
 for (const line of fs.readFileSync('.env', 'utf8').split(/\r?\n/)) {
   const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
   if (m && m[2]) env[m[1]] = m[2];
 }
-for (const k of ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY']) {
+for (const k of ['SUPABASE_TEST_URL', 'SUPABASE_TEST_SECRET_KEY']) {
   if (env[k] && !process.env[k]) process.env[k] = env[k];
 }
 process.env.PAYSTACK_SECRET_KEY = process.env.PAYSTACK_SECRET_KEY || 'sk_test_e2e_secret';
 
 const { createClient } = await import('@supabase/supabase-js');
-const SUPA = env.VITE_SUPABASE_URL;
-const ANON = env.VITE_SUPABASE_PUBLISHABLE_KEY || env.VITE_SUPABASE_ANON_KEY;
-const SVC = env.SUPABASE_SERVICE_ROLE_KEY;
+const SUPA = env.SUPABASE_TEST_URL;
+const ANON = env.SUPABASE_TEST_PUBLISHABLE_KEY || env.SUPABASE_TEST_PUBLISHABLE_KEY;
+const SVC = env.SUPABASE_TEST_SECRET_KEY;
 
 const admin = createClient(SUPA, SVC);
 const stamp = Date.now().toString(36);

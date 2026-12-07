@@ -1,4 +1,6 @@
 import { createBrowser, loadEnv, createLogger, signupFlow, exit } from './e2e-utils.mjs';
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
 
 // E2E: free-plan per-course quota UX.
 //   - free user sees plan banner + locked 10-question round in setup

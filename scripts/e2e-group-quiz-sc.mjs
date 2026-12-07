@@ -6,6 +6,8 @@ import {
   waitForText,
   exit
 } from './e2e-utils.mjs';
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
 
 const env = loadEnv();
 const BASE = env.E2E_BASE_URL || 'http://localhost:5173';
@@ -17,7 +19,7 @@ let page;
 
 // Supabase client for data-layer assertions (SC rarity + group streak).
 const { createClient } = await import('@supabase/supabase-js');
-const sb = createClient(env.VITE_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_SECRET_KEY, {
+const sb = createClient(env.SUPABASE_TEST_URL, env.SUPABASE_TEST_SECRET_KEY || env.SUPABASE_TEST_SECRET_KEY, {
   auth: { persistSession: false }
 });
 

@@ -3,6 +3,9 @@ import { signupFlow } from './e2e-utils.mjs';
 import fs from 'fs';
 import path from 'path';
 
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
+
 // SAFE live-mode check: opens the Paystack checkout popup and verifies it
 // renders the payment UI. NO card details are entered; nothing is charged.
 const env = {};

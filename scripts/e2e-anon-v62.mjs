@@ -14,6 +14,9 @@ import { createClient } from '@supabase/supabase-js';
 import { loadEnv } from './e2e-utils.mjs';
 import { handleAnonFeed, handleAnonEventRespond, handleAnonAck } from '../api/_community.js';
 
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
+
 const results = [];
 const log = (step, ok, detail = '') => {
   results.push({ step, ok, detail });
@@ -22,10 +25,10 @@ const log = (step, ok, detail = '') => {
 
 const env = loadEnv();
 Object.assign(process.env, {
-  VITE_SUPABASE_URL: env.VITE_SUPABASE_URL,
-  SUPABASE_SERVICE_ROLE_KEY: env.SUPABASE_SERVICE_ROLE_KEY,
+  SUPABASE_TEST_URL: env.SUPABASE_TEST_URL,
+  SUPABASE_TEST_SECRET_KEY: env.SUPABASE_TEST_SECRET_KEY,
 });
-const admin = createClient(env.VITE_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+const admin = createClient(env.SUPABASE_TEST_URL, env.SUPABASE_TEST_SECRET_KEY);
 const stamp = Date.now().toString().slice(-8);
 const password = 'testpass123';
 

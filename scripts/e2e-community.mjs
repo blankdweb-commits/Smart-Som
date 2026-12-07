@@ -3,6 +3,9 @@ import { signupFlow } from './e2e-utils.mjs';
 import fs from 'fs';
 import path from 'path';
 
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
+
 // E2E: signup a brand-new user via the UI -> community page -> create post -> like it.
 const env = {};
 for (const line of fs.readFileSync(path.join(process.cwd(), '.env'), 'utf8').split(/\r?\n/)) {

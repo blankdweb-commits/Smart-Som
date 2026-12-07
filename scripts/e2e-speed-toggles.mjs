@@ -1,5 +1,8 @@
 import { chromium } from 'playwright';
 
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
+
 const BASE = 'http://localhost:5173';
 let passed = 0, failed = 0;
 const log = (name, ok, extra = '') => {

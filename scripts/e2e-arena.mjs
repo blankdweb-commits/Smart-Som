@@ -35,24 +35,21 @@ import crypto from 'crypto';
 import { createClient } from '@supabase/supabase-js';
 import { loadEnv } from './e2e-utils.mjs';
 
-const env = loadEnv();
-for (const k of ['VITE_SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'VITE_SUPABASE_ANON_KEY']) {
-  process.env[k] = process.env[k] || env[k];
-}
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
 
-const LIVE_REF = 'urhcvdcpxhxmmnavkcvd';
-const TEST_REF = ((env.SUPABASE_TEST_URL || '').replace('https://', '').split('.')[0]) || 'nskundmtvfmteuszvfgs';
-const TARGET = (process.env.E2E_TARGET || 'test').toLowerCase();
-if (!['test','live'].includes(TARGET)) { console.error('REFUSING: E2E_TARGET must be test or live, got: ' + TARGET); process.exit(2); }
-if (TARGET === 'live' && process.env.E2E_ALLOW_LIVE !== '1') { console.error('REFUSING: E2E_TARGET=live requires E2E_ALLOW_LIVE=1.'); process.exit(2); }
-const URL = TARGET === 'test' ? env.SUPABASE_TEST_URL : env.VITE_SUPABASE_URL;
-const ANON = TARGET === 'test' ? (env.SUPABASE_TEST_PUBLISHABLE_KEY || env.VITE_SUPABASE_ANON_KEY) : env.VITE_SUPABASE_ANON_KEY;
-const SERVICE = TARGET === 'test' ? env.SUPABASE_TEST_SECRET_KEY : env.SUPABASE_SERVICE_ROLE_KEY;
+const env = loadEnv();
+// TEST-only target (S2): no LIVE fallback, no E2E_ALLOW_LIVE escape.
+// SUPABASE_TEST_* keys are seeded from env/.env for imported helpers.
+process.env.SUPABASE_TEST_URL = process.env.SUPABASE_TEST_URL || env.SUPABASE_TEST_URL;
+process.env.SUPABASE_TEST_PUBLISHABLE_KEY = process.env.SUPABASE_TEST_PUBLISHABLE_KEY || env.SUPABASE_TEST_PUBLISHABLE_KEY;
+process.env.SUPABASE_TEST_SECRET_KEY = process.env.SUPABASE_TEST_SECRET_KEY || env.SUPABASE_TEST_SECRET_KEY;
+const URL = env.SUPABASE_TEST_URL;
+const ANON = env.SUPABASE_TEST_PUBLISHABLE_KEY;
+const SERVICE = env.SUPABASE_TEST_SECRET_KEY;
 const MGMT_TOKEN = env.SUPABASE_ACCESS_TOKEN;
 const PROJECT_REF = (URL || '').replace('https://', '').split('.')[0];
-if (TARGET === 'test' && PROJECT_REF !== TEST_REF) { console.error('REFUSING: E2E_TARGET=test resolved to unexpected ref ' + PROJECT_REF.slice(0,4) + '...' + PROJECT_REF.slice(-2)); process.exit(2); }
-if (PROJECT_REF === LIVE_REF && process.env.E2E_ALLOW_LIVE !== '1') { console.error('REFUSING: e2e:arena resolved live project ref ' + LIVE_REF + '. Set E2E_ALLOW_LIVE=1 and E2E_TARGET=live to override intentionally.'); process.exit(2); }
-console.log('E2E_TARGET=' + TARGET + ' ref=' + PROJECT_REF.slice(0,4) + '...' + PROJECT_REF.slice(-2));
+console.log('E2E_TARGET=test ref=' + PROJECT_REF.slice(0,4) + '...' + PROJECT_REF.slice(-2));
 
 const admin = createClient(URL, SERVICE, { auth: { persistSession: false } });
 

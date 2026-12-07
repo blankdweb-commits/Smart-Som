@@ -16,6 +16,9 @@
 // ============================================================================
 import { chromium, devices } from 'playwright';
 
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
+
 const BASE = process.env.DEV_WEB_BASE || 'http://localhost:5173';
 const WIDTHS = [
   { name: 'iPhone SE 320', width: 320, height: 640 },

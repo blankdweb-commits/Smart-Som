@@ -7,10 +7,13 @@
 import { createClient } from '@supabase/supabase-js';
 import { loadEnv } from './e2e-utils.mjs';
 
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
+
 Object.assign(process.env, loadEnv());
-const URL_ = process.env.VITE_SUPABASE_URL;
-const SERVICE = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
-const ANON = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY;
+const URL_ = process.env.SUPABASE_TEST_URL;
+const SERVICE = process.env.SUPABASE_TEST_SECRET_KEY || process.env.SUPABASE_TEST_SECRET_KEY;
+const ANON = process.env.SUPABASE_TEST_PUBLISHABLE_KEY || process.env.SUPABASE_TEST_PUBLISHABLE_KEY;
 const admin = createClient(URL_, SERVICE, { auth: { persistSession: false } });
 const pub = createClient(URL_, ANON, { auth: { persistSession: false } });
 

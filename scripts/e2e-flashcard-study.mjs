@@ -1,5 +1,8 @@
 import { chromium } from 'playwright';
 
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
+
 // E2E: restructured flashcard study flow — Academic Vault -> Study All Cards ->
 // count picker setup (5/10/15/20/All + shuffle) -> swipeable study session ->
 // flip reveal -> SRS rating buttons -> exit back to library.

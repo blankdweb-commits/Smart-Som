@@ -2,6 +2,9 @@ import { createClient } from '@supabase/supabase-js';
 import fs from 'fs';
 import path from 'path';
 
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
+
 // E2E: Flashcards are ADMIN-GRANTED, NOT premium.
 // Verifies the RLS matrix on custom_flashcards + the can_access_flashcards()
 // gate + admin grant/revoke + audit log (server-authoritative entitlement).
@@ -30,11 +33,11 @@ const loadEnv = () => {
 };
 
 const env = loadEnv();
-const URL = env.VITE_SUPABASE_URL;
-const ANON = env.VITE_SUPABASE_ANON_KEY;
-const SERVICE = env.SUPABASE_SERVICE_ROLE_KEY;
+const URL = env.SUPABASE_TEST_URL;
+const ANON = env.SUPABASE_TEST_PUBLISHABLE_KEY;
+const SERVICE = env.SUPABASE_TEST_SECRET_KEY;
 if (!URL || !ANON || !SERVICE) {
-  console.log('FAIL  missing env (VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY / SUPABASE_SERVICE_ROLE_KEY)');
+  console.log('FAIL  missing env (SUPABASE_TEST_URL / SUPABASE_TEST_PUBLISHABLE_KEY / SUPABASE_TEST_SECRET_KEY)');
   process.exit(1);
 }
 

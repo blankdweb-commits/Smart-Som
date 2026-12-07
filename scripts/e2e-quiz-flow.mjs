@@ -3,6 +3,9 @@ import { signupFlow } from './e2e-utils.mjs';
 import fs from 'fs';
 import path from 'path';
 
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
+
 // E2E: guided quiz setup flow (all steps), immersive player, one-look review,
 // nav hiding, exit, and pharmacology bank presence in the non-Uselu pools.
 const env = {};

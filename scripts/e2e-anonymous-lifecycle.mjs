@@ -97,8 +97,8 @@
 //        roster, and cannot be aimed at with a social action — the lingering
 //        alias is refused with NOT_A_MEMBER.
 //
-// Requires a reachable Supabase project (VITE_SUPABASE_URL +
-// SUPABASE_SERVICE_ROLE_KEY + VITE_SUPABASE_ANON_KEY in .env). Run:
+// Requires a reachable Supabase project (SUPABASE_TEST_URL +
+// SUPABASE_TEST_SECRET_KEY + SUPABASE_TEST_PUBLISHABLE_KEY in .env). Run:
 //   npm run e2e:anonymous-lifecycle
 import { createClient } from '@supabase/supabase-js';
 import { loadEnv } from './e2e-utils.mjs';
@@ -131,14 +131,16 @@ handleAnonReact,
   handleReport,
   ensureRoomAlias,
 } from '../api/_community.js';
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
 
 const env = loadEnv();
 // publishRoomEvent / getSupabaseAdmin read these at call time.
-process.env.VITE_SUPABASE_URL = process.env.VITE_SUPABASE_URL || env.VITE_SUPABASE_URL;
-process.env.SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_SERVICE_ROLE_KEY;
-process.env.VITE_SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY;
+process.env.SUPABASE_TEST_URL = process.env.SUPABASE_TEST_URL || env.SUPABASE_TEST_URL;
+process.env.SUPABASE_TEST_SECRET_KEY = process.env.SUPABASE_TEST_SECRET_KEY || env.SUPABASE_TEST_SECRET_KEY;
+process.env.SUPABASE_TEST_PUBLISHABLE_KEY = process.env.SUPABASE_TEST_PUBLISHABLE_KEY || env.SUPABASE_TEST_PUBLISHABLE_KEY;
 
-const admin = createClient(env.VITE_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+const admin = createClient(env.SUPABASE_TEST_URL, env.SUPABASE_TEST_SECRET_KEY);
 
 // A deliberately small scratch room so the three v41 outcomes (activate /
 // lock / full) are all reachable with a handful of members.
@@ -1051,7 +1053,7 @@ try {
 
   // ---------- 12. RLS: a signed-in member still cannot SELECT the room rows ----------
   try {
-    const publishable = createClient(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_ANON_KEY);
+    const publishable = createClient(env.SUPABASE_TEST_URL, env.SUPABASE_TEST_PUBLISHABLE_KEY);
     const email = users.find((u) => u.id === memberId)?.email;
     await publishable.auth.signInWithPassword({ email, password });
     const { data: leak, error: leakErr } = await publishable
@@ -1088,8 +1090,8 @@ try {
       });
     });
   try {
-    const anonA = createClient(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_ANON_KEY);
-    const anonB = createClient(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_ANON_KEY);
+    const anonA = createClient(env.SUPABASE_TEST_URL, env.SUPABASE_TEST_PUBLISHABLE_KEY);
+    const anonB = createClient(env.SUPABASE_TEST_URL, env.SUPABASE_TEST_PUBLISHABLE_KEY);
     channels.push(await subscribeRoom(anonA, (p) => { got.a = p; }), await subscribeRoom(anonB, (p) => { got.b = p; }));
     const published = await publishRoomEvent(scratchGroupId, 'message', { id: 'e2e-rt' });
     const deadline = Date.now() + 12000;

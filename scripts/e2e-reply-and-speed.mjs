@@ -3,6 +3,9 @@ import { signupFlow } from './e2e-utils.mjs';
 import fs from 'fs';
 import path from 'path';
 
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
+
 // E2E: signup -> create post -> REPLY to it (DB verified) ->
 // Speed Challenge: bottom nav hidden + question review after wrong answer.
 for (const line of fs.readFileSync(path.join(process.cwd(), '.env'), 'utf8').split(/\r?\n/)) {

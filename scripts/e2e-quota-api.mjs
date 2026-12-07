@@ -8,6 +8,8 @@
 import { createClient } from '@supabase/supabase-js';
 import { loadEnv } from './e2e-utils.mjs';
 import handler from '../api/quota.js';
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
 
 const results = [];
 const log = (step, ok, detail = '') => {
@@ -16,11 +18,11 @@ const log = (step, ok, detail = '') => {
 };
 
 const env = loadEnv();
-Object.assign(process.env, { VITE_SUPABASE_URL: env.VITE_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY: env.SUPABASE_SERVICE_ROLE_KEY });
+Object.assign(process.env, { SUPABASE_TEST_URL: env.SUPABASE_TEST_URL, SUPABASE_TEST_SECRET_KEY: env.SUPABASE_TEST_SECRET_KEY });
 // Service-role client is kept PURE (no GoTrue sign-in on it — a signed-in
 // service client makes PostgREST authorize later writes as that user).
-const admin = createClient(env.VITE_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
-const pub = createClient(env.VITE_SUPABASE_URL, env.VITE_SUPABASE_PUBLISHABLE_KEY || env.VITE_SUPABASE_ANON_KEY);
+const admin = createClient(env.SUPABASE_TEST_URL, env.SUPABASE_TEST_SECRET_KEY);
+const pub = createClient(env.SUPABASE_TEST_URL, env.SUPABASE_TEST_PUBLISHABLE_KEY || env.SUPABASE_TEST_PUBLISHABLE_KEY);
 const stamp = Date.now().toString().slice(-8);
 const email = `qapi${stamp}@apextest.local`;
 const password = 'testpass123';

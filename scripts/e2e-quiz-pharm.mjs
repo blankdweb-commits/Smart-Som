@@ -11,6 +11,9 @@ import { signupFlow } from './e2e-utils.mjs';
 // Easy difficulty, so this runs ONE clinical + ONE uselu round of 10. For
 // more rounds / higher difficulty, provision a premium or quota-reset account.
 const BASE = 'http://localhost:5173';
+
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
 page.on('pageerror', err => console.log('PAGEERROR:', err.message));

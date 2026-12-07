@@ -12,7 +12,7 @@
 //   4. Backdating past the 1h life removes the post from the feed entirely.
 //
 // Requires the dev server (serve-api :3001 + vite :5173) and the migration v29
-// applied. Admin backdating uses SUPABASE_SERVICE_ROLE_KEY. Run:
+// applied. Admin backdating uses SUPABASE_TEST_SECRET_KEY. Run:
 //   npm run e2e:community-ephemeral
 import { createClient } from '@supabase/supabase-js';
 import {
@@ -24,12 +24,15 @@ import {
   exit
 } from './e2e-utils.mjs';
 
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
+
 const env = loadEnv();
 const BASE = env.E2E_BASE_URL || 'http://localhost:5173';
 const stamp = Date.now().toString().slice(-8);
 const postText = `E2E ephemeral post ${stamp} — will fade and vanish.`;
 
-const admin = createClient(env.VITE_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+const admin = createClient(env.SUPABASE_TEST_URL, env.SUPABASE_TEST_SECRET_KEY);
 const tester = createLogger();
 const browser = await createBrowser();
 let page;

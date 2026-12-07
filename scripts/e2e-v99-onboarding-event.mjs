@@ -25,6 +25,9 @@ import fs from 'fs';
 import path from 'path';
 import { chromium } from 'playwright';
 
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
+
 const ROOT = process.cwd();
 const env = {};
 for (const line of fs.readFileSync(path.join(ROOT, '.env'), 'utf8').split(/\r?\n/)) {
@@ -34,11 +37,12 @@ for (const line of fs.readFileSync(path.join(ROOT, '.env'), 'utf8').split(/\r?\n
 for (const [k, v] of Object.entries(process.env)) if (v !== undefined) env[k] = v;
 
 const BASE = process.env.E2E_BASE || 'http://localhost:5173';
-const PROJECT_REF = env.VITE_SUPABASE_PROJECT_REF || 'urhcvdcpxhxmmnavkcvd';
+// TEST-only target (S2): ref derives from SUPABASE_TEST_URL - no LIVE literal fallback.
+const PROJECT_REF = ((env.SUPABASE_TEST_URL || '').replace('https://', '').split('.')[0]);
 const MGMT = env.SUPABASE_ACCESS_TOKEN || env.ACCESS_TOKEN;
-const ANON = env.VITE_SUPABASE_PUBLISHABLE_KEY || env.VITE_SUPABASE_ANON_KEY;
-const SUPA_URL = env.VITE_SUPABASE_URL;
-const SERVICE = env.SUPABASE_SERVICE_ROLE_KEY;
+const ANON = env.SUPABASE_TEST_PUBLISHABLE_KEY;
+const SUPA_URL = env.SUPABASE_TEST_URL;
+const SERVICE = env.SUPABASE_TEST_SECRET_KEY;
 
 const stamp = Date.now().toString().slice(-8);
 const results = [];

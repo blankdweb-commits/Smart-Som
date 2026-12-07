@@ -1,5 +1,8 @@
 import { createBrowser, loadEnv, createLogger, loginFlow, waitForText, exit } from './e2e-utils.mjs';
 
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
+
 // E2E: per-course free-user quota + 30m cooldown using the provided free account.
 //   - login with the free user
 //   - confirm free (no premium)

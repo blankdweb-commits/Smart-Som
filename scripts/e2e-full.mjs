@@ -2,6 +2,8 @@ import { chromium } from 'playwright';
 import { signupFlow } from './e2e-utils.mjs';
 import fs from 'fs';
 import path from 'path';
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
 
 // Full E2E v2: signup -> quiz difficulty progression -> flashcard session.
 const env = {};
@@ -9,8 +11,8 @@ for (const line of fs.readFileSync(path.join(process.cwd(), '.env'), 'utf8').spl
   const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
   if (m && m[2]) env[m[1]] = m[2];
 }
-const SUPABASE_URL = env.VITE_SUPABASE_URL;
-const SERVICE_KEY = env.SUPABASE_SERVICE_ROLE_KEY;
+const SUPABASE_TEST_URL = env.SUPABASE_TEST_URL;
+const SERVICE_KEY = env.SUPABASE_TEST_SECRET_KEY;
 
 const BASE = 'http://localhost:5173';
 const stamp = Date.now().toString().slice(-8);
@@ -23,7 +25,7 @@ const log = (step, ok, detail = '') => {
 };
 
 async function dbRest(table, query) {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, {
+  const res = await fetch(`${SUPABASE_TEST_URL}/rest/v1/${table}?${query}`, {
     headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` }
   });
   return res.json();

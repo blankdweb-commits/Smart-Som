@@ -28,6 +28,9 @@ import { chromium } from 'playwright';
 import { createClient } from '@supabase/supabase-js';
 import { loadEnv } from './e2e-utils.mjs';
 
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
+
 const BASE = (process.env.E2E_BASE_URL || 'http://localhost:5173').replace(/\/$/, '');
 
 const results = [];
@@ -63,9 +66,9 @@ const must = async (name, fn) => {
 };
 
 const env = loadEnv();
-const SERVICE_KEY = env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_SECRET_KEY;
-const URL = env.VITE_SUPABASE_URL || env.SUPABASE_URL;
-const PUBLISHABLE = env.VITE_SUPABASE_PUBLISHABLE_KEY || env.VITE_SUPABASE_ANON_KEY;
+const SERVICE_KEY = env.SUPABASE_TEST_SECRET_KEY || env.SUPABASE_TEST_SECRET_KEY;
+const URL = env.SUPABASE_TEST_URL || env.SUPABASE_TEST_URL;
+const PUBLISHABLE = env.SUPABASE_TEST_PUBLISHABLE_KEY || env.SUPABASE_TEST_PUBLISHABLE_KEY;
 
 const admin = createClient(URL, SERVICE_KEY);
 const stamp = Date.now().toString(36).slice(-6);

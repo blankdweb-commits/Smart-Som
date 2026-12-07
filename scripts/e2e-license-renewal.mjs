@@ -19,8 +19,8 @@
 //   8.  license exams do NOT credit player_score (no quiz_results row)
 //   9.  RLS: clients read only their OWN license/attempts and cannot write
 //
-// Requires a reachable Supabase project (VITE_SUPABASE_URL + VITE_SUPABASE_ANON_KEY
-// + SUPABASE_SERVICE_ROLE_KEY in .env). Run:
+// Requires a reachable Supabase project (SUPABASE_TEST_URL + SUPABASE_TEST_PUBLISHABLE_KEY
+// + SUPABASE_TEST_SECRET_KEY in .env). Run:
 //   npm run e2e:license-renewal
 import crypto from 'crypto';
 import { createClient } from '@supabase/supabase-js';
@@ -28,14 +28,17 @@ import { loadEnv } from './e2e-utils.mjs';
 import { handleLicenseStatus, handleLicenseStart, handleLicenseSubmit } from '../api/_license.js';
 import { handleAnswer } from '../api/_quiz-batches.js';
 
-const env = loadEnv();
-process.env.VITE_SUPABASE_URL = process.env.VITE_SUPABASE_URL || env.VITE_SUPABASE_URL;
-process.env.SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_SERVICE_ROLE_KEY;
-process.env.VITE_SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY;
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
 
-const URL = env.VITE_SUPABASE_URL;
-const ANON = env.VITE_SUPABASE_ANON_KEY;
-const SERVICE = env.SUPABASE_SERVICE_ROLE_KEY;
+const env = loadEnv();
+process.env.SUPABASE_TEST_URL = process.env.SUPABASE_TEST_URL || env.SUPABASE_TEST_URL;
+process.env.SUPABASE_TEST_SECRET_KEY = process.env.SUPABASE_TEST_SECRET_KEY || env.SUPABASE_TEST_SECRET_KEY;
+process.env.SUPABASE_TEST_PUBLISHABLE_KEY = process.env.SUPABASE_TEST_PUBLISHABLE_KEY || env.SUPABASE_TEST_PUBLISHABLE_KEY;
+
+const URL = env.SUPABASE_TEST_URL;
+const ANON = env.SUPABASE_TEST_PUBLISHABLE_KEY;
+const SERVICE = env.SUPABASE_TEST_SECRET_KEY;
 
 // Pure service-role client (never signs in — keeps PostgREST writes RLS-clean).
 const admin = createClient(URL, SERVICE, { auth: { persistSession: false } });

@@ -30,8 +30,8 @@
 // Time is never faked: the tests advance the clock by moving the row's ends_at
 // with the service role (a data state), so every rule still runs for real.
 //
-// Requires a reachable Supabase project (VITE_SUPABASE_URL + VITE_SUPABASE_ANON_KEY
-// + SUPABASE_SERVICE_ROLE_KEY in .env). Run:
+// Requires the TEST Supabase project (SUPABASE_TEST_URL +
+// SUPABASE_TEST_PUBLISHABLE_KEY + SUPABASE_TEST_SECRET_KEY in .env). Run:
 //   npm run e2e:blitz-duel
 import crypto from 'crypto';
 import { createClient } from '@supabase/supabase-js';
@@ -46,23 +46,22 @@ import {
   handleBlitzRematch,
 } from '../api/_blitz-duel.js';
 
-const env = loadEnv();
-process.env.VITE_SUPABASE_URL = process.env.VITE_SUPABASE_URL || env.VITE_SUPABASE_URL;
-process.env.SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_SERVICE_ROLE_KEY;
-process.env.VITE_SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY || env.VITE_SUPABASE_ANON_KEY;
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
 
-const LIVE_REF = 'urhcvdcpxhxmmnavkcvd';
-const TEST_REF = ((env.SUPABASE_TEST_URL || '').replace('https://', '').split('.')[0]) || 'nskundmtvfmteuszvfgs';
-const TARGET = (process.env.E2E_TARGET || 'test').toLowerCase();
-if (!['test','live'].includes(TARGET)) { console.error('REFUSING: E2E_TARGET must be test or live, got: ' + TARGET); process.exit(2); }
-if (TARGET === 'live' && process.env.E2E_ALLOW_LIVE !== '1') { console.error('REFUSING: E2E_TARGET=live requires E2E_ALLOW_LIVE=1.'); process.exit(2); }
-const URL = TARGET === 'test' ? env.SUPABASE_TEST_URL : env.VITE_SUPABASE_URL;
-const ANON = TARGET === 'test' ? (env.SUPABASE_TEST_PUBLISHABLE_KEY || env.VITE_SUPABASE_ANON_KEY) : env.VITE_SUPABASE_ANON_KEY;
-const SERVICE = TARGET === 'test' ? env.SUPABASE_TEST_SECRET_KEY : env.SUPABASE_SERVICE_ROLE_KEY;
+const env = loadEnv();
+// TEST-only target (S2): seed the names api/_blitz-duel helpers read from
+// TEST values so in-process handlers also target TEST. No LIVE fallback.
+process.env.VITE_SUPABASE_URL = env.SUPABASE_TEST_URL;
+process.env.SUPABASE_SERVICE_ROLE_KEY = env.SUPABASE_TEST_SECRET_KEY;
+process.env.VITE_SUPABASE_ANON_KEY = env.SUPABASE_TEST_PUBLISHABLE_KEY;
+process.env.VITE_SUPABASE_PUBLISHABLE_KEY = env.SUPABASE_TEST_PUBLISHABLE_KEY;
+
+const URL = env.SUPABASE_TEST_URL;
+const ANON = env.SUPABASE_TEST_PUBLISHABLE_KEY;
+const SERVICE = env.SUPABASE_TEST_SECRET_KEY;
 const PROJECT_REF = (URL || '').replace('https://', '').split('.')[0];
-if (TARGET === 'test' && PROJECT_REF !== TEST_REF) { console.error('REFUSING: E2E_TARGET=test resolved to unexpected ref ' + PROJECT_REF.slice(0,4) + '...' + PROJECT_REF.slice(-2)); process.exit(2); }
-if (PROJECT_REF === LIVE_REF && process.env.E2E_ALLOW_LIVE !== '1') { console.error('REFUSING: e2e:blitz-duel resolved live project ref ' + LIVE_REF + '. Set E2E_ALLOW_LIVE=1 and E2E_TARGET=live to override intentionally.'); process.exit(2); }
-console.log('E2E_TARGET=' + TARGET + ' ref=' + PROJECT_REF.slice(0,4) + '...' + PROJECT_REF.slice(-2));
+console.log('E2E_TARGET=test ref=' + PROJECT_REF.slice(0,4) + '...' + PROJECT_REF.slice(-2));
 
 // Pure service-role client (never signs in - keeps PostgREST writes RLS-clean).
 const admin = createClient(URL, SERVICE, { auth: { persistSession: false } });

@@ -33,6 +33,9 @@ import {
 import { createClient } from '@supabase/supabase-js';
 import crypto from 'crypto';
 
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const env = loadEnv();
@@ -40,7 +43,7 @@ const BASE = env.E2E_BASE_URL || 'http://localhost:5173';
 const stamp = Date.now().toString().slice(-8);
 const PASSWORD = 'testpass123';
 
-const admin = createClient(env.VITE_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+const admin = createClient(env.SUPABASE_TEST_URL, env.SUPABASE_TEST_SECRET_KEY);
 const tester = createLogger();
 const browser = await createBrowser();
 

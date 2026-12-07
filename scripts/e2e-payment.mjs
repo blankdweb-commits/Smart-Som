@@ -3,6 +3,9 @@ import { signupFlow } from './e2e-utils.mjs';
 import fs from 'fs';
 import path from 'path';
 
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
+
 // Live Paystack TEST-mode payment: signup -> /activate -> Weekly plan ->
 // Paystack inline popup with test card 4084 0840 8408 4081 (success) ->
 // callback -> /api/verify-payment -> subscription in DB + profile activated.
@@ -11,8 +14,8 @@ for (const line of fs.readFileSync(path.join(process.cwd(), '.env'), 'utf8').spl
   const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
   if (m && m[2]) env[m[1]] = m[2];
 }
-const SUPABASE_URL = env.VITE_SUPABASE_URL;
-const SERVICE_KEY = env.SUPABASE_SERVICE_ROLE_KEY;
+const SUPABASE_TEST_URL = env.SUPABASE_TEST_URL;
+const SERVICE_KEY = env.SUPABASE_TEST_SECRET_KEY;
 
 const stamp = Date.now().toString().slice(-7);
 const EMAIL = `pay${stamp}@apextest.local`;
@@ -113,12 +116,12 @@ try {
 
   // DB verification
   await page.waitForTimeout(3000);
-  const subs = await (await fetch(`${SUPABASE_URL}/rest/v1/subscriptions?select=*&user_id=eq.${sess}&order=created_at.desc&limit=1`, {
+  const subs = await (await fetch(`${SUPABASE_TEST_URL}/rest/v1/subscriptions?select=*&user_id=eq.${sess}&order=created_at.desc&limit=1`, {
     headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` }
   })).json();
   log('subscription created in DB', Array.isArray(subs) && subs.length > 0, JSON.stringify((subs || [])[0] || {}));
 
-  const profs = await (await fetch(`${SUPABASE_URL}/rest/v1/profiles?select=is_activated&id=eq.${sess}`, {
+  const profs = await (await fetch(`${SUPABASE_TEST_URL}/rest/v1/profiles?select=is_activated&id=eq.${sess}`, {
     headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` }
   })).json();
   log('profile is_activated=true', profs?.[0]?.is_activated === true);

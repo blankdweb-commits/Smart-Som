@@ -13,6 +13,9 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const API = process.env.DEV_API_BASE || 'http://localhost:3001';
@@ -204,7 +207,7 @@ log(`no write/member route accepted a guest token (${writeRoutes.length} probed)
 section('existing RLS untouched');
 {
   const { createClient } = await import('@supabase/supabase-js');
-  const anon = createClient(process.env.VITE_SUPABASE_URL, process.env.VITE_SUPABASE_ANON_KEY);
+  const anon = createClient(process.env.SUPABASE_TEST_URL, process.env.SUPABASE_TEST_PUBLISHABLE_KEY);
 
   // The anon role may be *allowed* to issue the SELECT but must see ZERO rows
   // for anonymous-room posts. An error is not required — an empty result set is

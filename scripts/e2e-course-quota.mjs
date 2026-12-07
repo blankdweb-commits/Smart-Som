@@ -4,9 +4,11 @@
 // cooldown logic and cleanup.
 import { createClient } from '@supabase/supabase-js';
 import { loadEnv } from './e2e-utils.mjs';
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
 
 const env = loadEnv();
-const admin = createClient(env.VITE_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+const admin = createClient(env.SUPABASE_TEST_URL, env.SUPABASE_TEST_SECRET_KEY);
 const results = [];
 const log = (step, ok, detail = '') => {
   results.push({ step, ok, detail });

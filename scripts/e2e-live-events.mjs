@@ -15,6 +15,9 @@ import { loadEnv } from './e2e-utils.mjs';
 import communityHandler from '../api/community.js';
 import { handleListLiveEvents } from '../api/_community.js';
 
+import { assertTestTarget } from './dev/e2e-guard.mjs';
+assertTestTarget();
+
 const results = [];
 const log = (step, ok, detail = '') => {
   results.push({ step, ok, detail });
@@ -24,14 +27,14 @@ const section = (t) => console.log(`\n--- ${t} ---`);
 
 const env = loadEnv();
 // LE-5 — either the legacy service_role JWT or the new secret key.
-const SERVICE_KEY = env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_SECRET_KEY;
-const URL = env.VITE_SUPABASE_URL || env.SUPABASE_URL;
-const PUBLISHABLE = env.VITE_SUPABASE_PUBLISHABLE_KEY || env.VITE_SUPABASE_ANON_KEY;
+const SERVICE_KEY = env.SUPABASE_TEST_SECRET_KEY || env.SUPABASE_TEST_SECRET_KEY;
+const URL = env.SUPABASE_TEST_URL || env.SUPABASE_TEST_URL;
+const PUBLISHABLE = env.SUPABASE_TEST_PUBLISHABLE_KEY || env.SUPABASE_TEST_PUBLISHABLE_KEY;
 
 // The handlers read process.env at call time, so the whole app sees the same
 // environment the suite runs in.
-process.env.VITE_SUPABASE_URL = URL;
-process.env.SUPABASE_SERVICE_ROLE_KEY = SERVICE_KEY;
+process.env.SUPABASE_TEST_URL = URL;
+process.env.SUPABASE_TEST_SECRET_KEY = SERVICE_KEY;
 
 const admin = createClient(URL, SERVICE_KEY);
 const pub = createClient(URL, PUBLISHABLE);
@@ -488,10 +491,10 @@ try {
   // =====================================================================
   section('P8  LE-5: a missing server configuration is a 503, not a 500');
 
-  const savedKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const savedSecret = process.env.SUPABASE_SECRET_KEY;
-  delete process.env.SUPABASE_SERVICE_ROLE_KEY;
-  delete process.env.SUPABASE_SECRET_KEY;
+  const savedKey = process.env.SUPABASE_TEST_SECRET_KEY;
+  const savedSecret = process.env.SUPABASE_TEST_SECRET_KEY;
+  delete process.env.SUPABASE_TEST_SECRET_KEY;
+  delete process.env.SUPABASE_TEST_SECRET_KEY;
   try {
     const res = mockRes();
     await handleListLiveEvents({ method: 'POST', url: '/api/community/live-events/list', headers: {}, body: {} }, res, memberUser);
@@ -506,8 +509,8 @@ try {
       !JSON.stringify(res.bodySent || {}).includes('sb_secret_'),
     );
   } finally {
-    if (savedKey) process.env.SUPABASE_SERVICE_ROLE_KEY = savedKey;
-    if (savedSecret) process.env.SUPABASE_SECRET_KEY = savedSecret;
+    if (savedKey) process.env.SUPABASE_TEST_SECRET_KEY = savedKey;
+    if (savedSecret) process.env.SUPABASE_TEST_SECRET_KEY = savedSecret;
   }
 
   // =====================================================================
