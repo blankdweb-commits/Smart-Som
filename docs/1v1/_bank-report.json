@@ -1,0 +1,263 @@
+{
+  "folder": "src/data/flashcards/1v1-questions",
+  "generatedBy": "scripts/dev/validate-1v1-bank.mjs (counts and indices only; no question text)",
+  "fileCount": 5,
+  "totalQuestions": 2500,
+  "crossFileDuplicateGroups": 0,
+  "crossFileDuplicates": [],
+  "files": [
+    {
+      "file": "Foundation_Tournament_Pool_500.json",
+      "size": 516738,
+      "nulBytes": 0,
+      "bom": "none",
+      "strictUtf8": true,
+      "parses": true,
+      "shape": "object.questions",
+      "questionCount": 500,
+      "fieldNames": [
+        "category",
+        "cognitive_level",
+        "correct",
+        "correct_text",
+        "difficulty",
+        "explanation",
+        "number",
+        "options",
+        "question",
+        "subject",
+        "topic"
+      ],
+      "subjects": {
+        "Foundation of Nursing": 500
+      },
+      "optionCountDistribution": {
+        "4": 500
+      },
+      "textPresent": 500,
+      "correctPresent": 500,
+      "correctResolves": 500,
+      "explanationPresent": 500,
+      "missingTextIndices": [],
+      "correctUnresolvedIndices": [],
+      "missingExplanationIndices": [],
+      "emptyOptionIndices": [],
+      "duplicateOptionIndices": [
+        191
+      ],
+      "duplicateTextWithin": {
+        "groups": 2,
+        "extraCopies": 3,
+        "groupHashes": [
+          {
+            "hash": "2fa4229948a1",
+            "indices": [
+              56,
+              114,
+              340
+            ]
+          },
+          {
+            "hash": "455e337236e4",
+            "indices": [
+              294,
+              318
+            ]
+          }
+        ]
+      },
+      "mojibake": {
+        "total": 0,
+        "byMarker": {},
+        "genericAHash": 0
+      },
+      "problems": [
+        "DUPLICATE_OPTIONS:1",
+        "DUPLICATE_TEXT_WITHIN:3"
+      ]
+    },
+    {
+      "file": "anat_bank_FINAL_1000_all_hard.json",
+      "size": 1256897,
+      "nulBytes": 0,
+      "bom": "none",
+      "strictUtf8": true,
+      "parses": true,
+      "shape": "array",
+      "questionCount": 1000,
+      "fieldNames": [
+        "cognitive_level",
+        "correct_answer",
+        "course",
+        "difficulty",
+        "id",
+        "options",
+        "question",
+        "rationale",
+        "tested_concept",
+        "topic",
+        "verify_flag"
+      ],
+      "subjects": {
+        "Anatomy & Physiology": 1000
+      },
+      "optionCountDistribution": {
+        "4": 1000
+      },
+      "textPresent": 1000,
+      "correctPresent": 1000,
+      "correctResolves": 1000,
+      "explanationPresent": 1000,
+      "missingTextIndices": [],
+      "correctUnresolvedIndices": [],
+      "missingExplanationIndices": [],
+      "emptyOptionIndices": [],
+      "duplicateOptionIndices": [],
+      "duplicateTextWithin": {
+        "groups": 0,
+        "extraCopies": 0,
+        "groupHashes": []
+      },
+      "mojibake": {
+        "total": 0,
+        "byMarker": {},
+        "genericAHash": 0
+      },
+      "problems": []
+    },
+    {
+      "file": "medsurg_tournament_500.json",
+      "size": 504567,
+      "nulBytes": 0,
+      "bom": "none",
+      "strictUtf8": true,
+      "parses": true,
+      "shape": "array",
+      "questionCount": 500,
+      "fieldNames": [
+        "correct",
+        "number",
+        "options",
+        "rationale",
+        "stem",
+        "tag"
+      ],
+      "subjects": {},
+      "optionCountDistribution": {
+        "4": 500
+      },
+      "textPresent": 500,
+      "correctPresent": 500,
+      "correctResolves": 500,
+      "explanationPresent": 500,
+      "missingTextIndices": [],
+      "correctUnresolvedIndices": [],
+      "missingExplanationIndices": [],
+      "emptyOptionIndices": [],
+      "duplicateOptionIndices": [],
+      "duplicateTextWithin": {
+        "groups": 0,
+        "extraCopies": 0,
+        "groupHashes": []
+      },
+      "mojibake": {
+        "total": 0,
+        "byMarker": {},
+        "genericAHash": 0
+      },
+      "problems": []
+    },
+    {
+      "file": "pharmacology_tournament_500.json",
+      "size": 421394,
+      "nulBytes": 421394,
+      "bom": "none",
+      "strictUtf8": true,
+      "parses": false,
+      "shape": "unparseable",
+      "questionCount": 0,
+      "fieldNames": [],
+      "subjects": {},
+      "optionCountDistribution": {},
+      "textPresent": 0,
+      "correctPresent": 0,
+      "correctResolves": 0,
+      "explanationPresent": 0,
+      "missingTextIndices": [],
+      "correctUnresolvedIndices": [],
+      "missingExplanationIndices": [],
+      "emptyOptionIndices": [],
+      "duplicateOptionIndices": [],
+      "duplicateTextWithin": {
+        "groups": 0,
+        "extraCopies": 0,
+        "groupHashes": []
+      },
+      "mojibake": {
+        "total": 0,
+        "byMarker": {},
+        "genericAHash": 0
+      },
+      "problems": [
+        "NUL_BYTES:421394",
+        "JSON_PARSE_FAIL"
+      ]
+    },
+    {
+      "file": "reproductive_health_500.json",
+      "size": 617813,
+      "nulBytes": 0,
+      "bom": "none",
+      "strictUtf8": true,
+      "parses": true,
+      "shape": "array",
+      "questionCount": 500,
+      "fieldNames": [
+        "cognitive_level",
+        "correct_answer",
+        "course",
+        "difficulty",
+        "id",
+        "options",
+        "question",
+        "rationale",
+        "tested_concept",
+        "topic",
+        "verify_flag"
+      ],
+      "subjects": {
+        "Reproductive Health and Maternity Nursing": 500
+      },
+      "optionCountDistribution": {
+        "4": 500
+      },
+      "textPresent": 500,
+      "correctPresent": 500,
+      "correctResolves": 499,
+      "explanationPresent": 500,
+      "missingTextIndices": [],
+      "correctUnresolvedIndices": [
+        212
+      ],
+      "missingExplanationIndices": [],
+      "emptyOptionIndices": [],
+      "duplicateOptionIndices": [
+        212
+      ],
+      "duplicateTextWithin": {
+        "groups": 0,
+        "extraCopies": 0,
+        "groupHashes": []
+      },
+      "mojibake": {
+        "total": 0,
+        "byMarker": {},
+        "genericAHash": 0
+      },
+      "problems": [
+        "CORRECT_UNRESOLVED:1",
+        "DUPLICATE_OPTIONS:1"
+      ]
+    }
+  ]
+}
