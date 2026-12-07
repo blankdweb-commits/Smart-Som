@@ -82,6 +82,30 @@ $$;
 ALTER FUNCTION public._arena_course_subject(text) OWNER TO postgres;
 REVOKE ALL ON FUNCTION public._arena_course_subject(text) FROM PUBLIC, anon, authenticated, service_role;
 
+-- Canonical picker label (R1/G2 item 2 follow-up, T1): trim + case-fold the
+-- client input to the exact COURSES label ('FON', 'Medsurg', ...). Columns
+-- store THIS value, never raw input: ArenaResultHost resolveServerCourseLabel
+-- accepts it via COURSES.includes, and v120's label lookup round-trips it.
+-- A stored subject string would NOT round-trip through the v120 label lookup.
+CREATE OR REPLACE FUNCTION public._arena_course_label(p_course text)
+RETURNS text
+LANGUAGE sql
+IMMUTABLE
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $$
+  SELECT m.v_label FROM (VALUES
+    ('pharmacology', 'Pharmacology'),
+    ('fon', 'FON'),
+    ('medsurg', 'Medsurg'),
+    ('anatomy', 'Anatomy'),
+    ('reproductive health', 'Reproductive Health')
+  ) AS m(v_key, v_label)
+  WHERE m.v_key = lower(btrim(coalesce(p_course, '')));
+$$;
+ALTER FUNCTION public._arena_course_label(text) OWNER TO postgres;
+REVOKE ALL ON FUNCTION public._arena_course_label(text) FROM PUBLIC, anon, authenticated, service_role;
+
 -- Board size constant (R1 item 4): the ONE place 40 lives. Board LIMIT/guard read it.
 CREATE OR REPLACE FUNCTION public._arena_board_size()
 RETURNS integer
@@ -369,7 +393,7 @@ begin
   perform public._arena_claim_write();
 
   -- B3/4: course required for NEW matches; exact mapping in ONE place; NULL/unsupported -> INVALID_COURSE.
-  v_course := p_course;
+  v_course := public._arena_course_label(p_course);
   if public._arena_course_subject(v_course) is null then return jsonb_build_object('ok',false,'error','INVALID_COURSE'); end if;
 
   v_rules := public._arena_rules();
@@ -497,7 +521,7 @@ declare v_user uuid := auth.uid(); v_rules jsonb; v_prof public.profiles%rowtype
 begin
   if v_user is null then return jsonb_build_object('ok',false,'error','UNAUTHENTICATED'); end if;
   perform public._arena_claim_write(); perform public._arena_sweep(); perform public._arena_touch_presence(v_user);
-  v_rules := public._arena_rules(); v_course := p_course;
+  v_rules := public._arena_rules(); v_course := public._arena_course_label(p_course);
   if p_mode <> 'duel' then return jsonb_build_object('ok',false,'error','ARENA_IS_1V1'); end if;
   if p_format <> 'blitz' then return jsonb_build_object('ok',false,'error','ARENA_FORMAT_LOCKED'); end if;
   if public._arena_course_subject(v_course) is null then return jsonb_build_object('ok',false,'error','INVALID_COURSE'); end if;
@@ -545,7 +569,7 @@ declare v_user uuid := auth.uid(); v_rules jsonb; v_prof public.profiles%rowtype
 begin
   if v_user is null then return jsonb_build_object('ok',false,'error','UNAUTHENTICATED'); end if;
   if p_to_user is null or p_to_user=v_user then return jsonb_build_object('ok',false,'error','INVALID_OPPONENT'); end if;
-  perform public._arena_sweep(); v_course := p_course;
+  perform public._arena_sweep(); v_course := public._arena_course_label(p_course);
   if public._arena_course_subject(v_course) is null then return jsonb_build_object('ok',false,'error','INVALID_COURSE'); end if;
   select * into v_prof from public.profiles where id=v_user; if v_prof.id is null then return jsonb_build_object('ok',false,'error','NO_PROFILE'); end if;
   v_rules := public._arena_rules();
@@ -721,7 +745,7 @@ GRANT EXECUTE ON FUNCTION public._arena_bot_turn(uuid, integer) TO service_role;
 DO $$
 DECLARE v_name text; v_count int;
 BEGIN
-  FOREACH v_name IN ARRAY ARRAY['_arena_course_subject','_arena_board_size','_arena_board','_cm_serve_questions','arena_state','_arena_create_match_core','arena_create_match','arena_enqueue','arena_invite','arena_invite_respond','arena_invites_list','arena_answer','_arena_bot_turn'] LOOP
+  FOREACH v_name IN ARRAY ARRAY['_arena_course_subject','_arena_course_label','_arena_board_size','_arena_board','_cm_serve_questions','arena_state','_arena_create_match_core','arena_create_match','arena_enqueue','arena_invite','arena_invite_respond','arena_invites_list','arena_answer','_arena_bot_turn'] LOOP
     SELECT count(*) INTO v_count FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname=v_name;
     IF v_count <> 1 THEN RAISE EXCEPTION 'v120: % has % overloads (expected 1)', v_name, v_count; END IF;
     IF has_function_privilege('anon', (SELECT p.oid FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname=v_name LIMIT 1), 'EXECUTE') THEN

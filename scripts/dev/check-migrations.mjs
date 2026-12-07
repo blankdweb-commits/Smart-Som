@@ -142,6 +142,7 @@ for (const rel of FILES) {
       serveDetail = 'public.questions must appear only in the NULL-course legacy branch';
     }
     check(serveOk, label + ' serve-partitioned-no-questions-on-course-path', serveDetail);
+    check(!/v_course\s*:=\s*p_course;/.test(text) && (text.match(/_arena_course_label\(p_course\)/g) || []).length >= 3, label + ' canonical-course-storage', 'v120 must canonicalise via _arena_course_label(p_course) at core/enqueue/invite, never store raw p_course');
   }
 }
 

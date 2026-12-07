@@ -169,7 +169,7 @@ function buildRollback120() {
   lines.push('');
   const drops = uniqBySig(parseDrops(v120Text));
   // Objects v120 created outright (no old signature existed for these two):
-  for (const sig of ['_arena_course_subject(text)', '_arena_board_size()']) {
+  for (const sig of ['_arena_course_subject(text)', '_arena_course_label(text)', '_arena_board_size()']) {
     if (!drops.some((d) => d.sig === sig)) drops.push({ name: sig.slice(0, sig.indexOf('(')), types: [], sig });
   }
   for (const d of drops) lines.push('DROP FUNCTION IF EXISTS public.' + d.sig + ';');

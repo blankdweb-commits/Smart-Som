@@ -654,7 +654,7 @@ BEGIN
   IF v_user IS NULL THEN RETURN jsonb_build_object('ok', false, 'error', 'UNAUTHENTICATED'); END IF;
   PERFORM public._arena_claim_write();
 
-  v_course := nullif(btrim(p_course), '');
+  v_course := public._arena_course_label(p_course);  -- canonical picker label (T1; helper from v120)
   v_subject := public._arena_course_subject(v_course);
   IF v_subject IS NULL THEN
     RETURN jsonb_build_object('ok', false, 'error', 'INVALID_COURSE');

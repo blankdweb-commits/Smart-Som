@@ -18,7 +18,11 @@ D1 - Test 12 (ALREADY_IN_MATCH)
   create replay case is arguably better UX (idempotent retry), but it
   does not match the stated wording - decision left to the owner.
 
-D2 - Test 3 (label variants stored verbatim)
+D2 - Test 3 (label variants stored verbatim) - RESOLVED in T1
+  Resolution (T1): v120 now stores the canonical picker label via
+  _arena_course_label(p_course) at core/enqueue/invite (and v121 core
+  likewise), so ' fon ' stores course='FON'. Test 3 now asserts the
+  stored row course === 'FON'. Original finding kept below for traceability.
   Draft behaviour: " fon " resolves to Foundation of Nursing through
   the trim+case-insensitive lookup (v120 _arena_course_subject,
   lines 70-82), so the board builds correctly - BUT core stores the

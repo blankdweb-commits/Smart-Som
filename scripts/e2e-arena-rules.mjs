@@ -126,10 +126,11 @@ const tests = [
     const a = await makeUser('t3a');
     const r1 = await rpc(a, 'arena_create_match', { p_mode: 'duel', p_stake: 0, p_opponent_id: null, p_bot: 'house', p_practice: true, p_course: ' fon ' });
     await trackMatch(r1.data?.matchId);
+    const { data: row1 } = await admin.from('competitive_matches').select('course').eq('id', r1.data?.matchId).maybeSingle();
     const b = await makeUser('t3b');
     const r2 = await rpc(b, 'arena_create_match', { p_mode: 'duel', p_stake: 0, p_opponent_id: null, p_bot: 'house', p_practice: true, p_course: 'FON' });
     await trackMatch(r2.data?.matchId);
-    return r1.data?.ok === true && (r1.data?.questions || []).length === 40 && r2.data?.ok === true && (r2.data?.questions || []).length === 40;
+    return r1.data?.ok === true && (r1.data?.questions || []).length === 40 && row1?.course === 'FON' && r2.data?.ok === true && (r2.data?.questions || []).length === 40;
   },
   // 4. FON board: 40 distinct blitz ids, all subject FON, none in public.questions.
   // Board source+subject filter v120:124-141 (board), serve subject filter v120:160+.

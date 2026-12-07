@@ -154,7 +154,7 @@ begin
   perform public._arena_claim_write();
 
   -- B3/4: course required for NEW matches; exact mapping in ONE place; NULL/unsupported -> INVALID_COURSE.
-  v_course := p_course;
+  v_course := public._arena_course_label(p_course);
   if public._arena_course_subject(v_course) is null then return jsonb_build_object('ok',false,'error','INVALID_COURSE'); end if;
 
   v_rules := public._arena_rules();
