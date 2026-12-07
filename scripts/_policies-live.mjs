@@ -1,3 +1,4 @@
+import { assertLiveOptIn } from './dev/live-guard.mjs';
 // TEMP probe: exact policy names on community tables (delete after use).
 import fs from 'fs';
 import path from 'path';
@@ -8,6 +9,7 @@ for (const line of fs.readFileSync(path.join(process.cwd(), '.env'), 'utf8').spl
   if (m && m[2]) env[m[1]] = m[2];
 }
 const ref = (env.VITE_SUPABASE_URL || '').replace('https://', '').split('.')[0];
+assertLiveOptIn(ref);
 const token = env.SUPABASE_ACCESS_TOKEN;
 
 const q = async (query) => {

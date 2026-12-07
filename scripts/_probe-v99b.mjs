@@ -1,3 +1,4 @@
+import { assertLiveOptIn } from './dev/live-guard.mjs';
 // TEMPORARY probe 2 — proves the REFUSALS, which probe 1 could not (the
 // Management API query endpoint swallows RAISE NOTICE, so a caught exception
 // looks identical to a silent no-op). Here each refusal is asserted on the
@@ -11,6 +12,7 @@ for (const line of fs.readFileSync(path.join(process.cwd(), '.env'), 'utf8').spl
   if (m && m[2]) env[m[1]] = m[2];
 }
 const ref = env.VITE_SUPABASE_PROJECT_REF || 'urhcvdcpxhxmmnavkcvd';
+assertLiveOptIn(ref);
 const token = env.SUPABASE_ACCESS_TOKEN || process.env.ACCESS_TOKEN;
 
 async function raw(q) {

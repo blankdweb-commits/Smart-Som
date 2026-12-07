@@ -11,3 +11,5 @@ const q = await (await fetch(`https://api.supabase.com/v1/projects/${ref}/databa
   body: JSON.stringify({ query: 'select id, name, group_state, minimum_members_to_activate, member_limit, is_active from public.study_groups where id in (12, 253) order by id;' }),
 })).text();
 console.log(q);
+import { assertLiveOptIn } from './dev/live-guard.mjs';
+assertLiveOptIn(ref);

@@ -1,3 +1,4 @@
+import { assertLiveOptIn } from './dev/live-guard.mjs';
 import fs from 'fs';
 import path from 'path';
 
@@ -14,6 +15,7 @@ const PROJECT_REF = (() => {
   const url = env.VITE_SUPABASE_URL || '';
   return url.replace('https://', '').split('.')[0];
 })();
+assertLiveOptIn(PROJECT_REF);
 
 // The Management API token may come from the shell env or the .env file.
 // Accepts ACCESS_TOKEN or SUPABASE_ACCESS_TOKEN.

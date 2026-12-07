@@ -1,3 +1,4 @@
+import { assertLiveOptIn } from './dev/live-guard.mjs';
 // TEMPORARY probe 3 — reworked around the fact that trg_anon_event_clock_lock
 // makes a started room's window immutable. A clock must therefore be CONFIGURED
 // while the room is still 'waiting', then activation adopts it. That is the
@@ -12,6 +13,7 @@ for (const line of fs.readFileSync(path.join(process.cwd(), '.env'), 'utf8').spl
   if (m && m[2]) env[m[1]] = m[2];
 }
 const ref = env.VITE_SUPABASE_PROJECT_REF || 'urhcvdcpxhxmmnavkcvd';
+assertLiveOptIn(ref);
 const token = env.SUPABASE_ACCESS_TOKEN || process.env.ACCESS_TOKEN;
 
 async function raw(q) {

@@ -1,3 +1,4 @@
+import { assertLiveOptIn } from './dev/live-guard.mjs';
 // Ad-hoc read-only SQL query helper for this session.
 //
 // Uses the same Supabase Management API /database/query endpoint as
@@ -19,6 +20,7 @@ function env() {
 
 const e = env();
 const projectRef = (e.VITE_SUPABASE_URL || '').replace('https://', '').split('.')[0];
+assertLiveOptIn(projectRef);
 const token = process.env.ACCESS_TOKEN || e.ACCESS_TOKEN || e.SUPABASE_ACCESS_TOKEN;
 if (!token) {
   console.error('Set ACCESS_TOKEN (or SUPABASE_ACCESS_TOKEN) env var first.');

@@ -1,3 +1,4 @@
+import { assertLiveOptIn } from './dev/live-guard.mjs';
 // TEMPORARY cleanup — removes ONLY rooms created by the v99 probes.
 // Matched by the probe's own name prefix AND its own stamp format, so a real
 // room can never match. Real rooms are named 'Anonymous' / 'Anonymous Nursing
@@ -11,6 +12,7 @@ for (const line of fs.readFileSync(path.join(process.cwd(), '.env'), 'utf8').spl
   if (m && m[2]) env[m[1]] = m[2];
 }
 const ref = env.VITE_SUPABASE_PROJECT_REF || 'urhcvdcpxhxmmnavkcvd';
+assertLiveOptIn(ref);
 const token = env.SUPABASE_ACCESS_TOKEN || process.env.ACCESS_TOKEN;
 const sql = async (q) => {
   const r = await fetch(`https://api.supabase.com/v1/projects/${ref}/database/query`, {

@@ -1,3 +1,4 @@
+import { assertLiveOptIn } from './dev/live-guard.mjs';
 // TEMP: live-patch community_group_feed return type (id bigint → id uuid).
 // Extracts the function DDL from the migration file, applies, then drops itself
 // from the "before" signature state by re-checking. Used once.
@@ -10,6 +11,7 @@ for (const line of fs.readFileSync(path.join(process.cwd(), '.env'), 'utf8').spl
   if (m && m[2]) env[m[1]] = m[2];
 }
 const ref = (env.VITE_SUPABASE_URL || '').replace('https://', '').split('.')[0];
+assertLiveOptIn(ref);
 const token = env.SUPABASE_ACCESS_TOKEN;
 
 const lines = fs.readFileSync(path.join(process.cwd(), 'scripts/migration-v29-community-ephemeral-anonymous.sql'), 'utf8').split(/\r?\n/);

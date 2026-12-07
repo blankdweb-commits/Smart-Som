@@ -1,3 +1,4 @@
+import { assertLiveOptIn } from './dev/live-guard.mjs';
 // TEMP verification probe for migration-v29 (delete after use).
 import fs from 'fs';
 import path from 'path';
@@ -9,6 +10,7 @@ for (const line of fs.readFileSync(path.join(process.cwd(), '.env'), 'utf8').spl
 }
 const token = env.SUPABASE_ACCESS_TOKEN;
 const ref = (env.VITE_SUPABASE_URL || '').replace('https://', '').split('.')[0];
+assertLiveOptIn(ref);
 
 const q = async (query) => {
   const res = await fetch(`https://api.supabase.com/v1/projects/${ref}/database/query`, {

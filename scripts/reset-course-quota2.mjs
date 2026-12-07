@@ -1,3 +1,4 @@
+import { assertLiveOptIn } from './dev/live-guard.mjs';
 import fs from 'fs';
 const env = {};
 for (const l of fs.readFileSync('.env', 'utf8').split(/\r?\n/)) {
@@ -5,6 +6,7 @@ for (const l of fs.readFileSync('.env', 'utf8').split(/\r?\n/)) {
   if (m && m[2]) env[m[1]] = m[2];
 }
 const ref = env.VITE_SUPABASE_URL.replace('https://', '').split('.')[0];
+assertLiveOptIn(ref);
 const token = env.SUPABASE_ACCESS_TOKEN;
 const email = process.argv[2] || 'blankdweb@mark.com';
 const action = process.argv[3] || 'show';

@@ -1,3 +1,4 @@
+import { assertLiveOptIn } from './dev/live-guard.mjs';
 import fs from 'fs';
 import path from 'path';
 
@@ -7,6 +8,7 @@ for (const line of fs.readFileSync(path.join(process.cwd(), '.env'), 'utf8').spl
   if (m && m[2]) env[m[1]] = m[2].replace(/^["']|["']$/g, '');
 }
 const ref = (env.VITE_SUPABASE_URL || env.SUPABASE_URL || '').replace('https://', '').split('.')[0];
+assertLiveOptIn(ref);
 const token = env.SUPABASE_ACCESS_TOKEN || process.env.ACCESS_TOKEN;
 if (!ref || !token) { console.error('Missing ref/token'); process.exit(1); }
 
