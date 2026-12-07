@@ -55,7 +55,8 @@ console.log('manifest source: ' + manifestRel);
 // 4. v120 mapping (lowercase label -> subject VALUES pairs)
 const v120Text = read('scripts/migration-v120-arena-1v1-bank-functions.sql');
 const fnStart = v120Text.indexOf('CREATE OR REPLACE FUNCTION public._arena_course_subject(');
-const fnText = fnStart >= 0 ? v120Text.slice(fnStart, fnStart + 2000) : '';
+const fnEnd = fnStart >= 0 ? v120Text.indexOf('$$;', fnStart) : -1;
+const fnText = fnStart >= 0 && fnEnd > fnStart ? v120Text.slice(fnStart, fnEnd + 3) : '';
 const v120Map = {};
 for (const m of fnText.matchAll(/\('([^']+)',\s*'([^']+)'\)/g)) {
   const label = PICKER_ORDER.find((l) => l.toLowerCase() === m[1].toLowerCase());
