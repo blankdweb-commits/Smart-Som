@@ -1685,9 +1685,6 @@ const RumbleMain = () => {
           {/* Tutor picker. */}
           {phase === 'bots' && (
             <motion.div key="bots" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} className="space-y-5">
-              <button onClick={() => goPhase('picker', 'bots-back')} className="text-slate-400 hover:text-white text-sm font-bold flex items-center gap-1 transition-colors">
-                <ChevronLeft size={16} /> Arena
-              </button>
               <div>
               {phaseError && (
                 <div className="rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-[11px] font-bold text-amber-200">{arenaErrorText(phaseError)} <span className="opacity-70">({phaseError})</span></div>
@@ -1733,7 +1730,6 @@ const RumbleMain = () => {
                   <h2 className="text-2xl font-black uppercase tracking-tight">Online scholars</h2>
                   <p className="text-slate-400 font-medium mt-1 text-sm">
                     <span className="text-emerald-300 font-black tabular-nums">{roster.online}</span> online
-                    <span className="text-slate-600"> · offline scholars can still be challenged</span>
                   </p>
                 </div>
                 <span className="rounded-full bg-amber-500/10 border border-amber-500/25 px-3 py-1.5 text-[10px] font-black uppercase tracking-widest text-amber-300 whitespace-nowrap">
@@ -1779,7 +1775,7 @@ const RumbleMain = () => {
                 <p className="text-[10px] font-black uppercase tracking-widest text-purple-300/80 -mt-2">
                   {rosterLoading
                     ? 'Searching…'
-                    : `${roster.players.length} ${roster.players.length === 1 ? 'match' : 'matches'} for "${activeQuery}"`}
+                    : `${roster.players.filter((p) => p.status === 'available').length} ${roster.players.filter((p) => p.status === 'available').length === 1 ? 'match' : 'matches'} for "${activeQuery}"`}
                 </p>
               )}
               {scholarQuery.trim() && scholarQuery.trim().length < SCHOLAR_SEARCH_MIN && (
@@ -1789,7 +1785,7 @@ const RumbleMain = () => {
               )}
 
               <div className="space-y-2">
-                {roster.players.length === 0 ? (
+                {roster.players.filter((p) => p.status === 'available').length === 0 ? (
                   <p className="text-slate-500 text-sm font-medium text-center py-6">
                     {rosterLoading
                       ? 'Looking for scholars…'
@@ -1798,7 +1794,7 @@ const RumbleMain = () => {
                         : 'No scholars signed in right now.'}
                   </p>
                 ) : (
-                  roster.players.map((p) => {
+                  roster.players.filter((p) => p.status === 'available').map((p) => {
                     const st = SCHOLAR_STATUS[p.status] || SCHOLAR_STATUS.offline;
                     const offline = p.status === 'offline';
                     // Presence is display-only since migration-v106: an offline

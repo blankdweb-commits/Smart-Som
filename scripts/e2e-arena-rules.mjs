@@ -2,12 +2,15 @@
 // Arena course/board rules against the REVISED v120 draft (migration-v120
 // line citations in comments). Prerequisites on TEST: Anatomy/FON/Medsurg
 // from the S1 fixture seed, Reproductive Health from v119, Pharmacology 0 rows.
-// --list prints the 12 test names with no network and no env requirement.
+// --list prints the test names with no network and no env requirement.
 // Normal run: node scripts/e2e-arena-rules.mjs  (guarded to TEST by e2e-guard)
 import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
 import { createClient } from '@supabase/supabase-js';
 import { loadEnv } from './e2e-utils.mjs';
 import { assertTestTarget } from './dev/e2e-guard.mjs';
+import { COURSES } from '../src/data/courses.js';
 
 const TESTS = [
   'old-style call without p_course gives INVALID_COURSE not PGRST203',
@@ -22,11 +25,12 @@ const TESTS = [
   'arena_state leaks no answer key while active',
   'practice vs bot moves no coins, same clock and scoring',
   'second create while active gives ALREADY_IN_MATCH',
+  'every picker course builds its own subject board or NO_QUESTIONS itself',
 ];
 
 if (process.argv.includes('--list')) {
   TESTS.forEach((t, i) => console.log((i + 1) + '. ' + t));
-  console.log('arena-rules draft: 12 tests (not run by --list)');
+  console.log('arena-rules draft: ' + TESTS.length + ' tests (not run by --list)');
   process.exit(0);
 }
 
@@ -250,6 +254,28 @@ const tests = [
     const { data: afterRow } = await admin.from('competitive_matches').select('id,status,question_ids').eq('id', mid).maybeSingle();
     return r.data?.error === 'ALREADY_IN_MATCH'
       && JSON.stringify(before) === JSON.stringify(afterRow);
+  },
+  // 13. Every picker course is playable as itself or refuses by name:
+  // practice-create per COURSES label (src/data/courses.js:1) must either
+  // build a 40-board drawn only from the manifest-mapped subject
+  // (scripts/dev/1v1-bank-manifest.json) or return NO_QUESTIONS with
+  // course === label (v120 core board-null path). No silent mismatch.
+  async () => {
+    const manifest = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'scripts/dev/1v1-bank-manifest.json'), 'utf8'));
+    const subjByLabel = Object.fromEntries((manifest.courses || []).map((c) => [c.label, c.subject]));
+    for (const label of COURSES) {
+      const u = await makeUser('t13' + label.replace(/[^a-z]/gi, '').toLowerCase());
+      const r = await rpc(u, 'arena_create_match', { p_mode: 'duel', p_stake: 0, p_opponent_id: null, p_bot: 'house', p_practice: true, p_course: label });
+      if (r.data?.ok) {
+        const ids = (r.data?.questions || []).map((q) => q.id);
+        await trackMatch(r.data?.matchId);
+        const { data: rows } = await admin.from('blitz_duel_questions').select('id,subject').in('id', ids);
+        if (!(ids.length === 40 && new Set(ids).size === 40 && rows.length === 40 && rows.every((x) => x.subject === subjByLabel[label]))) return false;
+      } else if (!(r.data?.error === 'NO_QUESTIONS' && r.data?.course === label)) {
+        return false;
+      }
+    }
+    return true;
   },
 ];
 
