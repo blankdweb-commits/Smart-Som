@@ -35,7 +35,7 @@
     "e2e:live-events": "node scripts/e2e-live-events.mjs",
     "e2e:live-events-ui": "node scripts/e2e-live-events-ui.mjs",
     "e2e:lecture": "node scripts/e2e-lecture.mjs",
-    "e2e:test": "node scripts/dev/e2e-guard.mjs --dry-run",
+    "e2e:test": "node scripts/dev/e2e-test-run.mjs --dry-run",
     "verify:live-events-negative": "node scripts/verify-live-events-negative.mjs"
   },
   "dependencies": {

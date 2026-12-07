@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const GUARD = path.join(root, 'scripts/dev/e2e-guard.mjs');
+const RUNNER = path.join(root, 'scripts/dev/e2e-test-run.mjs');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'e2e-guard-test-'));
 
 const results = [];
@@ -22,6 +23,13 @@ function runGuard(env) {
   const clean = { PATH: process.env.PATH || '' };
   Object.assign(clean, env);
   const r = spawnSync(process.execPath, [GUARD, '--dry-run'], { cwd: tmp, env: clean, encoding: 'utf8', timeout: 30000 });
+  return { status: r.status, out: String(r.stdout || '') + String(r.stderr || '') };
+}
+
+function runRunner(args, env) {
+  const clean = { PATH: process.env.PATH || '' };
+  Object.assign(clean, env);
+  const r = spawnSync(process.execPath, [RUNNER, ...args], { cwd: tmp, env: clean, encoding: 'utf8', timeout: 30000 });
   return { status: r.status, out: String(r.stdout || '') + String(r.stderr || '') };
 }
 
@@ -51,6 +59,17 @@ try {
 
   const sameRef = runGuard({ ...FAKE, VITE_SUPABASE_URL: FAKE.SUPABASE_TEST_URL });
   check('TEST url == VITE url exits non-zero', sameRef.status !== 0 && sameRef.status !== null, 'exit=' + sameRef.status);
+
+  const runnerNoYes = runRunner([], { ...FAKE });
+  check('runner without --yes refuses', runnerNoYes.status !== 0 && runnerNoYes.out.includes('--yes'), 'exit=' + runnerNoYes.status);
+
+  const runnerDry = runRunner(['--dry-run'], { ...FAKE });
+  check('runner --dry-run with fake TEST values exits 0', runnerDry.status === 0, 'exit=' + runnerDry.status + ' out=' + runnerDry.out.slice(0, 200));
+  check('runner --dry-run prints planned order', runnerDry.out.includes('planned order') && runnerDry.out.includes('e2e-arena-rules.mjs'), runnerDry.out.slice(0, 300));
+
+  const runnerList = runRunner(['--list'], {});
+  check('runner --list exits 0 with no env', runnerList.status === 0, 'exit=' + runnerList.status);
+  check('runner --list prints included and excluded sets', runnerList.out.includes('INCLUDE') && runnerList.out.includes('EXCLUDE') && runnerList.out.includes('Paystack-reachable'), runnerList.out.slice(0, 300));
 } catch (e) {
   check('harness completed', false, String(e && e.stack || e));
 } finally {
