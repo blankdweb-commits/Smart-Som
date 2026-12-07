@@ -145,5 +145,26 @@ for (const rel of FILES) {
   }
 }
 
+// S1 fixture file bespoke checks (docs/1v1/_test-fixture-seed.sql).
+{
+  const fixturePath = path.join(root, 'docs/1v1/_test-fixture-seed.sql');
+  const flabel = '_test-fixture-seed.sql';
+  if (!fs.existsSync(fixturePath)) {
+    check(false, flabel + ' exists', 'fixture file missing (run gen-1v1-seed --test-fixture)');
+  } else {
+    const ftext = fs.readFileSync(fixturePath, 'utf8');
+    const firstLine = ftext.split('\n')[0].trim();
+    check(firstLine === '-- TEST ONLY. Never apply to LIVE.', flabel + ' test-only-header', 'first line: ' + firstLine.slice(0, 60));
+    check(!/(^|\n)\s*(DROP|TRUNCATE|DELETE)\b/i.test(ftext), flabel + ' no-drop-truncate-delete-statements', 'statement-level DROP/TRUNCATE/DELETE found');
+    let ref = null;
+    try {
+      const envText = fs.readFileSync(path.join(root, '.env'), 'utf8');
+      const urlLine = envText.split('\n').find((l) => l.startsWith('VITE_SUPABASE_URL='));
+      ref = urlLine ? (urlLine.split('=')[1].trim().match(/https?:\/\/([^.]+)\./) || [])[1] : null;
+    } catch { ref = null; }
+    check(!ref || !ftext.includes(ref), flabel + ' no-live-ref', ref ? 'fixture text contains configured project ref' : 'no VITE ref configured to compare');
+  }
+}
+
 console.log(failures === 0 ? 'check-migrations: ALL PASS' : 'check-migrations: ' + failures + ' FAILURE(S)');
 process.exit(failures === 0 ? 0 : 1);
