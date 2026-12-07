@@ -184,6 +184,29 @@ export default function ArenaResultHost({
 
     const { outcome, iLeft, isPractice } = resolveOutcomeAndLeft(matchView, matchState, settleResult, meId);
 
+    // No resolvable outcome (old-function data can lack the signals
+    // resolveOutcomeAndLeft needs): show the retryable unconfirmed
+    // screen, never a final body without a verdict or a missing Retry.
+    if (!outcome) {
+      return {
+        view: {
+          status: "unconfirmed",
+          me: {
+            name: myDisplayName || "You",
+            answered: toNum(myCard?.answers),
+            correct: toNum(myCard?.correct),
+            wrong: toNum(myCard?.wrong),
+          },
+          course: courseView,
+          pool: false,
+        },
+        handlers: {
+          onRetryConfirm: typeof onRetryConfirm === "function" ? onRetryConfirm : undefined,
+          onBack: typeof onBack === "function" ? onBack : undefined,
+        },
+      };
+    }
+
     const scDelta = toNum(settleResult?.myDelta) ?? toNum(matchView.settlement?.netChange);
     const refunded = Boolean(
       matchState?.refunded ||
@@ -274,7 +297,7 @@ export default function ArenaResultHost({
 
     const h = {
       onRematch:
-        !isPractice && typeof onRematch === "function"
+        !isPractice && validServerCourse && typeof onRematch === "function"
           ? async () => {
               if (!validServerCourse) {
                 setActionError(invalidCourseMsg);
@@ -290,7 +313,7 @@ export default function ArenaResultHost({
                   stake: matchView.stake,
                 });
                 if (res && res.ok === false) {
-                  setActionError(errorCopy[res.error] || errorCopy.NETWORK_OR_RPC || "Something went wrong. Try again.");
+                  setActionError((errorCopy[res.error] || errorCopy.NETWORK_OR_RPC || "Something went wrong. Try again.") + " (" + (res.error || "UNKNOWN") + ")");
                 }
               } finally {
                 setRematchBusy(false);
@@ -298,7 +321,7 @@ export default function ArenaResultHost({
             }
           : undefined,
       onNewOpponent:
-        typeof onNewOpponent === "function"
+        validServerCourse && typeof onNewOpponent === "function"
           ? () => {
               if (!validServerCourse) {
                 setActionError(invalidCourseMsg);
@@ -322,7 +345,7 @@ export default function ArenaResultHost({
           }
         : undefined,
       onPractiseAgain:
-        isPractice && typeof onPractiseAgain === "function"
+        isPractice && validServerCourse && typeof onPractiseAgain === "function"
           ? () => {
               if (!validServerCourse) {
                 setActionError(invalidCourseMsg);
@@ -337,7 +360,7 @@ export default function ArenaResultHost({
             }
           : undefined,
       onPlayRanked:
-        isPractice && typeof onPlayRanked === "function"
+        isPractice && validServerCourse && typeof onPlayRanked === "function"
           ? () => {
               if (!validServerCourse) {
                 setActionError(invalidCourseMsg);

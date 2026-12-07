@@ -22,11 +22,12 @@ export default function useArenaSettle({ settle, fallbackState, onConfirmed, onU
   const inFlightRef = useRef(false);
   const doneRef = useRef(false);
   const timeoutRef = useRef(null);
+  const hardTimeoutRef = useRef(null);
   const attemptsRef = useRef(0);
   const startedAtRef = useRef(0);
   const matchIdRef = useRef(null);
 
-  const clearTimer = () => { if (timeoutRef.current) { clearTimeout(timeoutRef.current); timeoutRef.current = null; } };
+  const clearTimer = () => { if (timeoutRef.current) { clearTimeout(timeoutRef.current); timeoutRef.current = null; } if (hardTimeoutRef.current) { clearTimeout(hardTimeoutRef.current); hardTimeoutRef.current = null; } };
 
   const reset = useCallback((matchId) => {
     clearTimer();
@@ -47,6 +48,17 @@ export default function useArenaSettle({ settle, fallbackState, onConfirmed, onU
     if (!startedAtRef.current) startedAtRef.current = Date.now();
     inFlightRef.current = true;
     setSettleState('confirming');
+    // Hard limit: a hung settle/fallback RPC must not hold the result
+    // screen on "confirming" forever. After 12s show unconfirmed (with
+    // Retry) instead; a late terminal answer can still confirm via run().
+    if (hardTimeoutRef.current) { clearTimeout(hardTimeoutRef.current); hardTimeoutRef.current = null; }
+    hardTimeoutRef.current = setTimeout(() => {
+      hardTimeoutRef.current = null;
+      if (doneRef.current || matchIdRef.current !== matchId) return;
+      inFlightRef.current = false;
+      setSettleState('unconfirmed');
+      onUnconfirmed?.({ ok: false, error: 'CONFIRM_TIMEOUT_12S' });
+    }, 12000);
     try {
       const res = await settle?.(matchId);
       inFlightRef.current = false;
