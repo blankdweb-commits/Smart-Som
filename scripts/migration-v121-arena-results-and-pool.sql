@@ -610,6 +610,7 @@ BEGIN
 END;
 $$;
 REVOKE ALL ON FUNCTION public._arena_review(uuid, uuid) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public._arena_review(uuid, uuid) TO service_role;  -- inventory proacl: postgres + service_role (R3 static check)
 
 -- 8. Update _arena_create_match_core to use _arena_serve_questions and return availableCount on NO_QUESTIONS.
 CREATE OR REPLACE FUNCTION public._arena_create_match_core(
@@ -1159,6 +1160,7 @@ BEGIN
 END;
 $$;
 REVOKE ALL ON FUNCTION public._arena_resolve(uuid, text, uuid, uuid, boolean) FROM PUBLIC, anon, authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public._arena_resolve(uuid, text, uuid, uuid, boolean) TO service_role;  -- inventory proacl: postgres + service_role (R3 static check)
 
 -- 10. Update arena_state to return complete authoritative match, timestamps, coursesPlayed, answeredAt, settlement & review.
 CREATE OR REPLACE FUNCTION public.arena_state(p_match_id uuid)
