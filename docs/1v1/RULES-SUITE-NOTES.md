@@ -1,0 +1,48 @@
+RULES SUITE NOTES (S3) - discrepancies between stated goals and the revised v120 draft
+Suite draft: scripts/e2e-arena-rules.mjs (12 tests, NOT RUN in S3; --list only).
+Rule applied: where the draft disagrees with a stated goal, nothing was
+changed in the draft or the suite expectation - it is listed here instead.
+
+D1 - Test 12 (ALREADY_IN_MATCH)
+  Draft behaviour: an identical second create (same pair, same stake,
+  same course, same bot, within 10 minutes) returns the REPLAY path:
+  {ok:true, replay:true, matchId:<same match>} - see v120 replay lookup
+  and return (scripts/migration-v120-arena-1v1-bank-functions.sql:410-421).
+  Only a second create that does NOT match the replay lookup reaches
+  the ALREADY_IN_MATCH check (v120:426).
+  Stated goal: "a second create while a match is active returns
+  ALREADY_IN_MATCH and the active match is unchanged".
+  Suite handling: test 12 uses a DIFFERENT opponent and course for the
+  second create, so it asserts the draft's real ALREADY_IN_MATCH path
+  and that the active row is byte-identical afterwards. The identical-
+  create replay case is arguably better UX (idempotent retry), but it
+  does not match the stated wording - decision left to the owner.
+
+D2 - Test 3 (label variants stored verbatim)
+  Draft behaviour: " fon " resolves to Foundation of Nursing through
+  the trim+case-insensitive lookup (v120 _arena_course_subject,
+  lines 70-82), so the board builds correctly - BUT core stores the
+  raw client string: v_course := p_course (v120:372) is inserted into
+  competitive_matches.course unchanged (v120 insert ~:440). A match
+  created with ' fon ' stores course=' fon ', not 'FON'. Serve/state
+  re-run the same trimming lookup, so play is unaffected.
+  Stated goal: variants "map to Foundation of Nursing" - true for
+  board selection, not true for the stored label string.
+  Suite handling: test 3 asserts ok + a 40-question board for both
+  variants, and deliberately does not assert the stored string.
+
+D3 - Test 11 (clock equality asserted weakly)
+  Draft behaviour: practice and human matches read duration from the
+  same rules key in core (v120:375-377 area), so durations are equal
+  by construction. Test 11 asserts durationSeconds > 0 plus scoring
+  consistency (points == 1 iff correct), not a cross-match equality
+  assert, to keep the draft suite self-contained per test.
+  Stated goal: "the same scoring and clock as a human match" - scoring
+  is asserted exactly; clock equality is by shared code path, noted
+  here rather than over-asserted. No draft change proposed.
+
+No other disagreements found: tests 1,2,4,5,6,7,8,9,10 match the
+revised draft text as cited in each test comment (invalid course,
+NO_QUESTIONS naming the course, subject-filtered blitz-only serve,
+invite-course authority at respond, same-course enqueue pairing with
+row-move on re-enqueue at v120:521, partitioned serve output keys).
