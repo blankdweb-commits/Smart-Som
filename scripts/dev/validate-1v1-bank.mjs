@@ -93,8 +93,30 @@ function countMojibake(text) {
   return { total, byMarker: counts, genericAHash: generic };
 }
 
+// Shared buffer-level checks, exported so scripts/dev/gen-1v1-seed.mjs
+// runs exactly the same checks (single source of truth, no copy).
+export function checkBankBuffer(buf) {
+  const strictDecoder = new TextDecoder('utf-8', { fatal: true });
+  let nulBytes = 0;
+  for (const b of buf) if (b === 0) nulBytes += 1;
+  let bom = 'none';
+  if (buf.length >= 3 && buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf) bom = 'utf8';
+  else if (buf.length >= 2 && buf[0] === 0xff && buf[1] === 0xfe) bom = 'utf16-le';
+  else if (buf.length >= 2 && buf[0] === 0xfe && buf[1] === 0xff) bom = 'utf16-be';
+  let strictUtf8 = true;
+  let text = null;
+  try { text = strictDecoder.decode(buf); } catch { strictUtf8 = false; }
+  let parses = false;
+  let json = null;
+  if (text !== null) {
+    try { json = JSON.parse(text.replace(/^\uFEFF/, '')); parses = true; } catch { parses = false; }
+  }
+  const mojibake = text !== null ? countMojibake(text) : { total: 0, byMarker: {}, genericAHash: 0 };
+  return { size: buf.length, nulBytes, bom, strictUtf8, text, parses, json, mojibake };
+}
+
+function main() {
 const files = fs.readdirSync(folder).filter((n) => fs.statSync(path.join(folder, n)).isFile()).sort();
-const decoder = new TextDecoder('utf-8', { fatal: true });
 
 const reportFiles = [];
 const crossFile = new Map(); // normKey -> [{file, index}]
@@ -102,23 +124,13 @@ const crossFile = new Map(); // normKey -> [{file, index}]
 for (const name of files) {
   const filePath = path.join(folder, name);
   const buf = fs.readFileSync(filePath);
-  let nulCount = 0;
-  for (const b of buf) if (b === 0) nulCount += 1;
-
-  let bom = 'none';
-  if (buf.length >= 3 && buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf) bom = 'utf8';
-  else if (buf.length >= 2 && buf[0] === 0xff && buf[1] === 0xfe) bom = 'utf16-le';
-  else if (buf.length >= 2 && buf[0] === 0xfe && buf[1] === 0xff) bom = 'utf16-be';
-
-  let strictUtf8 = true;
-  let text = null;
-  try { text = decoder.decode(buf); } catch { strictUtf8 = false; }
-
-  let parses = false;
-  let json = null;
-  if (text !== null) {
-    try { json = JSON.parse(text.replace(/^\uFEFF/, '')); parses = true; } catch { parses = false; }
-  }
+  const checked = checkBankBuffer(buf);
+  const nulCount = checked.nulBytes;
+  const bom = checked.bom;
+  const strictUtf8 = checked.strictUtf8;
+  const text = checked.text;
+  const parses = checked.parses;
+  const json = checked.json;
 
   let shape = 'unparseable';
   let rows = [];
@@ -269,3 +281,7 @@ for (const f of reportFiles) {
 }
 console.log('totalQuestions=' + report.totalQuestions + ' crossFileDuplicateGroups=' + crossDups.length);
 console.log('wrote ' + path.relative(root, outPath));
+}
+
+const invokedDirectly = process.argv[1] && import.meta.url === new URL('file:///' + process.argv[1].replaceAll('\\', '/')).href;
+if (invokedDirectly) main();

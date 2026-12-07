@@ -7,6 +7,7 @@ import {
   readJsonFile, detectTopArray, adaptAnatRh, adaptFon, adaptMedsurg,
   detectPharmAdapter, adaptByKind, isUnverified, validateAdapted, contentHash
 } from './lib/1v1-adapters.mjs';
+import { checkBankBuffer } from './validate-1v1-bank.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -17,13 +18,54 @@ const OUT_ROLLBACK = path.join(ROOT, 'scripts', 'rollback-v119-1v1-seed-blitz-ba
 const OUT_SKIPPED = path.join(ROOT, 'docs', '1v1', 'SEED-SKIPPED.md');
 const OUT_REPORT = path.join(ROOT, 'docs', '1v1', '_a5-validity.json');
 
-const FILES = [
-  { file:'anat_bank_FINAL_1000_all_hard.json', kind:'anatRh', picker:'Anatomy & Physiology', expectedSubject:'Anatomy & Physiology' },
-  { file:'Foundation_Tournament_Pool_500.json', kind:'fon', picker:'Foundation of Nursing', expectedSubject:'Foundation of Nursing' },
-  { file:'medsurg_tournament_500.json', kind:'medsurg', picker:'Medical-Surgical Nursing', expectedSubject:'Medical-Surgical Nursing' },
-  { file:'reproductive_health_500.json', kind:'anatRh', picker:'Reproductive Health', expectedSubject:null },
-  { file:'pharmacology_tournament_500.json', kind:'pharmAuto', picker:'Pharmacology', expectedSubject:null },
-];
+const MANIFEST_PATH = path.join(__dirname, '1v1-bank-manifest.json');
+const CHECK_MODE = process.argv.includes('--check');
+const KIND_BY_FILE = {
+  'anat_bank_FINAL_1000_all_hard.json': 'anatRh',
+  'Foundation_Tournament_Pool_500.json': 'fon',
+  'medsurg_tournament_500.json': 'medsurg',
+  'reproductive_health_500.json': 'anatRh',
+  'pharmacology_tournament_500.json': 'pharmAuto',
+};
+
+// Manifest subjects are checked against the client-side authority, read as
+// text: src/lib/arenaCourses.js does not exist in this repo, so picker
+// labels come from COURSES in src/data/courses.js and the stored subject
+// per label is the inverse of SUBJECT_TO_PICKER in
+// src/components/arena/ArenaResultHost.jsx.
+function loadManifest() {
+  const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
+  const coursesText = fs.readFileSync(path.join(ROOT, 'src/data/courses.js'), 'utf8');
+  const coursesMatch = coursesText.match(/COURSES\s*=\s*\[([^\]]+)\]/);
+  const pickerLabels = coursesMatch ? [...coursesMatch[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]) : [];
+  const hostText = fs.readFileSync(path.join(ROOT, 'src/components/arena/ArenaResultHost.jsx'), 'utf8');
+  const block = hostText.match(/SUBJECT_TO_PICKER\s*=\s*\{([\s\S]*?)\};/);
+  const subjectByLabel = {};
+  if (block) for (const m of block[1].matchAll(/"([^"]+)"\s*:\s*"([^"]+)"/g)) subjectByLabel[m[2]] = m[1];
+  const fail = (msg) => { console.error('MANIFEST FAIL: ' + msg); process.exit(1); };
+  if (!Array.isArray(manifest.courses) || !manifest.courses.length) fail('no courses in manifest');
+  for (const c of manifest.courses) {
+    if (!pickerLabels.includes(c.label)) fail('label not in COURSES: ' + c.label);
+    if (subjectByLabel[c.label] !== c.subject) fail('subject mismatch for ' + c.label + ': manifest=' + c.subject + ' client=' + subjectByLabel[c.label]);
+    if (!['ready', 'pending'].includes(c.status)) fail('bad status for ' + c.label + ': ' + c.status);
+  }
+  for (const label of pickerLabels) {
+    if (!manifest.courses.some((c) => c.label === label)) fail('missing course ' + label);
+  }
+  return manifest.courses;
+}
+
+const FILES = loadManifest().map((c) => ({
+  file: c.file,
+  // Entries keep the pre-manifest picker strings the reports were built on:
+  // live-parity files use their subject as picker (unchanged behaviour).
+  kind: KIND_BY_FILE[c.file] || 'pharmAuto',
+  picker: LIVE_SUBJECTS.has(c.subject) ? c.subject : c.label,
+  expectedSubject: LIVE_SUBJECTS.has(c.subject) ? c.subject : null,
+  manifestStatus: c.status,
+  manifestSubject: c.subject,
+  label: c.label,
+}));
 
 function sqlStr(s){ return "'" + String(s).replace(/'/g,"''") + "'"; }
 function sqlDollar(s){
@@ -78,7 +120,23 @@ function explanationSql(exp){
 }
 
 function build(){
-  const loaded=FILES.map(loadFile);
+  function loadEntry(entry){
+    if (entry.manifestStatus === 'pending') {
+      if (!CHECK_MODE) console.log('SKIPPED (pending): ' + entry.label);
+      return { entry, ok: false, reason: 'ALL_ZERO_BYTES', rows: [] };
+    }
+    const buf = fs.readFileSync(path.join(QDIR, entry.file));
+    const chk = checkBankBuffer(buf);
+    const fail = (why) => { console.error('CHECK FAIL: ' + entry.file + ' (' + entry.label + '): ' + why); process.exit(1); };
+    if (chk.nulBytes > 0) fail('NUL_BYTES:' + chk.nulBytes);
+    if (!chk.strictUtf8) fail('NOT_STRICT_UTF8');
+    if (!chk.parses) fail('JSON_PARSE_FAIL');
+    if (chk.mojibake.total > 0) fail('MOJIBAKE:' + chk.mojibake.total);
+    const loaded = loadFile(entry);
+    if (loaded.ok && loaded.rows.length < 40) fail('QUESTION_COUNT<40:' + loaded.rows.length);
+    return loaded;
+  }
+  const loaded=FILES.map(loadEntry);
   const skipped=[];
   const seedRows=[];
   const perFile=[];
@@ -173,6 +231,20 @@ function build(){
   lines.push("SELECT count(*)::int AS v119_prefix_count FROM public.blitz_duel_questions WHERE id LIKE 'v119:%';");
   lines.push('');
   lines.push('COMMIT;');
+  if (CHECK_MODE) {
+    for (const p of perFile) {
+      const entry = FILES.find((f) => f.file === p.file);
+      const dropped = (p.invalid || 0) + (p.unverified || 0) + (p.dedup || 0);
+      if (entry && entry.manifestStatus === 'pending') {
+        console.log('SKIPPED (pending): ' + entry.label + ' | ' + p.file + ' | questions=0 | dropped=0 | would-seed=0');
+      } else {
+        const seeded = seedRows.filter((r) => r.source_file === p.file).length;
+        console.log((entry ? entry.label : p.file) + ' | ' + p.file + ' | questions=' + p.total + ' | dropped=' + dropped + ' | would-seed=' + seeded);
+      }
+    }
+    console.log('check-ok: manifest valid, ready files pass buffer checks, nothing written');
+    return;
+  }
   fs.writeFileSync(OUT_SQL, lines.join('\n')+'\n');
 
   const rb=[

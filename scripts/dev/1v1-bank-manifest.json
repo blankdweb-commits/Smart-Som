@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "courses": [
+    {
+      "label": "Anatomy",
+      "subject": "Anatomy & Physiology",
+      "file": "anat_bank_FINAL_1000_all_hard.json",
+      "status": "ready"
+    },
+    {
+      "label": "FON",
+      "subject": "Foundation of Nursing",
+      "file": "Foundation_Tournament_Pool_500.json",
+      "status": "ready"
+    },
+    {
+      "label": "Medsurg",
+      "subject": "Medical-Surgical Nursing",
+      "file": "medsurg_tournament_500.json",
+      "status": "ready"
+    },
+    {
+      "label": "Reproductive Health",
+      "subject": "Reproductive Health and Maternity Nursing",
+      "file": "reproductive_health_500.json",
+      "status": "ready"
+    },
+    {
+      "label": "Pharmacology",
+      "subject": "Pharmacology",
+      "file": "pharmacology_tournament_500.json",
+      "status": "pending",
+      "note": "source file is all NUL; restore from OneDrive"
+    }
+  ]
+}

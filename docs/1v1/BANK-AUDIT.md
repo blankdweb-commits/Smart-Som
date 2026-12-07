@@ -281,3 +281,10 @@ Preflight checklist printed by the generator: every manifest subject
 >=40 seedable rows or an explicit BLOCKED line (Pharmacology stays
 blocked until Option A/B/C is chosen); duplicate-text groups listed by
 index; unverified-flag rows counted separately from invalid rows.
+
+Drop-in for Pharmacology (manifest-driven generator, G1)
+1. Put the restored file at src/data/flashcards/1v1-questions/pharmacology_tournament_500.json (never overwrite blindly - keep the NUL copy aside first).
+2. Run node scripts/dev/validate-1v1-bank.mjs and confirm 0 NUL bytes, JSON parses, questions >= 40, no mojibake.
+3. Set Pharmacology status to "ready" in scripts/dev/1v1-bank-manifest.json (remove the pending note).
+4. Run node scripts/dev/gen-1v1-seed.mjs --check, then the generator; its output sha must change only by the new Pharmacology rows.
+5. Open choice, undecided here: regenerate into v119 (same draft, new sha) or emit a new v119b draft for Pharmacology only.
