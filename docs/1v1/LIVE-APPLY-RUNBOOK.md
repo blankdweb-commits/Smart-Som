@@ -250,3 +250,16 @@ section-6 rollbacks, with the section-2 snapshot/compare method,
 followed by the gated runner default set (scripts/dev/e2e-test-run.mjs).
 Static checks (check-migrations, gen-rollbacks --check) already pass
 locally and are necessary but NOT sufficient evidence for any step above.
+
+================================================================
+APPENDIX - provenance and laptop tooling facts
+================================================================
+This file supersedes the 2026-11-23 runbook for the older v117/v118
+approach (previous text preserved in git history at HEAD~1 and in the
+W-phase backup). Facts carried forward from that runbook, still true:
+pg_dump/psql are NOT installed on this laptop and the Supabase CLI is
+not verified here, so section 2's saved-definitions file is the only
+rollback reference available; there is no automatic point-in-time
+restore on this plan. The v117-era FON coverage blocker in that
+runbook referred to public.questions subject mapping and is superseded
+by the blitz_duel_questions counts in section 2.4.
