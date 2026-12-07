@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assertLiveOptIn } from './live-guard.mjs';
+import { assertLiveOptIn, liveOptInOk } from './live-guard.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'live-guard-test-'));
@@ -40,12 +40,64 @@ try {
   let threw = false;
   try { assertLiveOptIn('nskufake000000000000', ['node', 'x'], {}); } catch { threw = true; }
   check('non-LIVE ref passes silently', !threw, 'threw');
-  let threw2 = false;
-  try { assertLiveOptIn('urhcvdcpxhxmmnavkcvd', ['node', 'x', '--force-live'], {}); } catch { threw2 = true; }
-  check('--force-live argv passes for LIVE ref', !threw2, 'threw');
-  let threw3 = false;
-  try { assertLiveOptIn('urhcvdcpxhxmmnavkcvd', ['node', 'x'], { CONFIRM_LIVE: '1' }); } catch { threw3 = true; }
-  check('CONFIRM_LIVE=1 passes for LIVE ref', !threw3, 'threw');
+  const LIVE = 'urhcvdcpxhxmmnavkcvd';
+  check('only --force-live is not enough (writer needs both)', liveOptInOk(LIVE, ['node', 'x', '--force-live'], {}) === false, '');
+  check('only CONFIRM_LIVE=1 is not enough', liveOptInOk(LIVE, ['node', 'x'], { CONFIRM_LIVE: '1' }) === false, '');
+  check('both --force-live and CONFIRM_LIVE=1 pass', liveOptInOk(LIVE, ['node', 'x', '--force-live'], { CONFIRM_LIVE: '1' }) === true, '');
+  check('non-LIVE ref passes with neither flag', liveOptInOk('nskufake000000000000', ['node', 'x'], {}) === true, '');
+
+  // Spawn-level: one flag only still refuses before any network.
+  const oneFlag = spawnSync(process.execPath, [path.join(root, 'scripts/run-migration.mjs'), '--force-live'], {
+    cwd: tmp,
+    env: { PATH: process.env.PATH || '', ACCESS_TOKEN: 'fake-token', VITE_SUPABASE_URL: 'https://urhcvdcpxhxmmnavkcvd.supabase.co' },
+    encoding: 'utf8',
+    timeout: 30000,
+  });
+  const oneFlagOut = String(oneFlag.stdout || '') + String(oneFlag.stderr || '');
+  check('run-migration with only --force-live refuses (exit 2)', oneFlag.status === 2 && oneFlagOut.includes('REFUSING LIVE'), 'exit=' + oneFlag.status + ' out=' + oneFlagOut.slice(0, 160));
+
+  // Both flags + no token anywhere: guard passes, script stops at its
+  // missing-token check (exit 1) BEFORE any fetch - proves guard stage passed.
+  const both = spawnSync(process.execPath, [path.join(root, 'scripts/run-migration.mjs'), '--force-live'], {
+    cwd: tmp,
+    env: { PATH: process.env.PATH || '', CONFIRM_LIVE: '1' },
+    encoding: 'utf8',
+    timeout: 30000,
+  });
+  const bothOut = String(both.stdout || '') + String(both.stderr || '');
+  check('run-migration with both flags passes guard (stops at missing-token, no fetch)', both.status === 1 && bothOut.includes('ACCESS_TOKEN') && !bothOut.includes('REFUSING'), 'exit=' + both.status + ' out=' + bothOut.slice(0, 200));
+
+  // Read-only helper (scripts/dev/sql-live-readonly.mjs): every write shape
+  // must be refused before fetch. Fake token + fake TEST-shaped VITE URL via
+  // process env (temp cwd has a fake .env with only the LIVE URL line, which
+  // the helper's env loader would read first for missing keys - process env
+  // wins in its loader merge order... helper: env={...process.env} then fills
+  // missing from .env, so explicit VITE_SUPABASE_URL here overrides).
+  const helper = path.join(root, 'scripts/dev/sql-live-readonly.mjs');
+  const writeStmts = [
+    'INSERT INTO public.t VALUES (1)',
+    'UPDATE public.t SET x = 1',
+    'DELETE FROM public.t',
+    'DROP TABLE public.t',
+    'CREATE TABLE public.t (id int)',
+    'ALTER TABLE public.t ADD COLUMN y int',
+    'TRUNCATE TABLE public.t',
+    'GRANT SELECT ON public.t TO anon',
+    'select 1; DROP TABLE public.t',
+    '-- comment\nDELETE FROM public.t',
+    '/* comment */ UPDATE public.t SET x = 1',
+    'WITH t AS (DELETE FROM public.t RETURNING id) SELECT * FROM t',
+  ];
+  for (const stmt of writeStmts) {
+    const r = spawnSync(process.execPath, [helper, stmt], {
+      cwd: tmp,
+      env: { PATH: process.env.PATH || '', SUPABASE_ACCESS_TOKEN: 'fake-token', VITE_SUPABASE_URL: 'https://nskufake000000000000.supabase.co' },
+      encoding: 'utf8',
+      timeout: 30000,
+    });
+    const out = String(r.stdout || '') + String(r.stderr || '');
+    check('readonly helper refuses: ' + stmt.slice(0, 44).replace(/\n/g, ' '), r.status === 2 && out.includes('REFUSED'), 'exit=' + r.status + ' out=' + out.slice(0, 160));
+  }
 } catch (e) {
   check('harness completed', false, String(e && e.stack || e));
 } finally {
