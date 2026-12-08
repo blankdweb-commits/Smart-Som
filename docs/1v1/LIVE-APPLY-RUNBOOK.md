@@ -1,8 +1,10 @@
-LIVE APPLY RUNBOOK (W2) - DRAFT, NOTHING APPLIED, NOTHING REHEARSED YET
+LIVE APPLY RUNBOOK (W2) - DRAFT, NOTHING APPLIED TO LIVE
 Scope: v118 -> v119 -> v120 -> v121 on LIVE + staged client promotion.
-Every step is UNVERIFIED until the TEST rehearsal in section 1 passes;
-this doc never claims otherwise. SQL below is SELECT-only text for the
-operator/management shell. No runnable apply script exists by design.
+TEST rehearsal VERIFIED 2026-12-08 (AG1, incl. rollbacks and rerun guard;
+see REHEARSAL-REPORT.md). Every LIVE step below remains UNVERIFIED until
+performed on LIVE; rehearsal marks say so explicitly. SQL below is
+SELECT-only text for the operator/management shell. No runnable apply
+script exists by design.
 
 ================================================================
 1. PRECONDITIONS (all must hold before anything else)
@@ -10,20 +12,20 @@ operator/management shell. No runnable apply script exists by design.
 [ ] Owner has said "go" for the LIVE window explicitly.        UNVERIFIED (owner decision, not technical)
 [ ] Every suite in the runner default set is green on TEST:
     arena, duel-lobby, blitz-duel, economy, arena-rules
-    (scripts/dev/e2e-test-run.mjs --yes on TEST).              UNVERIFIED (TEST access pending)
+    (scripts/dev/e2e-test-run.mjs --yes on TEST).              UNVERIFIED (only arena-rules run on TEST, 13/13, 2026-12-08; other four suites not run in AF/AG scope)
 [ ] Rehearsal on TEST clean: v118, v119, fixture seed if needed,
     v120, v121 applied in order, then BOTH generated rollbacks
     (rollback-v121 then rollback-v120), each followed by the
-    section-4 SELECT verifications passing.                   UNVERIFIED (the rehearsal itself)
+    section-4 SELECT verifications passing.                   VERIFIED ON TEST (2026-12-08, AG1 cycle 2: applies 2.5s/3.9s/3.8s/3.0s, rollbacks 3.2s/3.5s/2.4s, rerun guard fired, POST snapshots 0 diffs)
 [ ] TEST parity printed PARITY OK by the rehearsal comparison
     (function signatures/grants/subject counts match the
-    pre-apply snapshot shape used in section 2).               UNVERIFIED
+    pre-apply snapshot shape used in section 2).               VERIFIED ON TEST (2026-12-08: snapshot compares 0 diffs; parity PUBLIC PARITY OK after grant-replay fix + TEST-only course-column drop, see REHEARSAL-REPORT.md)
 [ ] Pharmacology decision recorded: either (a) tournament file
     restored from OneDrive, validated, seeded (v119 regen or a
     v119b), or (b) agreed client gating for Pharmacology while it
     has 0 rows (today: picker shows it, create returns the specific
     NO_QUESTIONS naming Pharmacology - honest, not a default board).
-    Until one is chosen, Pharmacology stays a known dead pick. UNVERIFIED (owner decision pending)
+    Until one is chosen, Pharmacology stays a known dead pick. VERIFIED ON TEST (2026-12-08: option (b) implemented AF2 ba5fe6c - picker Coming soon + not selectable; server NO_QUESTIONS naming Pharmacology proven by rules test 6)
 [ ] Previous production deployment ID recorded (rollback target in
     section 6) and a staged preview deployment exists (section 3).
     UNVERIFIED until staged for real.
@@ -103,13 +105,13 @@ ready (section 5), rollback files at hand (section 6).
 Who: owner runs the apply commands (agent reads verifications).
 Stop rule: ANY failed check below = STOP, do not proceed to the next
 migration; go to section 6 rollback decision with the owner.
-[ ] v118 (view security_invoker only).                       VERIFIED ON TEST (2026-12-08, apply 2.2s)
+[ ] v118 (view security_invoker only).                       VERIFIED ON TEST (2026-12-08, apply 2.5s)
     Verify: select relname, reloptions from pg_class where
     relname='v_competitive_base'; expect security_invoker=true.
-[ ] v119 (seeds Reproductive Health 441; no-op elsewhere).    VERIFIED ON TEST (2026-12-08, apply 4.7s; RH=441, matches unchanged)
+[ ] v119 (seeds Reproductive Health 441; no-op elsewhere).    VERIFIED ON TEST (2026-12-08, apply 3.9s; RH=441, matches unchanged)
     Verify: subject counts - RH 441, others unchanged from 2.4;
     total competitive_matches count unchanged from 2.5.
-[ ] v120 (course columns, partitioned serve, canonical labels).FAILED ON TEST (2026-12-08: SQL defect at arena_state v_remaining, line 319 mismatched parentheses; see REHEARSAL-REPORT.md. Fix the draft, then re-rehearse before any LIVE window.)
+[ ] v120 (course columns, partitioned serve, canonical labels).VERIFIED ON TEST (2026-12-08, apply 3.8s after AG0 fixes; AF1 failure at arena_state v_remaining superseded - see REHEARSAL-REPORT.md)
     Guards inside fire first: aborts if matches in progress exist,
     if arena_courses() exists, expires NULL-course pending invites.
     Verify (SELECT only): exactly 1 overload per touched function
@@ -119,14 +121,14 @@ migration; go to section 6 rollback decision with the owner.
     'Foundation of Nursing'; row counts unchanged (2.5 numbers);
     queue/invite course columns exist and are NULL/default as seeded.
 [ ] v121 (results fields, arena_courses/history, partitioned serve).
-    UNVERIFIED
+    VERIFIED ON TEST (2026-12-08, apply 3.0s)
     Verify: arena_state on a completed match returns course /
     courseSubject / questionCount / coursesPlayed; subject counts
     unchanged; _arena_board courses still resolve via
     _arena_course_subject('FON').
 [ ] Full verify pass: signatures+grants for all touched functions vs
     inventory/v120-state expectations; no p_course ambiguity
-    (pg_proc count = 1 per name, as in v120 hardening block).
+    (pg_proc count = 1 per name, as in v120 hardening block). VERIFIED ON TEST (2026-12-08: overload counts 1 per name after each apply; snapshot compares 0 diffs after rollbacks)
 Any failure: STOP. Section 6 decides rollback vs fix-forward.
 
 ================================================================
@@ -164,6 +166,12 @@ Order (keeps broken window shortest):
   3. Run scripts/rollback-v120-...sql (restores live bodies with
      replayed owner/grants from inventory; drops v120 objects).
   4. Verify with section-4 SELECTs (signatures/grants/counts).
+     (Rehearsed on TEST 2026-12-08: rollback-v121 3.2s with mid-state
+     _cm_serve_questions restored and _arena_serve_questions/arena_courses
+     dropped; rollback-v120 3.5s; rollback-v118 2.4s; POST snapshots
+     0 diffs vs pre-apply. rollback-v119 removes the 441 RH rows
+     (3.6s on TEST, RH 441 -> 0 measured) - the v119-rows-stay and
+     course-columns-stay notes below are correct as written.)
 Not reversible / costs:
   - NULL-course pending invites expired by v120 stay expired
     (users re-invite; no coins were held on invites).
@@ -206,10 +214,10 @@ Estimates (minutes, quiet window, everything pre-staged):
   Preconditions + pre-flight reads (sec 1-2) .......... 25
   Save defs + compare vs generated rollback (2.6) ..... 10
   Build + stage client, verify staged loads (sec 3) ... 20  (before window)
-  v118 apply + verify .................................  5
-  v119 apply + verify ................................. 10
-  v120 apply + quick verify ........................... 11  <- window opens
-  v121 apply + quick verify ........................... 11
+  v118 apply + verify .................................  5  (TEST measured 2.5s apply)
+  v119 apply + verify ................................. 10  (TEST measured 3.9s apply)
+  v120 apply + quick verify ........................... 11  <- window opens (TEST measured 3.8s apply)
+  v121 apply + quick verify ........................... 11  (TEST measured 3.0s apply)
   Promote staged client ...............................  2   <- window closes (<=15)
   Smoke tests (sec 5) ................................. 15
   Full verification pass (sec 4 tail) ................. 10
@@ -235,14 +243,20 @@ One-page checklist (tick in order):
 UNVERIFIED STEPS - everything that needs the TEST rehearsal first
 ================================================================
 U1. Section 1: default-set e2e green on TEST (TEST access pending).
+    STILL UNVERIFIED (AG scope ran arena-rules only, 13/13 on 2026-12-08).
 U2. Section 1/4: v118->v119->v120->v121 apply cleanly in order on an
     empty-ish TEST database, including v120's in-progress abort and
     v121 marker rerun guard firing correctly.
+    VERIFIED ON TEST (2026-12-08, AG1: abort carried from AF1.1 by guard
+    hash ed51e690... unchanged; rerun guard fired on third v120 apply).
 U3. Section 4: every per-migration verification SELECT returns the
     expected shape on TEST (signatures, grants, lookup, counts).
+    VERIFIED ON TEST (2026-12-08, AG1 cycle 2).
 U4. Section 6: both generated rollbacks restore the prior state on
     TEST (functions byte-identical per gen-rollbacks --check already
     proves text equality; behaviour parity needs the rehearsal).
+    VERIFIED ON TEST (2026-12-08, AG1: POST/POST2 snapshot compares 0 diffs;
+    rollback-v119 RH 441 -> 0 measured).
 U5. Section 3/5: staged flag-on client against old functions and
     current client against new DB fail exactly as described
     (NO_QUESTIONS/INVALID_COURSE/PGRST202 mapping on screen).
@@ -250,6 +264,8 @@ U6. Section 5 smoke behaviours: practice coins/clock/scoring, invite
     popup strings ("Play {course}"), result screen on course boards.
 U7. Pharmacology path (sec 1 decision): restored-file validation +
     seeding, or client gating behaviour - whichever is chosen.
+    VERIFIED ON TEST (2026-12-08: option (b) client gating AF2 + server
+    NO_QUESTIONS proven by rules test 6; option (a) not chosen).
 What verifies them: one TEST rehearsal pass in section-4 order plus
 section-6 rollbacks, with the section-2 snapshot/compare method,
 followed by the gated runner default set (scripts/dev/e2e-test-run.mjs).

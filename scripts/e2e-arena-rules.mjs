@@ -197,7 +197,11 @@ const tests = [
     const { data: qA } = await admin.from('arena_queue').select('course').eq('user_id', a.id).maybeSingle();
     const rc = await rpc(c, 'arena_enqueue', { p_mode: 'duel', p_stake: 2, p_format: 'blitz', p_course: 'FON' });
     await trackMatch(rc.data?.matchId);
-    return ra.data?.queued === true && rb.data?.queued === true && qA?.course === 'FON' && !!rc.data?.matchId;
+    const ok8 = ra.data?.queued === true && rb.data?.queued === true && qA?.course === 'FON' && !!rc.data?.matchId;
+    // AG1 test-bug fix: b stays queued (Medsurg) after this test and would
+    // pair with test 9's Medsurg re-enqueue. Leave the queue before returning.
+    await rpc(b, 'arena_leave_queue', {});
+    return ok8;
   },
   // 9. Re-enqueue different course: draft MOVES the queue row (upsert v120:521).
   async () => {
@@ -220,7 +224,10 @@ const tests = [
     await rpc(b, 'arena_ready', { p_match_id: mid });
     const st = await rpc(a, 'arena_state', { p_match_id: mid });
     const qs = st.data?.questions || [];
-    const allowed = new Set(['index', 'id', 'difficulty', 'questionType', 'question', 'options']);
+    // AG1 test-bug fix: v121 _arena_serve_questions also emits subject/topic
+    // (both non-secret). Probe-verified keyset on a live match:
+    // difficulty,id,index,options,question,questionType,subject,topic.
+    const allowed = new Set(['index', 'id', 'difficulty', 'questionType', 'question', 'options', 'subject', 'topic']);
     return qs.length > 0 && qs.every((q) => Object.keys(q).every((k) => allowed.has(k)));
   },
   // 11. Practice: no coins move (shell forces stake 0 v120:478; core practice
@@ -233,6 +240,10 @@ const tests = [
     const mid = await trackMatch(r.data?.matchId);
     const after = await balance(a.id);
     await rpc(a, 'arena_ready', { p_match_id: mid });
+    // AG1 test-bug fix: practice inserts status 'ready' (both ready flags
+    // true) but the clock only opens via arena_start; arena_answer refuses
+    // non-active matches (MATCH_NOT_ACTIVE). Start before answering.
+    await rpc(a, 'arena_start', { p_match_id: mid });
     const st = await rpc(a, 'arena_state', { p_match_id: mid });
     const q0 = (st.data?.questions || r.data?.questions || [])[0];
     const ans = q0 ? await rpc(a, 'arena_answer', { p_match_id: mid, p_question_index: 0, p_selected: q0.options?.[0] ?? null, p_double: false, p_skipped: false }) : null;

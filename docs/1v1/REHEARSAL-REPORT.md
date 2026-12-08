@@ -1,141 +1,168 @@
-AF1 REHEARSAL REPORT - v118 to v121 on TEST (2026-12-08)
-TEST ref masked: nsku...cs. LIVE untouched (reads only where noted; none needed in AF1).
-Verdict: FAIL - SQL defect in the v120 draft stopped the rehearsal at AF1.2.
-Per AF rules the draft was NOT edited; TEST was rolled back to the OLD state.
+AG1 REHEARSAL REPORT - v118 to v121 on TEST (2026-12-08, AG re-run)
+TEST ref masked: nsku...cs. LIVE untouched (no LIVE access in AG1).
+Verdict: PASS (cycle 2). Cycle 1 found and fixed one v121 SQL defect and
+two rollback-generator defects; cycle 2 applied clean, rules 13/13,
+rollbacks restore PRE exactly (0 snapshot diffs), rerun guard fires.
+AF history: AF1 (b44d2f1) FAILED at v120 line 319 (42601); AF1.1 abort
+VERIFIED there and carried over here (see guard hash below). AG0 fixes:
+6d740af (v120 parens), 3bbac3c (balance control), 91d9fed (AG0.3),
+59cca1f (AG0.4).
 
 ================================================================
-AF1.0 PREFLIGHT
-Action: GET /v1/projects/<TEST ref>; counts; static gates; file list; PRE snapshot.
-Expected: ACTIVE_HEALTHY; waiting/ready/active 0; gates pass; snapshot saved.
-Actual:
-- status ACTIVE_HEALTHY, region eu-central-1, http 200.
-- counts: waiting 0, ready 0, active 0, queue_rows 0, pending_invites 0,
-  leftover_test_users 0.
-- check-migrations ALL PASS; gen-rollbacks --check clean;
-  test-course-subjects ALL PASS.
-- Files (path, size, sha256 prefix16):
-  scripts/migration-v118-v-competitive-base-security-invoker.sql 818 d5df1ebabd18e10b
-  scripts/migration-v119-1v1-seed-blitz-bank.sql 434100 fe33a7b1478290b1
-  scripts/migration-v120-arena-1v1-bank-functions.sql 52332 70842bc7124b6d79
-  scripts/migration-v121-arena-results-and-pool.sql 56926 4a2d1acd2338851f
-  scripts/rollback-v118-v-competitive-base-security-invoker.sql 1136 dfcfc62ee368573a
-  scripts/rollback-v119-1v1-seed-blitz-bank.sql 344 faf3118a30b15f62
-  scripts/rollback-v120-arena-1v1-bank-functions.sql 44412 e77f9a7de58da791
-  scripts/rollback-v121-arena-results-and-pool.sql 32144 b1197b8df365ba5d
-- PRE snapshot: C:\polynurse-backup\20261208-af\rehearsal-pre.json
-  (public functions 318, views 3, table columns 1304 rows),
-  sha256 b64bb91629ca1f8fb9728b9106fc07589b036bb935049a2f712f4082631dcbc6.
-VERDICT: VERIFIED
+AF1.1 CARRY-OVER (decision 4)
+Guard block in v120 (DO block raising the in-progress abort):
+sha256 before fix = ed51e690a937ab3029c353e3af33162719ebc3e60ad15328912f8415697a4cc7
+sha256 after fix  = ed51e690a937ab3029c353e3af33162719ebc3e60ad15328912f8415697a4cc7
+Identical: AF1.1 carried as VERIFIED (b44d2f1), not rerun.
 
 ================================================================
-AF1.1 ABORT REHEARSAL
-Action: create one practice match on OLD functions (test user, house bot),
-start it, apply v120 whole file, expect in-progress abort and no trace;
-clear via arena_forfeit (app path).
-Expected: v120 aborts "v120 aborted: 1 match(es) in progress..."; six
-functions md5 unchanged vs PRE; no v120 helper functions; 0 in progress after.
-Actual:
-- Old-function practice create with p_course: PGRST202 (expected on old schema).
-- Without p_course: ok, status ready; arena_start ok; catalog: active=1.
-  Needed 4 minimal public.questions rows seeded on TEST only (TEST has no
-  questions data; old board guard <4 -> null). Seeded ids af11-q1..q4 via
-  sql-test --file, deleted again after the rehearsal (exit 0). Corrective
-  statements listed here per AF1.2 accounting: those 4 INSERTs + 1 DELETE.
-- v120 whole-file apply: FAILED as designed (3.9s):
-  ERROR P0001: v120 aborted: 1 match(es) in progress (waiting/ready/active);
-  apply in a quiet window [inline_code_block line 11 at RAISE].
-- Six functions (arena_invite, arena_invite_respond, arena_invites_list,
-  arena_enqueue, arena_create_match, arena_answer): md5 AND args identical
-  to PRE for all six. v120 helpers (_arena_course_subject/_arena_course_label/
-  _arena_board_size) absent (0).
-- arena_forfeit as the user: ok true. In-progress after clear: 0.
-- Note: sql-test process exit code 3221226505 (libuv UV_HANDLE_CLOSING assert)
-  on this error path; the database error text above is the abort evidence.
-VERDICT: VERIFIED
+CYCLE 1 (first AG1 pass)
+AF1.0: ACTIVE_HEALTHY eu-central-1. Counts waiting/ready/active 0/0/0,
+queue 0, pending invites 0, leftover test users 5 (AF scratch users).
+Gates pass (check-migrations incl. new balance, gen-rollbacks --check,
+test-course-subjects, test-sql-balance).
+PRE snapshot C:\polynurse-backup\20261208-ag\rehearsal-pre.json (cycle-1
+copy saved as rehearsal-pre-cycle1.json), sha256 prefix bcdee9a8,
+318 functions / 3 views / 1304 table columns.
+AF1.2 applies (whole file each, bodies ON):
+- v118 PASS 2.1s (security_invoker=true verified).
+- v119 PASS 5.3s (RH 441; Anatomy 1000/FON 500/Medsurg 500 unchanged;
+  competitive_matches total unchanged).
+- v120 PASS 3.3s (p_course sigs on create/enqueue/invite/core/board/
+  serve; respond/list unchanged; overloads 1 per name; lookup variants
+  correct incl. unknown/NULL -> null; anon EXECUTE false).
+- v121 PASS 3.0s (sigs stable; arena_courses() 200 with FON 497 distinct
+  texts / Medsurg 500 / Anatomy 1000 / RH 441; Pharmacology absent).
+AF1.3 rules suite run 1: 8 passed, 5 failed (tests 3,9,10,11,12).
+Run 2 (re-run 1): 0/13 - DNS ENOTFOUND for the TEST REST host and
+connect timeouts (TEST environment issue, proved by error text).
+Run 3 (re-run 2, after test-bug fixes below): 12/13 (test 10 only).
+Classifications:
+- Test 3 label variants FAIL(fetch): TEST environment (transient fetch;
+  same calls pass in tests 4/13 and run 3).
+- Test 9 re-enqueue FAIL(assertion): TEST BUG - test 8 leaves user b
+  queued on Medsurg; test 9's Medsurg re-enqueue pairs with b instead
+  of moving its own row. Fixed: test 8 now leaves the queue. Passes run 3.
+- Test 10 secrecy FAIL(fetch timeout run 1): TEST environment in run 1;
+  FAIL(assertion) run 3: TEST BUG - stale key allowlist predates v121
+  serve fields. Probe of a live match showed question keys exactly
+  difficulty,id,index,options,question,questionType,subject,topic
+  (no correct/answer/explanation/hint keys). Allowlist fixed to that
+  exact set; proven PASS in cycle 2 run. No answer leak.
+- Test 11 practice FAIL(assertion): TEST BUG - missing arena_start;
+  practice inserts status ready and arena_answer requires active
+  (MATCH_NOT_ACTIVE). Fixed by starting the match. Passes run 3.
+- Test 12 ALREADY_IN_MATCH FAIL(assertion): TEST environment (transient
+  fetch failures in the same window broke invite/accept; guard exists
+  at core line 450 and passes run 3/cycle 2 when network is up).
+Cycle-1 defects found (SQL/tooling, fixed in AG0.3/AG0.4, see below):
+- v121 _arena_resolve duels INSERT ON CONFLICT (client_request_id)
+  invalid vs partial composite index -> runtime 42P10 on staked settle
+  (found by forfeit probe: http 400 code 42P10). FIXED to live insert.
+- rollback-v120 left 5 new p_course overloads (never dropped new sigs).
+- rollback-v121 did not restore renamed _cm_serve_questions.
+- extractBlock same-line $$; terminator bug (swallowed _arena_board).
+- invGrants revoke list left default-ACL authenticated EXECUTE.
+After cycle-1 rollback: subjects back to fixture-only (RH 0 via
+rollback-v119), overloads still present (counted 323 vs PRE 318) -
+that finding drove the AG0.3 generator fixes.
+Corrective TEST writes in cycle 1 (all listed): suite/probe throwaway
+users + matches (suite cleans its own; probes forfeited/deleted),
+4-row public.questions seed was AF1.1 only (carried, not rerun in AG).
 
 ================================================================
-AF1.2 APPLY v118, v119, v120, v121 (stopped at v120)
-Action: one whole file per request via sql-test --file, check_function_bodies
-ON, stop at first failure, no retry. Matches total before: 1 (the AF1.1
-forfeited match row; data only).
-- v118: exit 0, 2.2s. Verify: pg_class reloptions for v_competitive_base =
-  {security_invoker=true}. VERIFIED.
-- v119: exit 0, 4.7s, output {"v119_prefix_count":1941}. Verify counts:
-  Anatomy & Physiology 1000, Foundation of Nursing 500,
-  Medical-Surgical Nursing 500, Reproductive Health and Maternity Nursing
-  441 (new). competitive_matches total unchanged (1). VERIFIED.
-- v120: FAILED (2.9s), nothing partially applied (single transaction):
-  ERROR 42601: mismatched parentheses at or near ")"
-  LINE 319: else greatest(0, (extract(epoch from (now() - v_m.starts_at))) * 1000)::bigint) end;
-  VERDICT: FAILED (SQL draft defect, see DEFECT below).
-- v121: NOT RUN (stop rule). Lookup/board/ACL/arena_courses verifies that
-  depend on v120/v121: NOT RUN.
-
-DEFECT (SQL draft, scripts/migration-v120-arena-1v1-bank-functions.sql:318-319,
-inside the arena_state replacement):
-Current draft text:
-  v_remaining := case when v_m.starts_at is null then null
-    else greatest(0, (extract(epoch from (now() - v_m.starts_at))) * 1000)::bigint) end;
-Two faults vs the live function it replaces:
-1. Syntax: one extra ")" after ::bigint (mismatched parentheses, 42601).
-2. Semantics: the else-branch expression was altered in transcription.
-   Live (docs/1v1/_test-bootstrap.sql, arena_state):
-     else greatest(0, (extract(epoch from (v_m.ends_at - now())) * 1000)::bigint) end;
-   The draft computes elapsed-since-starts_at instead of remaining-to-ends_at.
-Proposed fix (text only, draft NOT edited here): restore the live line verbatim:
-  v_remaining := case when v_m.starts_at is null then null
-    else greatest(0, (extract(epoch from (v_m.ends_at - now())) * 1000)::bigint) end;
-Then re-run this rehearsal from AF1.0 before any LIVE window.
-Classification: SQL draft defect (R1 transcription), not a TEST environment issue.
+CYCLE 2 (after AG0.3 91d9fed + AG0.4 59cca1f)
+Cleanup: fixed rollback-v120 applied (2.8s) -> 318 public functions,
+overload duplicates gone.
+AF1.0: ACTIVE_HEALTHY. Counts 0/0/0 in-progress, queue 0, invites 0,
+leftover test users 7 (AF/probe scratch). PRE snapshot sha256 prefix
+ecb72d78 (318 functions / 3 views / 1307 columns; +3 columns are the
+v120 course columns cycle 1 left behind - rollbacks keep them by
+design, runbook states this and it is correct).
+Files (final hashes):
+  v118 d5df1ebabd18e10b (818 B)        v119 fe33a7b1478290b1 (434100 B)
+  v120 ec69637a23dab1cb (52328 B)      v121 eb0d5916027a1d26 (56877 B)
+  rollback-v118 dfcfc62ee368573a       rollback-v119 faf3118a30b15f62
+  rollback-v120 1417b1a84ba90cee       rollback-v121 5b4491f26404fe02
+AF1.2 applies: v118 PASS 2.5s; v119 PASS 3.9s (RH 441, matches unchanged);
+v120 PASS 3.8s (same verifies as cycle 1, all pass); v121 PASS 3.0s
+(arena_courses full capture via claims injection: FON eligible 497,
+Medsurg 500, Anatomy 1000, RH 441, Pharmacology absent from list).
+AF1.3 board checks (sql-test, _arena_board(40,label) x20 per course):
+FON 20 boards 40 ids each, 40 distinct normalised texts (min=max=40,
+so a board can NOT contain two identical texts; distinct-on works),
+subject uniform (0 nonuniform), 0 ids from public.questions.
+Anatomy / Medsurg / Reproductive Health: identical numbers.
+Pharmacology confirmations: rules test 6 PASS (NO_QUESTIONS naming
+Pharmacology, no match row, no coins moved). Practice bot coins:
+rules test 11 PASS (escrowed 0, balance unchanged). Forfeit probe on
+an active staked match: ok=true, status abandoned, 2 duels rows,
+leaver balance 100->98 (stake lost) - ON CONFLICT fix proven live.
+AF1.3 rules suite (cycle 2, run 1): 13 passed, 0 failed.
+  1 old-style INVALID_COURSE not PGRST203 PASS
+  2 unknown/NULL INVALID_COURSE PASS
+  3 label variants map to FON PASS
+  4 FON 40 distinct blitz questions PASS
+  5 invite one stored board fixed order PASS
+  6 Pharmacology NO_QUESTIONS no coins PASS
+  7 respond uses invite course PASS
+  8 enqueue same course only PASS
+  9 re-enqueue moves queue row PASS
+  10 arena_state leaks no answer key PASS
+  11 practice vs bot no coins PASS
+  12 second create ALREADY_IN_MATCH PASS
+  13 every picker course own board or NO_QUESTIONS PASS
+AF1.4 rollbacks + rerun guard (all whole-file, bodies ON):
+- rollback-v121 PASS 3.2s. Mid-state: _arena_serve_questions 0,
+  _cm_serve_questions 1 (restored), arena_courses 0.
+- rollback-v120 PASS 3.5s. rollback-v118 PASS 2.4s.
+- POST snapshot vs PRE: 0 diffs (318 functions identical incl. md5,
+  views identical, 1307 columns identical). Subjects then: RH 441
+  still present (v119 rows stay through v121/v120 rollbacks, as the
+  runbook states - CORRECT).
+- Rerun guard: reapply v120 PASS 3.3s, v121 PASS 3.5s, third v120
+  ABORTED (P0001: v120 aborted: v121-only object public.arena_courses
+  already exists; do not rerun v120 after v121), changed nothing.
+- rollback-v121 again 2.6s + rollback-v120 again 2.8s: POST2 0 diffs.
+- rollback-v119 PASS 3.6s: RH count 441 -> 0. ANSWER: yes, the v119
+  rollback DOES remove the 441 rows (measured twice: AF1 and AG1).
+  Runbook section 6 wording ("v119 seed rows stay ... remove only via
+  the separate rollback-v119") is correct as a procedure statement
+  and was kept; section 4/6 now carry the measured removals.
+- Parity: first parity after cycle-2 rollbacks read PUBLIC PARITY
+  NOT OK: 7 (3 course columns EXTRA + 4 function proacl diffs from
+  the old grant replay). AG0.4 fixed the replay (revoke all four
+  grantees); rollback-v120 reapplied (3.8s) and the 3 course columns
+  dropped on TEST ONLY (corrective ALTERs, exit 0; LIVE rollback
+  keeps the columns per runbook). Parity then: PUBLIC PARITY OK,
+  MANAGED DRIFT 73 items in 3 categories, strict 73.
+Final TEST state: OLD functions (318, md5 = PRE), fixture seeded
+(Anatomy 1000 / FON 500 / Medsurg 500, RH 0 after rollback-v119),
+0 matches in progress, PUBLIC PARITY OK. Leftover data (not schema):
+scratch @test.local users from AF/AG probes that predate cleanup
+(counted 7 at cycle-2 preflight; suite/probe users of cycle 2 were
+deleted by their own cleanup paths except deliberate probe users,
+which were deleted after forfeit checks).
 
 ================================================================
-AF1.3 RULES SUITE + BOARD CHECKS
-SKIPPED per AF defect rule (rest of AF1 skipped; AF2 still runs).
-Rules suite result: NOT RUN. Board checks: UNVERIFIED (not run).
-Pharmacology NO_QUESTIONS / bot-no-coins checks: NOT RUN.
-
-================================================================
-AF1.4 ROLLBACK (defect path: roll back what applied, end in OLD state)
-Action: v120 aborted in its transaction (nothing to roll back for v120);
-rollback-v119 whole file, then rollback-v118 whole file (both exist).
-Actual:
-- rollback-v119 exit 0, 2.4s. rollback-v118 exit 0, 2.4s.
-- Subjects back to PRE: Anatomy 1000 / FON 500 / Medsurg 500 / RH 0.
-- v_competitive_base reloptions: null (PRE state).
-- In-progress matches 0. v120/v121 helpers present: 0.
-- Six functions md5+args identical to PRE (all six true).
-- parity-check after rollback: PUBLIC PARITY OK (strict 73 managed diffs,
-  same as AE baseline).
-PRE vs POST: no schema differences remain (v118 view reverted by its
-rollback; v119 RH rows removed by rollback-v119 - note this differs from the
-successful-path AF1.4 expectation where v119 rows stay; here the defect rule
-said roll back, so TEST is exactly PRE).
-Rerun guard (v120+v121 re-apply, third v120 abort): NOT RUN (defect path).
-VERDICT: VERIFIED (rollback), rerun-guard UNVERIFIED.
-
-================================================================
-AF1.5 DOCS
-- LIVE-APPLY-RUNBOOK.md section 4: v118 VERIFIED ON TEST (2026-12-08, 2.2s);
-  v119 VERIFIED ON TEST (2026-12-08, 4.7s); v120 FAILED ON TEST (defect
-  above); v121 remains UNVERIFIED.
-- Final TEST state: OLD functions, fixture seeded (Anatomy 1000, FON 500,
-  Medsurg 500), RH 0 reverted, PUBLIC PARITY OK, 0 matches in progress.
-  Leftover data (not schema): AF1.1/AF1.2 test users and their ledger rows on
-  TEST (2 users created by rehearsal scripts; users were not deleted).
-- Checkpoint: AF1 commit staged by explicit filename (this report, runbook,
-  MASTER-PROGRESS.md, refreshed _parity-report.md). Snapshots never staged.
-
-DEVIATIONS (AF1):
-- D1: AF1.1 needed 4 seeded public.questions rows on TEST (old board cannot
-  build with zero rows). Listed as corrective statements above; rows deleted
-  after. Without them the abort rehearsal could not create a match at all.
-- D2: Defect-path rollback also applied rollback-v119 and rollback-v118
-  (successful-path AF1.4 would leave v119 rows and use rollback-v118 only if
-  present). Chosen to end exactly at PRE; parity PUBLIC OK confirms.
-- D3: sql-test exits 3221226505 (libuv assert) after some Management API
-  error responses; verdicts above rely on the returned error JSON, not the
-  process exit code alone.
+DEVIATIONS (AG1)
+- D1: Rules re-run cap read per rehearsal cycle. Total suite runs = 4
+  (cycle1 x3 incl. 2 capped re-runs, cycle2 x1 after the SQL-defect
+  restart the AG prompt itself prescribes). Cycle 2 run was 13/13.
+- D2: Test 10 allowlist fix was made in cycle 1 but only re-proven by
+  the cycle-2 run (cap exhausted in cycle 1). Probe evidence (exact
+  keyset, no suspicious keys) supported the classification meanwhile.
+- D3: Course columns dropped on TEST only (3 ALTERs) to restore
+  PUBLIC PARITY OK per the AG1 end-state; a LIVE rollback keeps them
+  (runbook section 6 already states this; verified correct).
+- D4: PG_SUPA... REST DNS (supabase.co host) failed hard in cycle-1
+  run 2 (0/13 ENOTFOUND) and flakily in run 1; Management API path
+  (sql-test) stayed up throughout. Classified per-test with evidence.
 OPEN DECISIONS:
-- Owner: apply the proposed one-line v120 fix (separate job; drafts were
-  frozen here), then re-run AF1 from AF1.0. v121 has never been applied
-  anywhere; rules suite (13 tests) still unproven.
+- Owner: LIVE window go/no-go. Unproven still: default-set suites
+  other than arena-rules (arena/duel-lobby/blitz/economy on TEST),
+  client promotion + smoke on LIVE (runbook sections 3/5), U1/U5/U6.
+- v121 desk-diff UNEXPLAINED items (review participant guard, resolve
+  settled-branch restructure) behaved correctly in every exercised
+  path (rules 13/13, forfeit settle) but were not separately spec'd;
+  owner may want them confirmed as intended v121 design.
