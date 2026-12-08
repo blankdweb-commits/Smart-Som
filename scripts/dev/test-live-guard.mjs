@@ -32,10 +32,17 @@ function spawnScript(rel) {
 }
 
 try {
-  for (const rel of ['scripts/run-migration.mjs', 'scripts/_q.mjs', 'scripts/dev/gen-test-bootstrap.mjs']) {
+  for (const rel of ['scripts/run-migration.mjs', 'scripts/_q.mjs']) {
     const r = spawnScript(rel);
     check(rel + ' refuses LIVE ref without opt-in (exit 2, no network)', r.status === 2 && r.out.includes('REFUSING LIVE'), 'exit=' + r.status + ' out=' + r.out.slice(0, 200));
     check(rel + ' refusal prints masked ref only', r.out.includes('urhc...vd'), r.out.slice(0, 200));
+  }
+  // X2 rerouted read-only scripts: routed through the readonly helper, no
+  // writer opt-in left in them, no direct Management-API fetch of their own.
+  for (const rel of ['scripts/dev/gen-test-bootstrap.mjs', 'scripts/_policies-live.mjs']) {
+    const text = fs.readFileSync(path.join(root, rel), 'utf8');
+    check(rel + ' routes through sql-live-readonly helper', text.includes('runReadonlyQuery') && text.includes('sql-live-readonly.mjs'), 'helper import missing');
+    check(rel + ' has no writer opt-in or direct fetch left', !text.includes('assertLiveOptIn') && !text.includes('api.supabase.com'), 'writer guard or direct fetch still present');
   }
   let threw = false;
   try { assertLiveOptIn('nskufake000000000000', ['node', 'x'], {}); } catch { threw = true; }

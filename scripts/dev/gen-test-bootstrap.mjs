@@ -1,13 +1,10 @@
-import { assertLiveOptIn } from './live-guard.mjs';
+import { runReadonlyQuery } from './sql-live-readonly.mjs';
 import fs from 'fs';
-import path from 'path';
 
-function loadEnv(){const env={...process.env}; const p=path.join(process.cwd(),'.env'); if(fs.existsSync(p)){for(const line of fs.readFileSync(p,'utf8').split(/\r?\n/)){const m=line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/); if(m&&env[m[1]]===undefined) env[m[1]]=m[2].replace(/^['"]|['"]$/g,'');}} return env;}
-const env=loadEnv();
-const url=env.VITE_SUPABASE_URL||''; const ref=(url.match(/https?:\/\/([^.]+)\./)||[])[1]; const token=env.SUPABASE_ACCESS_TOKEN||env.ACCESS_TOKEN;
-assertLiveOptIn(ref);
-if(!ref||!token){console.error('Missing env'); process.exit(1);}
-async function q(sql){const r=await fetch(`https://api.supabase.com/v1/projects/${ref}/database/query`,{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({query:sql})}); const t=await r.text(); let b; try{b=JSON.parse(t)}catch{b=t} if(!r.ok) throw new Error(JSON.stringify({status:r.status,error:b?.message||b,sql:sql.slice(0,200)})); return b;}
+// Read-only catalog reads via the shared readonly helper (X2): every q()
+// below is a fixed SELECT against pg_catalog/information_schema. No
+// writer opt-in needed - the helper refuses all non-SELECT-shaped SQL.
+async function q(sql){ return runReadonlyQuery(sql); }
 const SKIP=new Set(['auth','storage','realtime','vault','extensions','graphql','graphql_public','pgsodium','cron','supabase_migrations','supabase_functions','pgbouncer','pgsodium_masks']);
 const isManaged=s=>s.startsWith('supabase_')||SKIP.has(s);
 const qid=s=>'"'+String(s).replace(/"/g,'""')+'"';
