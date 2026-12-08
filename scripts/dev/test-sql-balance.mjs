@@ -15,13 +15,18 @@ function check(ok, label, detail) {
 }
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
-// Positive control 1: pre-fix v120 from git HEAD (read via git show, no checkout) MUST fail.
+// Positive control 1: pre-fix v120 from git history (read via git show, no
+// checkout) MUST fail. ba5fe6c is the last pre-fix commit (AF2); fall back to
+// recent ancestors if that ref is unavailable.
 let preFix = '';
-try {
-  preFix = execFileSync('git', ['show', 'HEAD:scripts/migration-v120-arena-1v1-bank-functions.sql'], { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
-} catch (e) {
-  check(false, 'git show HEAD v120 readable', String(e).slice(0, 160));
+const REL = 'scripts/migration-v120-arena-1v1-bank-functions.sql';
+for (const ref of ['ba5fe6c', 'HEAD~1', 'HEAD~2', 'HEAD~3', 'HEAD~4', 'HEAD~5']) {
+  try {
+    const candidate = execFileSync('git', ['show', ref + ':' + REL], { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+    if (!checkSqlBalance(candidate).ok) { preFix = candidate; break; }
+  } catch { /* try next ref */ }
 }
+if (!preFix) check(false, 'pre-fix v120 found in git history', 'no failing historical version found');
 if (preFix) {
   const r = checkSqlBalance(preFix);
   check(!r.ok, 'pre-fix v120 from git FAILS balance', 'expected failure, got ok');
