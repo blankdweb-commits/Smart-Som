@@ -45,13 +45,18 @@ try {
     check(rel + ' has no writer opt-in or direct fetch left', !text.includes('assertLiveOptIn') && !text.includes('api.supabase.com'), 'writer guard or direct fetch still present');
   }
   let threw = false;
-  try { assertLiveOptIn('nskufake000000000000', ['node', 'x'], {}); } catch { threw = true; }
+  try { assertLiveOptIn('zzzzfake000000000000', ['node', 'x'], {}); } catch { threw = true; }
   check('non-LIVE ref passes silently', !threw, 'threw');
   const LIVE = 'urhcvdcpxhxmmnavkcvd';
   check('only --force-live is not enough (writer needs both)', liveOptInOk(LIVE, ['node', 'x', '--force-live'], {}) === false, '');
   check('only CONFIRM_LIVE=1 is not enough', liveOptInOk(LIVE, ['node', 'x'], { CONFIRM_LIVE: '1' }) === false, '');
   check('both --force-live and CONFIRM_LIVE=1 pass', liveOptInOk(LIVE, ['node', 'x', '--force-live'], { CONFIRM_LIVE: '1' }) === true, '');
-  check('non-LIVE ref passes with neither flag', liveOptInOk('nskufake000000000000', ['node', 'x'], {}) === true, '');
+  check('non-LIVE ref passes with neither flag', liveOptInOk('zzzzfake000000000000', ['node', 'x'], {}) === true, '');
+  // Y0: sql-test guard has no prefix requirement - LIVE-refusal (exit 2,
+  // lines with KNOWN_LIVE_REF) stays, any other TEST ref passes the stage.
+  const sqlTestText = fs.readFileSync(path.join(root, 'scripts/dev/sql-test.mjs'), 'utf8');
+  check('sql-test has no nsku prefix check', !sqlTestText.includes("startsWith('nsku')"), 'prefix check still present');
+  check('sql-test keeps LIVE-ref refusal', sqlTestText.includes('KNOWN_LIVE_REF') && sqlTestText.includes('process.exit(2)'), 'LIVE refusal missing');
 
   // Spawn-level: one flag only still refuses before any network.
   const oneFlag = spawnSync(process.execPath, [path.join(root, 'scripts/run-migration.mjs'), '--force-live'], {
@@ -98,7 +103,7 @@ try {
   for (const stmt of writeStmts) {
     const r = spawnSync(process.execPath, [helper, stmt], {
       cwd: tmp,
-      env: { PATH: process.env.PATH || '', SUPABASE_ACCESS_TOKEN: 'fake-token', VITE_SUPABASE_URL: 'https://nskufake000000000000.supabase.co' },
+      env: { PATH: process.env.PATH || '', SUPABASE_ACCESS_TOKEN: 'fake-token', VITE_SUPABASE_URL: 'https://zzzzfake000000000000.supabase.co' },
       encoding: 'utf8',
       timeout: 30000,
     });
