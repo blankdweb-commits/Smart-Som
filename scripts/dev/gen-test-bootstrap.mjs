@@ -8,13 +8,13 @@ async function q(sql){ return runReadonlyQuery(sql); }
 const SKIP=new Set(['auth','storage','realtime','vault','extensions','graphql','graphql_public','pgsodium','cron','supabase_migrations','supabase_functions','pgbouncer','pgsodium_masks']);
 const isManaged=s=>s.startsWith('supabase_')||SKIP.has(s);
 const qid=s=>'"'+String(s).replace(/"/g,'""')+'"';
-const out=[]; const add=(s)=>{if(s&&s.trim()) out.push(s.trimEnd());};
+const out=[]; const add=(s)=>{if(s&&s.trim()){let t=s.trimEnd(); if(!t.endsWith(';')) t+=';'; out.push(t);}};
 add('-- generated from live catalog; definitions only; no user data');
 add('SET check_function_bodies = off;');
 
 const schemas=(await q("select nspname from pg_namespace where nspname not in ('pg_catalog','information_schema','pg_toast') and nspname not like 'pg_temp_%' and nspname not like 'pg_toast_temp_%' order by 1")).map(r=>r.nspname).filter(s=>!isManaged(s));
 add('-- schemas: '+schemas.join(', '));
-for(const s of schemas){ add(`CREATE SCHEMA ${qid(s)};`); }
+for(const s of schemas){ if(s==='public') continue; add(`CREATE SCHEMA ${qid(s)};`); }
 
 // extensions (existence check via catalog info only; emit create if not exists)
 const exts=await q(`select e.extname,n.nspname as schema,e.extversion from pg_extension e join pg_namespace n on n.oid=e.extnamespace order by 1`);
@@ -93,7 +93,7 @@ for(const v of ordered){ if(isManaged(v.schema)) continue; add(`CREATE VIEW ${qi
 const trigs=await q(`select ns.nspname as schema, c.relname as table_name,t.tgname,pg_get_triggerdef(t.oid,true) as definition
 from pg_trigger t join pg_class c on c.oid=t.tgrelid join pg_namespace ns on ns.oid=c.relnamespace
 where not t.tgisinternal and ns.nspname not in ('pg_catalog','information_schema') order by 1,2,3`);
-for(const t of trigs){ if(isManaged(t.schema)) continue; add(`${t.definition};`); }
+for(const t of trigs){ if(isManaged(t.schema) && !(t.schema==='auth' && t.tgname==='on_auth_user_created')) continue; add(`${t.definition};`); }
 
 // RLS
 const rls=await q(`select n.nspname as schema,c.relname as name,c.relrowsecurity,c.relforcerowsecurity from pg_class c join pg_namespace n on n.oid=c.relnamespace where c.relkind='r' and n.nspname not in ('pg_catalog','information_schema')`);
@@ -101,7 +101,7 @@ for(const r of rls){ if(isManaged(r.schema)) continue; if(r.relrowsecurity) add(
 
 // policies
 const pols=await q(`select schemaname,tablename,policyname,permissive,roles,cmd,qual,with_check from pg_policies where schemaname not in ('pg_catalog','information_schema') order by 1,2,3`);
-for(const p of pols){ if(isManaged(p.schemaname)) continue; const rolesArr=Array.isArray(p.roles)?p.roles:String(p.roles||'').replace(/[{}]/g,'').split(',').filter(Boolean); const roles=rolesArr.includes('public')?'PUBLIC':rolesArr.map(r=>qid(r.trim())).join(','); const cmd=p.cmd==='ALL'?'ALL':p.cmd; let st=`CREATE POLICY ${qid(p.policyname)} ON ${qid(p.schemaname)}.${qid(p.tablename)} AS ${p.permissive} FOR ${cmd} TO ${roles}`; if(p.qual) st+=` USING (${p.qual})`; if(p.with_check) st+=` WITH CHECK (${p.with_check})`; add(st+';'); }
+for(const p of pols){ if(isManaged(p.schemaname) && !(p.schemaname==='storage' && p.tablename==='objects')) continue; const rolesArr=Array.isArray(p.roles)?p.roles:String(p.roles||'').replace(/[{}]/g,'').split(',').filter(Boolean); const roles=rolesArr.includes('public')?'PUBLIC':rolesArr.map(r=>qid(r.trim())).join(','); const cmd=p.cmd==='ALL'?'ALL':p.cmd; let st=`CREATE POLICY ${qid(p.policyname)} ON ${qid(p.schemaname)}.${qid(p.tablename)} AS ${p.permissive} FOR ${cmd} TO ${roles}`; if(p.qual) st+=` USING (${p.qual})`; if(p.with_check) st+=` WITH CHECK (${p.with_check})`; add(st+';'); }
 
 // ownership
 const owners=await q(`select n.nspname as schema,c.relname as name,c.relkind,pg_get_userbyid(c.relowner) as owner from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname not in ('pg_catalog','information_schema') and c.relkind in ('r','v','m','S') order by 1,2`);
@@ -109,7 +109,7 @@ for(const o of owners){ if(isManaged(o.schema)) continue; const kind=o.relkind==
 for(const f of funcs){ if(isManaged(f.schema)) continue; add(`ALTER FUNCTION ${qid(f.schema)}.${qid(f.name)}(${f.args}) OWNER TO ${qid(f.owner)};`); }
 
 // grants
-const grantRoles=['anon','authenticated','service_role'];
+
 const tgrants=await q(`select table_schema,table_name,grantee,privilege_type,is_grantable from information_schema.role_table_grants where table_schema not in ('pg_catalog','information_schema') and grantee in ('anon','authenticated','service_role') order by 1,2,3,4`);
 const tkey=g=>g.table_schema+'.'+g.table_name;
 const gmap=new Map();
@@ -125,7 +125,7 @@ const facls=await q(`select n.nspname as schema,p.proname as name,pg_get_functio
 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname not in ('pg_catalog','information_schema','pg_toast')`);
 const faclMap=new Map();
 for(const r of facls){ const k=r.schema+'.'+r.name+'('+r.args+')'; if(!faclMap.has(k)) faclMap.set(k,[]); faclMap.get(k).push(r.acl); }
-for(const f of funcs){ if(isManaged(f.schema)) continue; add(`REVOKE ALL ON FUNCTION ${qid(f.schema)}.${qid(f.name)}(${f.args}) FROM PUBLIC, anon, authenticated, service_role;`); const acls=faclMap.get(f.schema+'.'+f.name+'('+f.args+')')||[]; for(const acl of acls){ const m=String(acl).match(/^([^=]*)=([^\/]*)\/(.*)$/); if(!m) continue; const grantee=m[1]||'public'; if(!grantRoles.includes(grantee)) continue; const privs=m[2]; const map={X:'EXECUTE'}; for(const ch of privs.replace(/\*/g,'')){ if(map[ch]) add(`GRANT ${map[ch]} ON FUNCTION ${qid(f.schema)}.${qid(f.name)}(${f.args}) TO ${qid(grantee)};`); } } }
+for(const f of funcs){ if(isManaged(f.schema)) continue; add(`REVOKE ALL ON FUNCTION ${qid(f.schema)}.${qid(f.name)}(${f.args}) FROM PUBLIC, anon, authenticated, service_role;`); const acls=faclMap.get(f.schema+'.'+f.name+'('+f.args+')')||[]; for(const acl of acls){ const m=String(acl).match(/^([^=]*)=([^\/]*)\/(.*)$/); if(!m) continue; const grantee=m[1]; if(grantee===f.owner) continue; const target=grantee===''?'PUBLIC':qid(grantee); const grantable=m[2].includes('*'); const privs=m[2]; const map={X:'EXECUTE'}; for(const ch of privs.replace(/\*/g,'')){ if(map[ch]) add(`GRANT ${map[ch]} ON FUNCTION ${qid(f.schema)}.${qid(f.name)}(${f.args}) TO ${target}${grantable?' WITH GRANT OPTION':''};`); } } }
 
 // publication
 const pubs=await q(`select pubname,schemaname,tablename from pg_publication_tables where pubname='supabase_realtime' order by 2,3`);

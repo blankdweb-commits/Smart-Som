@@ -1,10 +1,8 @@
--- generated from live catalog; definitions only; no user data
+-- generated from live catalog; definitions only; no user data;
 
 SET check_function_bodies = off;
 
--- schemas: public
-
-CREATE SCHEMA "public";
+-- schemas: public;
 
 CREATE EXTENSION IF NOT EXISTS "pg_cron" WITH SCHEMA "pg_catalog";
 
@@ -18480,419 +18478,419 @@ ALTER TABLE "public"."wallet_pins" ADD CONSTRAINT "wallet_pins_user_id_fkey" FOR
 
 ALTER TABLE "public"."worldbank_loans" ADD CONSTRAINT "worldbank_loans_user_id_fkey" FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 
-CREATE INDEX idx_admin_audit_log_action ON public.admin_audit_log USING btree (action)
+CREATE INDEX idx_admin_audit_log_action ON public.admin_audit_log USING btree (action);
 
-CREATE INDEX idx_admin_audit_log_user ON public.admin_audit_log USING btree (user_id, created_at DESC)
+CREATE INDEX idx_admin_audit_log_user ON public.admin_audit_log USING btree (user_id, created_at DESC);
 
-CREATE INDEX idx_anonymous_combat_pair ON public.anonymous_combat_events USING btree (group_id, actor_id, target_id, created_at DESC)
+CREATE INDEX idx_anonymous_combat_pair ON public.anonymous_combat_events USING btree (group_id, actor_id, target_id, created_at DESC);
 
-CREATE INDEX idx_anonymous_duels_group_created ON public.anonymous_duels USING btree (group_id, created_at DESC)
+CREATE INDEX idx_anonymous_duels_group_created ON public.anonymous_duels USING btree (group_id, created_at DESC);
 
-CREATE INDEX idx_fk_anonymous_duels_a_id ON public.anonymous_duels USING btree (a_id)
+CREATE INDEX idx_fk_anonymous_duels_a_id ON public.anonymous_duels USING btree (a_id);
 
-CREATE INDEX idx_fk_anonymous_duels_b_id ON public.anonymous_duels USING btree (b_id)
+CREATE INDEX idx_fk_anonymous_duels_b_id ON public.anonymous_duels USING btree (b_id);
 
-CREATE INDEX idx_fk_anonymous_duels_winner_id ON public.anonymous_duels USING btree (winner_id)
+CREATE INDEX idx_fk_anonymous_duels_winner_id ON public.anonymous_duels USING btree (winner_id);
 
-CREATE INDEX idx_anonymous_encoded_recipient ON public.anonymous_encoded_messages USING btree (recipient_user_id)
+CREATE INDEX idx_anonymous_encoded_recipient ON public.anonymous_encoded_messages USING btree (recipient_user_id);
 
-CREATE INDEX idx_anon_event_reactions_event ON public.anonymous_event_reactions USING btree (event_id)
+CREATE INDEX idx_anon_event_reactions_event ON public.anonymous_event_reactions USING btree (event_id);
 
-CREATE INDEX idx_anonymous_fights_group_started ON public.anonymous_fights USING btree (group_id, started_at DESC)
+CREATE INDEX idx_anonymous_fights_group_started ON public.anonymous_fights USING btree (group_id, started_at DESC);
 
-CREATE INDEX idx_anon_gifts_buyer_status ON public.anonymous_membership_gifts USING btree (buyer_id, status)
+CREATE INDEX idx_anon_gifts_buyer_status ON public.anonymous_membership_gifts USING btree (buyer_id, status);
 
-CREATE INDEX idx_anon_gifts_group_status ON public.anonymous_membership_gifts USING btree (group_id, status)
+CREATE INDEX idx_anon_gifts_group_status ON public.anonymous_membership_gifts USING btree (group_id, status);
 
-CREATE INDEX idx_anon_gifts_reference ON public.anonymous_membership_gifts USING btree (reference)
+CREATE INDEX idx_anon_gifts_reference ON public.anonymous_membership_gifts USING btree (reference);
 
-CREATE INDEX idx_anonymous_memberships_group ON public.anonymous_memberships USING btree (group_id, status)
+CREATE INDEX idx_anonymous_memberships_group ON public.anonymous_memberships USING btree (group_id, status);
 
-CREATE INDEX idx_anonymous_memberships_user ON public.anonymous_memberships USING btree (user_id, status)
+CREATE INDEX idx_anonymous_memberships_user ON public.anonymous_memberships USING btree (user_id, status);
 
-CREATE INDEX idx_anonymous_presence_group_seen ON public.anonymous_presence USING btree (group_id, last_seen_at DESC)
+CREATE INDEX idx_anonymous_presence_group_seen ON public.anonymous_presence USING btree (group_id, last_seen_at DESC);
 
-CREATE INDEX idx_anon_room_events_due ON public.anonymous_room_events USING btree (group_id, visible_at) WHERE (visible_at IS NOT NULL)
+CREATE INDEX idx_anon_room_events_due ON public.anonymous_room_events USING btree (group_id, visible_at) WHERE (visible_at IS NOT NULL);
 
-CREATE INDEX idx_anon_room_events_group_created ON public.anonymous_room_events USING btree (group_id, created_at DESC)
+CREATE INDEX idx_anon_room_events_group_created ON public.anonymous_room_events USING btree (group_id, created_at DESC);
 
-CREATE INDEX idx_anon_room_events_target ON public.anonymous_room_events USING btree (target_id, created_at DESC)
+CREATE INDEX idx_anon_room_events_target ON public.anonymous_room_events USING btree (target_id, created_at DESC);
 
-CREATE INDEX idx_anonymous_social_actions_actor_created ON public.anonymous_social_actions USING btree (actor_id, created_at DESC)
+CREATE INDEX idx_anonymous_social_actions_actor_created ON public.anonymous_social_actions USING btree (actor_id, created_at DESC);
 
-CREATE INDEX idx_anonymous_social_actions_post ON public.anonymous_social_actions USING btree (post_id)
+CREATE INDEX idx_anonymous_social_actions_post ON public.anonymous_social_actions USING btree (post_id);
 
-CREATE INDEX idx_anonymous_spectators_group ON public.anonymous_spectators USING btree (group_id, status)
+CREATE INDEX idx_anonymous_spectators_group ON public.anonymous_spectators USING btree (group_id, status);
 
-CREATE INDEX idx_anonymous_spectators_user ON public.anonymous_spectators USING btree (user_id, status)
+CREATE INDEX idx_anonymous_spectators_user ON public.anonymous_spectators USING btree (user_id, status);
 
-CREATE INDEX idx_arena_invites_from_user ON public.arena_invites USING btree (from_user, status, created_at DESC)
+CREATE INDEX idx_arena_invites_from_user ON public.arena_invites USING btree (from_user, status, created_at DESC);
 
-CREATE INDEX idx_arena_invites_to_user ON public.arena_invites USING btree (to_user, status, created_at DESC)
+CREATE INDEX idx_arena_invites_to_user ON public.arena_invites USING btree (to_user, status, created_at DESC);
 
-CREATE INDEX idx_fk_arena_invites_match_id ON public.arena_invites USING btree (match_id)
+CREATE INDEX idx_fk_arena_invites_match_id ON public.arena_invites USING btree (match_id);
 
-CREATE UNIQUE INDEX uq_arena_invites_open_pair ON public.arena_invites USING btree (LEAST(from_user, to_user), GREATEST(from_user, to_user)) WHERE (status = 'pending'::text)
+CREATE UNIQUE INDEX uq_arena_invites_open_pair ON public.arena_invites USING btree (LEAST(from_user, to_user), GREATEST(from_user, to_user)) WHERE (status = 'pending'::text);
 
-CREATE INDEX idx_arena_events_match ON public.arena_match_events USING btree (match_id, created_at)
+CREATE INDEX idx_arena_events_match ON public.arena_match_events USING btree (match_id, created_at);
 
-CREATE INDEX idx_arena_presence_seen ON public.arena_presence USING btree (last_seen_at DESC)
+CREATE INDEX idx_arena_presence_seen ON public.arena_presence USING btree (last_seen_at DESC);
 
-CREATE INDEX idx_arena_queue_match ON public.arena_queue USING btree (mode, stake, format, created_at)
+CREATE INDEX idx_arena_queue_match ON public.arena_queue USING btree (mode, stake, format, created_at);
 
-CREATE INDEX idx_blitz_duel_questions_subject ON public.blitz_duel_questions USING btree (subject, difficulty)
+CREATE INDEX idx_blitz_duel_questions_subject ON public.blitz_duel_questions USING btree (subject, difficulty);
 
-CREATE INDEX idx_blitz_duels_user_created ON public.blitz_duels USING btree (user_id, created_at DESC)
+CREATE INDEX idx_blitz_duels_user_created ON public.blitz_duels USING btree (user_id, created_at DESC);
 
-CREATE UNIQUE INDEX uq_blitz_duels_active_user ON public.blitz_duels USING btree (user_id) WHERE (status = 'active'::text)
+CREATE UNIQUE INDEX uq_blitz_duels_active_user ON public.blitz_duels USING btree (user_id) WHERE (status = 'active'::text);
 
-CREATE INDEX idx_campaign_totals_campaign ON public.campaign_totals USING btree (campaign_id)
+CREATE INDEX idx_campaign_totals_campaign ON public.campaign_totals USING btree (campaign_id);
 
-CREATE INDEX idx_campaign_vote_audit_campaign ON public.campaign_vote_audit USING btree (campaign_id, created_at DESC)
+CREATE INDEX idx_campaign_vote_audit_campaign ON public.campaign_vote_audit USING btree (campaign_id, created_at DESC);
 
-CREATE INDEX idx_fk_campaign_vote_audit_admin_id ON public.campaign_vote_audit USING btree (admin_id)
+CREATE INDEX idx_fk_campaign_vote_audit_admin_id ON public.campaign_vote_audit USING btree (admin_id);
 
-CREATE INDEX idx_fk_campaign_vote_audit_candidate_id ON public.campaign_vote_audit USING btree (candidate_id)
+CREATE INDEX idx_fk_campaign_vote_audit_candidate_id ON public.campaign_vote_audit USING btree (candidate_id);
 
-CREATE INDEX idx_fk_campaign_vote_audit_vote_id ON public.campaign_vote_audit USING btree (vote_id)
+CREATE INDEX idx_fk_campaign_vote_audit_vote_id ON public.campaign_vote_audit USING btree (vote_id);
 
-CREATE INDEX idx_campaign_votes_campaign ON public.campaign_votes USING btree (campaign_id)
+CREATE INDEX idx_campaign_votes_campaign ON public.campaign_votes USING btree (campaign_id);
 
-CREATE INDEX idx_campaign_votes_candidate ON public.campaign_votes USING btree (candidate_id)
+CREATE INDEX idx_campaign_votes_candidate ON public.campaign_votes USING btree (candidate_id);
 
-CREATE UNIQUE INDEX uq_challenge_completion_request ON public.challenge_completions USING btree (user_id, challenge_key, client_request_id) WHERE (client_request_id IS NOT NULL)
+CREATE UNIQUE INDEX uq_challenge_completion_request ON public.challenge_completions USING btree (user_id, challenge_key, client_request_id) WHERE (client_request_id IS NOT NULL);
 
-CREATE INDEX idx_community_comments_author ON public.community_comments USING btree (author_id)
+CREATE INDEX idx_community_comments_author ON public.community_comments USING btree (author_id);
 
-CREATE INDEX idx_community_comments_parent ON public.community_comments USING btree (parent_comment_id)
+CREATE INDEX idx_community_comments_parent ON public.community_comments USING btree (parent_comment_id);
 
-CREATE INDEX idx_community_comments_post ON public.community_comments USING btree (post_id)
+CREATE INDEX idx_community_comments_post ON public.community_comments USING btree (post_id);
 
-CREATE INDEX idx_community_comments_post_id ON public.community_comments USING btree (post_id)
+CREATE INDEX idx_community_comments_post_id ON public.community_comments USING btree (post_id);
 
-CREATE INDEX idx_community_likes_post ON public.community_post_likes USING btree (post_id)
+CREATE INDEX idx_community_likes_post ON public.community_post_likes USING btree (post_id);
 
-CREATE INDEX idx_community_shares_post ON public.community_post_shares USING btree (post_id)
+CREATE INDEX idx_community_shares_post ON public.community_post_shares USING btree (post_id);
 
-CREATE INDEX idx_community_post_votes_post ON public.community_post_votes USING btree (post_id)
+CREATE INDEX idx_community_post_votes_post ON public.community_post_votes USING btree (post_id);
 
-CREATE INDEX idx_community_post_votes_user ON public.community_post_votes USING btree (user_id)
+CREATE INDEX idx_community_post_votes_user ON public.community_post_votes USING btree (user_id);
 
-CREATE INDEX idx_community_posts_author ON public.community_posts USING btree (author_id)
+CREATE INDEX idx_community_posts_author ON public.community_posts USING btree (author_id);
 
-CREATE INDEX idx_community_posts_created ON public.community_posts USING btree (created_at DESC)
+CREATE INDEX idx_community_posts_created ON public.community_posts USING btree (created_at DESC);
 
-CREATE INDEX idx_community_posts_group ON public.community_posts USING btree (group_id)
+CREATE INDEX idx_community_posts_group ON public.community_posts USING btree (group_id);
 
-CREATE INDEX idx_community_posts_group_created ON public.community_posts USING btree (group_id, created_at DESC)
+CREATE INDEX idx_community_posts_group_created ON public.community_posts USING btree (group_id, created_at DESC);
 
-CREATE INDEX idx_community_posts_interaction ON public.community_posts USING btree (last_interaction_at)
+CREATE INDEX idx_community_posts_interaction ON public.community_posts USING btree (last_interaction_at);
 
-CREATE INDEX idx_community_posts_section ON public.community_posts USING btree (section)
+CREATE INDEX idx_community_posts_section ON public.community_posts USING btree (section);
 
-CREATE INDEX idx_community_reports_post ON public.community_reports USING btree (post_id)
+CREATE INDEX idx_community_reports_post ON public.community_reports USING btree (post_id);
 
-CREATE INDEX idx_community_reports_reporter_created ON public.community_reports USING btree (reporter_id, created_at DESC)
+CREATE INDEX idx_community_reports_reporter_created ON public.community_reports USING btree (reporter_id, created_at DESC);
 
-CREATE INDEX idx_cma_match ON public.competitive_match_answers USING btree (match_id)
+CREATE INDEX idx_cma_match ON public.competitive_match_answers USING btree (match_id);
 
-CREATE INDEX idx_cma_match_player ON public.competitive_match_answers USING btree (match_id, player_id, question_index)
+CREATE INDEX idx_cma_match_player ON public.competitive_match_answers USING btree (match_id, player_id, question_index);
 
-CREATE UNIQUE INDEX uq_cma_one_bot_double ON public.competitive_match_answers USING btree (match_id, is_bot, player_id) WHERE ((multiplier = 2) AND is_bot)
+CREATE UNIQUE INDEX uq_cma_one_bot_double ON public.competitive_match_answers USING btree (match_id, is_bot, player_id) WHERE ((multiplier = 2) AND is_bot);
 
-CREATE UNIQUE INDEX uq_cma_one_double ON public.competitive_match_answers USING btree (match_id, player_id) WHERE (multiplier = 2)
+CREATE UNIQUE INDEX uq_cma_one_double ON public.competitive_match_answers USING btree (match_id, player_id) WHERE (multiplier = 2);
 
-CREATE INDEX idx_cm_arena_creator_live ON public.competitive_matches USING btree (creator_id, created_at DESC) WHERE ((format = 'blitz'::text) AND (status = ANY (ARRAY['waiting'::text, 'ready'::text, 'active'::text])))
+CREATE INDEX idx_cm_arena_creator_live ON public.competitive_matches USING btree (creator_id, created_at DESC) WHERE ((format = 'blitz'::text) AND (status = ANY (ARRAY['waiting'::text, 'ready'::text, 'active'::text])));
 
-CREATE INDEX idx_cm_arena_live ON public.competitive_matches USING btree (format, status, ends_at) WHERE (format = 'blitz'::text)
+CREATE INDEX idx_cm_arena_live ON public.competitive_matches USING btree (format, status, ends_at) WHERE (format = 'blitz'::text);
 
-CREATE INDEX idx_cm_arena_opponent_live ON public.competitive_matches USING btree (opponent_id, created_at DESC) WHERE ((format = 'blitz'::text) AND (status = ANY (ARRAY['waiting'::text, 'ready'::text, 'active'::text])) AND (opponent_id IS NOT NULL))
+CREATE INDEX idx_cm_arena_opponent_live ON public.competitive_matches USING btree (opponent_id, created_at DESC) WHERE ((format = 'blitz'::text) AND (status = ANY (ARRAY['waiting'::text, 'ready'::text, 'active'::text])) AND (opponent_id IS NOT NULL));
 
-CREATE INDEX idx_cm_creator_status ON public.competitive_matches USING btree (creator_id, status)
+CREATE INDEX idx_cm_creator_status ON public.competitive_matches USING btree (creator_id, status);
 
-CREATE INDEX idx_cm_opponent_status ON public.competitive_matches USING btree (opponent_id, status)
+CREATE INDEX idx_cm_opponent_status ON public.competitive_matches USING btree (opponent_id, status);
 
-CREATE INDEX idx_cm_status_created ON public.competitive_matches USING btree (status, created_at)
+CREATE INDEX idx_cm_status_created ON public.competitive_matches USING btree (status, created_at);
 
-CREATE INDEX idx_conversion_events_action ON public.conversion_events USING btree (action, created_at DESC)
+CREATE INDEX idx_conversion_events_action ON public.conversion_events USING btree (action, created_at DESC);
 
-CREATE INDEX idx_conversion_events_created ON public.conversion_events USING btree (created_at DESC)
+CREATE INDEX idx_conversion_events_created ON public.conversion_events USING btree (created_at DESC);
 
-CREATE INDEX idx_conversion_events_user ON public.conversion_events USING btree (user_id, created_at DESC)
+CREATE INDEX idx_conversion_events_user ON public.conversion_events USING btree (user_id, created_at DESC);
 
-CREATE INDEX idx_custom_cards_global ON public.custom_flashcards USING btree (user_id)
+CREATE INDEX idx_custom_cards_global ON public.custom_flashcards USING btree (user_id);
 
-CREATE INDEX idx_difficulty_progress_user_course ON public.difficulty_progress USING btree (user_id, course_key)
+CREATE INDEX idx_difficulty_progress_user_course ON public.difficulty_progress USING btree (user_id, course_key);
 
-CREATE INDEX idx_duel_challenges_target ON public.duel_challenges USING btree (target_id, created_at DESC)
+CREATE INDEX idx_duel_challenges_target ON public.duel_challenges USING btree (target_id, created_at DESC);
 
-CREATE INDEX idx_fk_duel_challenges_challenger_id ON public.duel_challenges USING btree (challenger_id)
+CREATE INDEX idx_fk_duel_challenges_challenger_id ON public.duel_challenges USING btree (challenger_id);
 
-CREATE INDEX idx_fk_duel_reactions_from_user_id ON public.duel_reactions USING btree (from_user_id)
+CREATE INDEX idx_fk_duel_reactions_from_user_id ON public.duel_reactions USING btree (from_user_id);
 
-CREATE INDEX idx_fk_duel_reactions_round_id ON public.duel_reactions USING btree (round_id)
+CREATE INDEX idx_fk_duel_reactions_round_id ON public.duel_reactions USING btree (round_id);
 
-CREATE INDEX idx_duel_rounds_a ON public.duel_rounds USING btree (opponent_a)
+CREATE INDEX idx_duel_rounds_a ON public.duel_rounds USING btree (opponent_a);
 
-CREATE INDEX idx_duel_rounds_b ON public.duel_rounds USING btree (opponent_b)
+CREATE INDEX idx_duel_rounds_b ON public.duel_rounds USING btree (opponent_b);
 
-CREATE INDEX idx_fk_duel_rounds_winner ON public.duel_rounds USING btree (winner)
+CREATE INDEX idx_fk_duel_rounds_winner ON public.duel_rounds USING btree (winner);
 
-CREATE INDEX idx_duels_user ON public.duels USING btree (user_id, created_at DESC)
+CREATE INDEX idx_duels_user ON public.duels USING btree (user_id, created_at DESC);
 
-CREATE INDEX idx_exams_user ON public.exams USING btree (user_id)
+CREATE INDEX idx_exams_user ON public.exams USING btree (user_id);
 
-CREATE INDEX idx_feedback_status ON public.feedback_submissions USING btree (status, created_at DESC)
+CREATE INDEX idx_feedback_status ON public.feedback_submissions USING btree (status, created_at DESC);
 
-CREATE INDEX idx_fk_feedback_submissions_user_id ON public.feedback_submissions USING btree (user_id)
+CREATE INDEX idx_fk_feedback_submissions_user_id ON public.feedback_submissions USING btree (user_id);
 
-CREATE INDEX idx_fk_generated_questions_user_id ON public.generated_questions USING btree (user_id)
+CREATE INDEX idx_fk_generated_questions_user_id ON public.generated_questions USING btree (user_id);
 
-CREATE INDEX idx_fk_lecture_audit_log_actor_id ON public.lecture_audit_log USING btree (actor_id)
+CREATE INDEX idx_fk_lecture_audit_log_actor_id ON public.lecture_audit_log USING btree (actor_id);
 
-CREATE INDEX idx_fk_lecture_audit_log_target_id ON public.lecture_audit_log USING btree (target_id)
+CREATE INDEX idx_fk_lecture_audit_log_target_id ON public.lecture_audit_log USING btree (target_id);
 
-CREATE INDEX idx_lecture_audit_classroom ON public.lecture_audit_log USING btree (classroom_id, created_at DESC)
+CREATE INDEX idx_lecture_audit_classroom ON public.lecture_audit_log USING btree (classroom_id, created_at DESC);
 
-CREATE INDEX idx_fk_lecture_classroom_invites_bundle_id ON public.lecture_classroom_invites USING btree (bundle_id)
+CREATE INDEX idx_fk_lecture_classroom_invites_bundle_id ON public.lecture_classroom_invites USING btree (bundle_id);
 
-CREATE INDEX idx_fk_lecture_classroom_invites_created_by ON public.lecture_classroom_invites USING btree (created_by)
+CREATE INDEX idx_fk_lecture_classroom_invites_created_by ON public.lecture_classroom_invites USING btree (created_by);
 
-CREATE INDEX idx_lecture_invites_classroom ON public.lecture_classroom_invites USING btree (classroom_id)
+CREATE INDEX idx_lecture_invites_classroom ON public.lecture_classroom_invites USING btree (classroom_id);
 
-CREATE INDEX idx_lecture_members_away ON public.lecture_classroom_members USING btree (status, away_since)
+CREATE INDEX idx_lecture_members_away ON public.lecture_classroom_members USING btree (status, away_since);
 
-CREATE INDEX idx_lecture_members_classroom ON public.lecture_classroom_members USING btree (classroom_id)
+CREATE INDEX idx_lecture_members_classroom ON public.lecture_classroom_members USING btree (classroom_id);
 
-CREATE INDEX idx_lecture_members_heartbeat ON public.lecture_classroom_members USING btree (status, last_heartbeat_at)
+CREATE INDEX idx_lecture_members_heartbeat ON public.lecture_classroom_members USING btree (status, last_heartbeat_at);
 
-CREATE INDEX idx_lecture_members_user ON public.lecture_classroom_members USING btree (user_id)
+CREATE INDEX idx_lecture_members_user ON public.lecture_classroom_members USING btree (user_id);
 
-CREATE INDEX idx_lecture_classrooms_cancelled ON public.lecture_classrooms USING btree (owner_id) WHERE (status = 'cancelled'::text)
+CREATE INDEX idx_lecture_classrooms_cancelled ON public.lecture_classrooms USING btree (owner_id) WHERE (status = 'cancelled'::text);
 
-CREATE INDEX idx_lecture_classrooms_owner ON public.lecture_classrooms USING btree (owner_id, status)
+CREATE INDEX idx_lecture_classrooms_owner ON public.lecture_classrooms USING btree (owner_id, status);
 
-CREATE INDEX idx_fk_lecture_gifts_giver_id ON public.lecture_gifts USING btree (giver_id)
+CREATE INDEX idx_fk_lecture_gifts_giver_id ON public.lecture_gifts USING btree (giver_id);
 
-CREATE INDEX idx_fk_lecture_gifts_receiver_id ON public.lecture_gifts USING btree (receiver_id)
+CREATE INDEX idx_fk_lecture_gifts_receiver_id ON public.lecture_gifts USING btree (receiver_id);
 
-CREATE INDEX idx_fk_lecture_gifts_session_id ON public.lecture_gifts USING btree (session_id)
+CREATE INDEX idx_fk_lecture_gifts_session_id ON public.lecture_gifts USING btree (session_id);
 
-CREATE INDEX idx_lecture_gifts_receiver ON public.lecture_gifts USING btree (classroom_id, created_at DESC)
+CREATE INDEX idx_lecture_gifts_receiver ON public.lecture_gifts USING btree (classroom_id, created_at DESC);
 
-CREATE INDEX idx_fk_lecture_marks_author_id ON public.lecture_marks USING btree (author_id)
+CREATE INDEX idx_fk_lecture_marks_author_id ON public.lecture_marks USING btree (author_id);
 
-CREATE INDEX idx_fk_lecture_marks_session_id ON public.lecture_marks USING btree (session_id)
+CREATE INDEX idx_fk_lecture_marks_session_id ON public.lecture_marks USING btree (session_id);
 
-CREATE INDEX idx_fk_lecture_messages_author_id ON public.lecture_messages USING btree (author_id)
+CREATE INDEX idx_fk_lecture_messages_author_id ON public.lecture_messages USING btree (author_id);
 
-CREATE INDEX idx_fk_lecture_messages_session_id ON public.lecture_messages USING btree (session_id)
+CREATE INDEX idx_fk_lecture_messages_session_id ON public.lecture_messages USING btree (session_id);
 
-CREATE INDEX idx_lecture_messages_room ON public.lecture_messages USING btree (classroom_id, id DESC)
+CREATE INDEX idx_lecture_messages_room ON public.lecture_messages USING btree (classroom_id, id DESC);
 
-CREATE INDEX idx_fk_lecture_notes_recorded_by ON public.lecture_notes USING btree (recorded_by)
+CREATE INDEX idx_fk_lecture_notes_recorded_by ON public.lecture_notes USING btree (recorded_by);
 
-CREATE INDEX idx_fk_lecture_notes_session_id ON public.lecture_notes USING btree (session_id)
+CREATE INDEX idx_fk_lecture_notes_session_id ON public.lecture_notes USING btree (session_id);
 
-CREATE INDEX idx_lecture_notes_classroom ON public.lecture_notes USING btree (classroom_id, status)
+CREATE INDEX idx_lecture_notes_classroom ON public.lecture_notes USING btree (classroom_id, status);
 
-CREATE INDEX idx_fk_lecture_polls_classroom_id ON public.lecture_polls USING btree (classroom_id)
+CREATE INDEX idx_fk_lecture_polls_classroom_id ON public.lecture_polls USING btree (classroom_id);
 
-CREATE INDEX idx_fk_lecture_polls_session_id ON public.lecture_polls USING btree (session_id)
+CREATE INDEX idx_fk_lecture_polls_session_id ON public.lecture_polls USING btree (session_id);
 
-CREATE INDEX idx_fk_lecture_quizzes_classroom_id ON public.lecture_quizzes USING btree (classroom_id)
+CREATE INDEX idx_fk_lecture_quizzes_classroom_id ON public.lecture_quizzes USING btree (classroom_id);
 
-CREATE INDEX idx_fk_lecture_quizzes_session_id ON public.lecture_quizzes USING btree (session_id)
+CREATE INDEX idx_fk_lecture_quizzes_session_id ON public.lecture_quizzes USING btree (session_id);
 
-CREATE INDEX idx_fk_lecture_seat_bundles_buyer_id ON public.lecture_seat_bundles USING btree (buyer_id)
+CREATE INDEX idx_fk_lecture_seat_bundles_buyer_id ON public.lecture_seat_bundles USING btree (buyer_id);
 
-CREATE INDEX idx_lecture_bundles_classroom ON public.lecture_seat_bundles USING btree (classroom_id)
+CREATE INDEX idx_lecture_bundles_classroom ON public.lecture_seat_bundles USING btree (classroom_id);
 
-CREATE INDEX idx_lecture_bundles_refund_state ON public.lecture_seat_bundles USING btree (classroom_id) WHERE (refund_state = ANY (ARRAY['none'::text, 'pending'::text]))
+CREATE INDEX idx_lecture_bundles_refund_state ON public.lecture_seat_bundles USING btree (classroom_id) WHERE (refund_state = ANY (ARRAY['none'::text, 'pending'::text]));
 
-CREATE INDEX idx_fk_lecture_seat_orders_buyer_id ON public.lecture_seat_orders USING btree (buyer_id)
+CREATE INDEX idx_fk_lecture_seat_orders_buyer_id ON public.lecture_seat_orders USING btree (buyer_id);
 
-CREATE INDEX idx_lecture_seat_orders_classroom ON public.lecture_seat_orders USING btree (classroom_id, status)
+CREATE INDEX idx_lecture_seat_orders_classroom ON public.lecture_seat_orders USING btree (classroom_id, status);
 
-CREATE INDEX idx_lecture_sessions_classroom ON public.lecture_sessions USING btree (classroom_id, status)
+CREATE INDEX idx_lecture_sessions_classroom ON public.lecture_sessions USING btree (classroom_id, status);
 
-CREATE UNIQUE INDEX uq_lecture_sessions_live ON public.lecture_sessions USING btree (classroom_id) WHERE (status = 'live'::text)
+CREATE UNIQUE INDEX uq_lecture_sessions_live ON public.lecture_sessions USING btree (classroom_id) WHERE (status = 'live'::text);
 
-CREATE INDEX idx_lecture_stage_session ON public.lecture_stage_slots USING btree (session_id)
+CREATE INDEX idx_lecture_stage_session ON public.lecture_stage_slots USING btree (session_id);
 
-CREATE INDEX idx_fk_lecturer_permissions_granted_by ON public.lecturer_permissions USING btree (granted_by)
+CREATE INDEX idx_fk_lecturer_permissions_granted_by ON public.lecturer_permissions USING btree (granted_by);
 
-CREATE INDEX idx_license_attempts_user ON public.license_renewal_attempts USING btree (user_id, started_at DESC)
+CREATE INDEX idx_license_attempts_user ON public.license_renewal_attempts USING btree (user_id, started_at DESC);
 
-CREATE INDEX idx_fk_live_event_messages_author_id ON public.live_event_messages USING btree (author_id)
+CREATE INDEX idx_fk_live_event_messages_author_id ON public.live_event_messages USING btree (author_id);
 
-CREATE INDEX idx_live_event_messages_event_created ON public.live_event_messages USING btree (event_id, created_at)
+CREATE INDEX idx_live_event_messages_event_created ON public.live_event_messages USING btree (event_id, created_at);
 
-CREATE INDEX idx_live_event_reactions_event ON public.live_event_reactions USING btree (event_id)
+CREATE INDEX idx_live_event_reactions_event ON public.live_event_reactions USING btree (event_id);
 
-CREATE INDEX idx_live_event_reactions_message ON public.live_event_reactions USING btree (message_id)
+CREATE INDEX idx_live_event_reactions_message ON public.live_event_reactions USING btree (message_id);
 
-CREATE INDEX idx_loans_borrower ON public.loans USING btree (borrower_id, status)
+CREATE INDEX idx_loans_borrower ON public.loans USING btree (borrower_id, status);
 
-CREATE INDEX idx_loans_lender ON public.loans USING btree (lender_id, status)
+CREATE INDEX idx_loans_lender ON public.loans USING btree (lender_id, status);
 
-CREATE INDEX idx_loans_open ON public.loans USING btree (status) WHERE (status = 'requested'::text)
+CREATE INDEX idx_loans_open ON public.loans USING btree (status) WHERE (status = 'requested'::text);
 
-CREATE INDEX idx_marketplace_products_slug ON public.marketplace_products USING btree (slug)
+CREATE INDEX idx_marketplace_products_slug ON public.marketplace_products USING btree (slug);
 
-CREATE UNIQUE INDEX marketplace_products_sku_unique ON public.marketplace_products USING btree (sku) WHERE (sku IS NOT NULL)
+CREATE UNIQUE INDEX marketplace_products_sku_unique ON public.marketplace_products USING btree (sku) WHERE (sku IS NOT NULL);
 
-CREATE INDEX idx_marketplace_purchases_user ON public.marketplace_purchases USING btree (user_id)
+CREATE INDEX idx_marketplace_purchases_user ON public.marketplace_purchases USING btree (user_id);
 
-CREATE INDEX idx_note_listens_rollup ON public.note_listens USING btree (rolled_up, updated_at)
+CREATE INDEX idx_note_listens_rollup ON public.note_listens USING btree (rolled_up, updated_at);
 
-CREATE INDEX idx_fk_note_questions_note_id ON public.note_questions USING btree (note_id)
+CREATE INDEX idx_fk_note_questions_note_id ON public.note_questions USING btree (note_id);
 
-CREATE INDEX idx_fk_note_questions_user_id ON public.note_questions USING btree (user_id)
+CREATE INDEX idx_fk_note_questions_user_id ON public.note_questions USING btree (user_id);
 
-CREATE INDEX idx_fk_notifications_actor_id ON public.notifications USING btree (actor_id)
+CREATE INDEX idx_fk_notifications_actor_id ON public.notifications USING btree (actor_id);
 
-CREATE INDEX idx_notifications_user ON public.notifications USING btree (user_id, created_at DESC)
+CREATE INDEX idx_notifications_user ON public.notifications USING btree (user_id, created_at DESC);
 
-CREATE INDEX idx_payments_reference ON public.payments USING btree (reference)
+CREATE INDEX idx_payments_reference ON public.payments USING btree (reference);
 
-CREATE INDEX idx_payments_user ON public.payments USING btree (user_id)
+CREATE INDEX idx_payments_user ON public.payments USING btree (user_id);
 
-CREATE INDEX idx_player_stats_score ON public.player_stats USING btree (player_score DESC, correct_answers DESC, score_achieved_at, user_id)
+CREATE INDEX idx_player_stats_score ON public.player_stats USING btree (player_score DESC, correct_answers DESC, score_achieved_at, user_id);
 
-CREATE INDEX idx_profile_views_profile ON public.profile_views USING btree (profile_id, viewed_at DESC)
+CREATE INDEX idx_profile_views_profile ON public.profile_views USING btree (profile_id, viewed_at DESC);
 
-CREATE INDEX idx_profiles_email ON public.profiles USING btree (email)
+CREATE INDEX idx_profiles_email ON public.profiles USING btree (email);
 
-CREATE INDEX idx_profiles_referral_code ON public.profiles USING btree (referral_code)
+CREATE INDEX idx_profiles_referral_code ON public.profiles USING btree (referral_code);
 
-CREATE INDEX idx_profiles_role ON public.profiles USING btree (role)
+CREATE INDEX idx_profiles_role ON public.profiles USING btree (role);
 
-CREATE INDEX idx_profiles_smart_coins ON public.profiles USING btree (smart_coins DESC)
+CREATE INDEX idx_profiles_smart_coins ON public.profiles USING btree (smart_coins DESC);
 
-CREATE INDEX idx_push_subscriptions_user ON public.push_subscriptions USING btree (user_id)
+CREATE INDEX idx_push_subscriptions_user ON public.push_subscriptions USING btree (user_id);
 
-CREATE INDEX push_subscriptions_user_id_idx ON public.push_subscriptions USING btree (user_id)
+CREATE INDEX push_subscriptions_user_id_idx ON public.push_subscriptions USING btree (user_id);
 
-CREATE INDEX idx_question_attempts_user_created ON public.question_attempts USING btree (user_id, created_at DESC)
+CREATE INDEX idx_question_attempts_user_created ON public.question_attempts USING btree (user_id, created_at DESC);
 
-CREATE INDEX idx_question_attempts_user_topic ON public.question_attempts USING btree (user_id, topic)
+CREATE INDEX idx_question_attempts_user_topic ON public.question_attempts USING btree (user_id, topic);
 
-CREATE INDEX idx_questions_active ON public.questions USING btree (is_active) WHERE (is_active = true)
+CREATE INDEX idx_questions_active ON public.questions USING btree (is_active) WHERE (is_active = true);
 
-CREATE INDEX idx_questions_concept ON public.questions USING btree (concept_id) WHERE (concept_id IS NOT NULL)
+CREATE INDEX idx_questions_concept ON public.questions USING btree (concept_id) WHERE (concept_id IS NOT NULL);
 
-CREATE INDEX idx_questions_course_diff ON public.questions USING btree (course_id, difficulty)
+CREATE INDEX idx_questions_course_diff ON public.questions USING btree (course_id, difficulty);
 
-CREATE INDEX idx_questions_framework ON public.questions USING btree (exam_framework) WHERE (exam_framework IS NOT NULL)
+CREATE INDEX idx_questions_framework ON public.questions USING btree (exam_framework) WHERE (exam_framework IS NOT NULL);
 
-CREATE INDEX idx_questions_subject_topic ON public.questions USING btree (subject_id, topic_id)
+CREATE INDEX idx_questions_subject_topic ON public.questions USING btree (subject_id, topic_id);
 
-CREATE INDEX idx_batch_questions_batch ON public.quiz_batch_questions USING btree (batch_id)
+CREATE INDEX idx_batch_questions_batch ON public.quiz_batch_questions USING btree (batch_id);
 
-CREATE INDEX idx_quiz_batches_expires ON public.quiz_batches USING btree (expires_at) WHERE (status = ANY (ARRAY['reserved'::text, 'started'::text]))
+CREATE INDEX idx_quiz_batches_expires ON public.quiz_batches USING btree (expires_at) WHERE (status = ANY (ARRAY['reserved'::text, 'started'::text]));
 
-CREATE INDEX idx_quiz_batches_user_status ON public.quiz_batches USING btree (user_id, status)
+CREATE INDEX idx_quiz_batches_user_status ON public.quiz_batches USING btree (user_id, status);
 
-CREATE INDEX idx_quiz_questions_level ON public.quiz_questions USING btree (level_id)
+CREATE INDEX idx_quiz_questions_level ON public.quiz_questions USING btree (level_id);
 
-CREATE INDEX idx_quiz_results_group ON public.quiz_results USING btree (group_id, created_at DESC)
+CREATE INDEX idx_quiz_results_group ON public.quiz_results USING btree (group_id, created_at DESC);
 
-CREATE INDEX idx_quiz_results_user ON public.quiz_results USING btree (user_id, created_at DESC)
+CREATE INDEX idx_quiz_results_user ON public.quiz_results USING btree (user_id, created_at DESC);
 
-CREATE INDEX idx_fk_quiz_rooms_host_id ON public.quiz_rooms USING btree (host_id)
+CREATE INDEX idx_fk_quiz_rooms_host_id ON public.quiz_rooms USING btree (host_id);
 
-CREATE INDEX idx_service_ratings_category ON public.service_ratings USING btree (category)
+CREATE INDEX idx_service_ratings_category ON public.service_ratings USING btree (category);
 
-CREATE INDEX idx_session_listens_rollup ON public.session_listens USING btree (rolled_up, updated_at)
+CREATE INDEX idx_session_listens_rollup ON public.session_listens USING btree (rolled_up, updated_at);
 
-CREATE INDEX idx_smart_coin_ledger_user ON public.smart_coin_ledger USING btree (user_id, created_at DESC)
+CREATE INDEX idx_smart_coin_ledger_user ON public.smart_coin_ledger USING btree (user_id, created_at DESC);
 
-CREATE UNIQUE INDEX uq_smart_coin_ledger_client_request ON public.smart_coin_ledger USING btree (client_request_id) WHERE (client_request_id IS NOT NULL)
+CREATE UNIQUE INDEX uq_smart_coin_ledger_client_request ON public.smart_coin_ledger USING btree (client_request_id) WHERE (client_request_id IS NOT NULL);
 
-CREATE INDEX idx_social_activity_events_recent ON public.social_activity_events USING btree (occurred_at DESC)
+CREATE INDEX idx_social_activity_events_recent ON public.social_activity_events USING btree (occurred_at DESC);
 
-CREATE INDEX idx_social_activity_events_user ON public.social_activity_events USING btree (user_id, occurred_at DESC)
+CREATE INDEX idx_social_activity_events_user ON public.social_activity_events USING btree (user_id, occurred_at DESC);
 
-CREATE INDEX idx_social_loans_borrower_active ON public.social_loans USING btree (borrower_id, due_at) WHERE (status = 'active'::text)
+CREATE INDEX idx_social_loans_borrower_active ON public.social_loans USING btree (borrower_id, due_at) WHERE (status = 'active'::text);
 
-CREATE INDEX idx_social_loans_borrower_pending ON public.social_loans USING btree (borrower_id, created_at DESC) WHERE (status = 'pending'::text)
+CREATE INDEX idx_social_loans_borrower_pending ON public.social_loans USING btree (borrower_id, created_at DESC) WHERE (status = 'pending'::text);
 
-CREATE INDEX idx_social_loans_expiry ON public.social_loans USING btree (expires_at) WHERE (status = 'pending'::text)
+CREATE INDEX idx_social_loans_expiry ON public.social_loans USING btree (expires_at) WHERE (status = 'pending'::text);
 
-CREATE INDEX idx_social_loans_grace ON public.social_loans USING btree (grace_ends_at) WHERE (status = 'active'::text)
+CREATE INDEX idx_social_loans_grace ON public.social_loans USING btree (grace_ends_at) WHERE (status = 'active'::text);
 
-CREATE INDEX idx_social_loans_lender_active ON public.social_loans USING btree (lender_id, due_at) WHERE (status = 'active'::text)
+CREATE INDEX idx_social_loans_lender_active ON public.social_loans USING btree (lender_id, due_at) WHERE (status = 'active'::text);
 
-CREATE INDEX idx_social_loans_lender_pending ON public.social_loans USING btree (lender_id, created_at DESC) WHERE (status = 'pending'::text)
+CREATE INDEX idx_social_loans_lender_pending ON public.social_loans USING btree (lender_id, created_at DESC) WHERE (status = 'pending'::text);
 
-CREATE INDEX idx_fk_social_reports_reporter_id ON public.social_reports USING btree (reporter_id)
+CREATE INDEX idx_fk_social_reports_reporter_id ON public.social_reports USING btree (reporter_id);
 
-CREATE INDEX idx_fk_social_reports_reviewed_by ON public.social_reports USING btree (reviewed_by)
+CREATE INDEX idx_fk_social_reports_reviewed_by ON public.social_reports USING btree (reviewed_by);
 
-CREATE INDEX idx_social_reports_reported ON public.social_reports USING btree (reported_id, created_at DESC)
+CREATE INDEX idx_social_reports_reported ON public.social_reports USING btree (reported_id, created_at DESC);
 
-CREATE INDEX idx_social_sc_requests_expiry ON public.social_sc_requests USING btree (expires_at) WHERE (status = 'pending'::text)
+CREATE INDEX idx_social_sc_requests_expiry ON public.social_sc_requests USING btree (expires_at) WHERE (status = 'pending'::text);
 
-CREATE INDEX idx_social_sc_requests_incoming ON public.social_sc_requests USING btree (recipient_id, status, created_at DESC)
+CREATE INDEX idx_social_sc_requests_incoming ON public.social_sc_requests USING btree (recipient_id, status, created_at DESC);
 
-CREATE INDEX idx_social_sc_requests_outgoing ON public.social_sc_requests USING btree (requester_id, status, created_at DESC)
+CREATE INDEX idx_social_sc_requests_outgoing ON public.social_sc_requests USING btree (requester_id, status, created_at DESC);
 
-CREATE INDEX idx_fk_squad_rewards_squad_id ON public.squad_rewards USING btree (squad_id)
+CREATE INDEX idx_fk_squad_rewards_squad_id ON public.squad_rewards USING btree (squad_id);
 
-CREATE INDEX idx_study_group_members_group_streak ON public.study_group_members USING btree (group_id, group_quiz_streak DESC)
+CREATE INDEX idx_study_group_members_group_streak ON public.study_group_members USING btree (group_id, group_quiz_streak DESC);
 
-CREATE INDEX idx_study_group_members_user ON public.study_group_members USING btree (user_id)
+CREATE INDEX idx_study_group_members_user ON public.study_group_members USING btree (user_id);
 
-CREATE INDEX idx_study_groups_created ON public.study_groups USING btree (created_at DESC)
+CREATE INDEX idx_study_groups_created ON public.study_groups USING btree (created_at DESC);
 
-CREATE UNIQUE INDEX subscription_plans_slug_key ON public.subscription_plans USING btree (slug)
+CREATE UNIQUE INDEX subscription_plans_slug_key ON public.subscription_plans USING btree (slug);
 
-CREATE INDEX idx_subscriptions_user ON public.subscriptions USING btree (user_id, created_at DESC)
+CREATE INDEX idx_subscriptions_user ON public.subscriptions USING btree (user_id, created_at DESC);
 
-CREATE INDEX idx_transactions_user ON public.transactions USING btree (user_id)
+CREATE INDEX idx_transactions_user ON public.transactions USING btree (user_id);
 
-CREATE INDEX idx_user_blocks_blocked ON public.user_blocks USING btree (blocked_id)
+CREATE INDEX idx_user_blocks_blocked ON public.user_blocks USING btree (blocked_id);
 
-CREATE INDEX idx_user_cosmetics_user ON public.user_cosmetics USING btree (user_id)
+CREATE INDEX idx_user_cosmetics_user ON public.user_cosmetics USING btree (user_id);
 
-CREATE INDEX idx_course_quota_user ON public.user_course_quota USING btree (user_id)
+CREATE INDEX idx_course_quota_user ON public.user_course_quota USING btree (user_id);
 
-CREATE INDEX idx_user_flashcards_user ON public.user_flashcards USING btree (user_id)
+CREATE INDEX idx_user_flashcards_user ON public.user_flashcards USING btree (user_id);
 
-CREATE UNIQUE INDEX uq_user_flashcards_card ON public.user_flashcards USING btree (user_id, flashcard_id)
+CREATE UNIQUE INDEX uq_user_flashcards_card ON public.user_flashcards USING btree (user_id, flashcard_id);
 
-CREATE INDEX idx_uqh_user ON public.user_question_history USING btree (user_id)
+CREATE INDEX idx_uqh_user ON public.user_question_history USING btree (user_id);
 
-CREATE INDEX idx_uqh_user_batch ON public.user_question_history USING btree (user_id, batch_id)
+CREATE INDEX idx_uqh_user_batch ON public.user_question_history USING btree (user_id, batch_id);
 
-CREATE INDEX idx_quiz_progress_user ON public.user_quiz_progress USING btree (user_id)
+CREATE INDEX idx_quiz_progress_user ON public.user_quiz_progress USING btree (user_id);
 
-CREATE INDEX idx_relationships_target ON public.user_relationships USING btree (target_id)
+CREATE INDEX idx_relationships_target ON public.user_relationships USING btree (target_id);
 
-CREATE INDEX idx_relationships_user ON public.user_relationships USING btree (user_id)
+CREATE INDEX idx_relationships_user ON public.user_relationships USING btree (user_id);
 
-CREATE INDEX idx_user_sessions_session ON public.user_sessions USING btree (session_id)
+CREATE INDEX idx_user_sessions_session ON public.user_sessions USING btree (session_id);
 
-CREATE INDEX idx_user_sessions_user ON public.user_sessions USING btree (user_id, is_active)
+CREATE INDEX idx_user_sessions_user ON public.user_sessions USING btree (user_id, is_active);
 
-CREATE INDEX idx_fk_voting_campaigns_created_by ON public.voting_campaigns USING btree (created_by)
+CREATE INDEX idx_fk_voting_campaigns_created_by ON public.voting_campaigns USING btree (created_by);
 
-CREATE UNIQUE INDEX voting_campaigns_slug_key ON public.voting_campaigns USING btree (slug)
+CREATE UNIQUE INDEX voting_campaigns_slug_key ON public.voting_campaigns USING btree (slug);
 
-CREATE INDEX idx_voting_candidates_campaign ON public.voting_candidates USING btree (campaign_id)
+CREATE INDEX idx_voting_candidates_campaign ON public.voting_candidates USING btree (campaign_id);
 
-CREATE INDEX idx_voting_options_poll ON public.voting_options USING btree (poll_id)
+CREATE INDEX idx_voting_options_poll ON public.voting_options USING btree (poll_id);
 
-CREATE INDEX idx_fk_voting_polls_approved_by ON public.voting_polls USING btree (approved_by)
+CREATE INDEX idx_fk_voting_polls_approved_by ON public.voting_polls USING btree (approved_by);
 
-CREATE INDEX idx_fk_voting_polls_creator_id ON public.voting_polls USING btree (creator_id)
+CREATE INDEX idx_fk_voting_polls_creator_id ON public.voting_polls USING btree (creator_id);
 
-CREATE INDEX idx_voting_polls_status ON public.voting_polls USING btree (status, created_at DESC)
+CREATE INDEX idx_voting_polls_status ON public.voting_polls USING btree (status, created_at DESC);
 
-CREATE INDEX idx_voting_responses_option ON public.voting_responses USING btree (option_id)
+CREATE INDEX idx_voting_responses_option ON public.voting_responses USING btree (option_id);
 
-CREATE INDEX idx_worldbank_loans_user ON public.worldbank_loans USING btree (user_id, status, created_at DESC)
+CREATE INDEX idx_worldbank_loans_user ON public.worldbank_loans USING btree (user_id, status, created_at DESC);
 
 CREATE VIEW "public"."community_profiles" AS
  SELECT id,
@@ -18902,7 +18900,7 @@ CREATE VIEW "public"."community_profiles" AS
     has_crown
    FROM _community_public_profiles() cp(id, display_name, avatar_url, year, has_crown);
 
-ALTER VIEW "public"."community_profiles" SET (security_invoker=true)
+ALTER VIEW "public"."community_profiles" SET (security_invoker=true);
 
 CREATE VIEW "public"."community_feed" AS
  SELECT p.id,
@@ -18938,13 +18936,15 @@ CREATE VIEW "public"."community_feed" AS
            FROM study_groups ag
           WHERE ag.id = p.group_id AND ag.type = 'anonymous'::text)));
 
-ALTER VIEW "public"."community_feed" SET (security_invoker=true)
+ALTER VIEW "public"."community_feed" SET (security_invoker=true);
 
 CREATE VIEW "public"."v_competitive_base" AS
  SELECT id AS user_id,
     smart_coins AS sc_balance,
     _competitive_partials(id) AS parts
    FROM profiles p;
+
+CREATE TRIGGER on_auth_user_created AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION handle_new_user();
 
 CREATE TRIGGER trg_anon_event_spectator_seat BEFORE INSERT ON anonymous_spectators FOR EACH ROW EXECUTE FUNCTION _anon_event_seat_guard();
 
@@ -19597,6 +19597,20 @@ CREATE POLICY "voting_polls_admin_update" ON "public"."voting_polls" AS PERMISSI
 CREATE POLICY "voting_polls_select_all" ON "public"."voting_polls" AS PERMISSIVE FOR SELECT TO PUBLIC USING (((status = 'active'::text) OR (creator_id = ( SELECT auth.uid() AS uid)) OR is_admin()));
 
 CREATE POLICY "voting_responses_select_all" ON "public"."voting_responses" AS PERMISSIVE FOR SELECT TO PUBLIC USING (true);
+
+CREATE POLICY "avatars_owner_write" ON "storage"."objects" AS PERMISSIVE FOR INSERT TO PUBLIC WITH CHECK (((bucket_id = 'avatars'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
+
+CREATE POLICY "avatars_public_read" ON "storage"."objects" AS PERMISSIVE FOR SELECT TO PUBLIC USING ((bucket_id = 'avatars'::text));
+
+CREATE POLICY "branding_public_read" ON "storage"."objects" AS PERMISSIVE FOR SELECT TO PUBLIC USING ((bucket_id = 'branding'::text));
+
+CREATE POLICY "sounds_public_read" ON "storage"."objects" AS PERMISSIVE FOR SELECT TO PUBLIC USING ((bucket_id = 'sounds'::text));
+
+CREATE POLICY "sounds_service_write" ON "storage"."objects" AS PERMISSIVE FOR INSERT TO PUBLIC WITH CHECK (((bucket_id = 'sounds'::text) AND (COALESCE(((current_setting('request.jwt.claims'::text, true))::jsonb ->> 'role'::text), ''::text) = 'service_role'::text)));
+
+CREATE POLICY "uploads_owner_all" ON "storage"."objects" AS PERMISSIVE FOR ALL TO PUBLIC USING (((bucket_id = ANY (ARRAY['uploads'::text, 'receipts'::text, 'disputes-proof'::text])) AND ((auth.uid())::text = (storage.foldername(name))[1]))) WITH CHECK (((bucket_id = ANY (ARRAY['uploads'::text, 'receipts'::text, 'disputes-proof'::text])) AND ((auth.uid())::text = (storage.foldername(name))[1])));
+
+CREATE POLICY "uploads_public_read" ON "storage"."objects" AS PERMISSIVE FOR SELECT TO PUBLIC USING ((bucket_id = 'uploads'::text));
 
 ALTER TABLE "public"."achievements" OWNER TO "postgres";
 
@@ -26106,6 +26120,8 @@ GRANT USAGE ON SEQUENCE "public"."worldbank_loans_id_seq" TO "service_role";
 
 REVOKE ALL ON FUNCTION "public"."_anon_event_clock_lock"() FROM PUBLIC, anon, authenticated, service_role;
 
+GRANT EXECUTE ON FUNCTION "public"."_anon_event_clock_lock"() TO PUBLIC;
+
 GRANT EXECUTE ON FUNCTION "public"."_anon_event_clock_lock"() TO "anon";
 
 GRANT EXECUTE ON FUNCTION "public"."_anon_event_clock_lock"() TO "authenticated";
@@ -26122,6 +26138,8 @@ GRANT EXECUTE ON FUNCTION "public"."_anon_event_deadline"(p_group bigint) TO "au
 
 REVOKE ALL ON FUNCTION "public"."_anon_event_on_activate"() FROM PUBLIC, anon, authenticated, service_role;
 
+GRANT EXECUTE ON FUNCTION "public"."_anon_event_on_activate"() TO PUBLIC;
+
 GRANT EXECUTE ON FUNCTION "public"."_anon_event_on_activate"() TO "anon";
 
 GRANT EXECUTE ON FUNCTION "public"."_anon_event_on_activate"() TO "authenticated";
@@ -26137,6 +26155,8 @@ GRANT EXECUTE ON FUNCTION "public"."_anon_event_over"(p_group bigint) TO "anon";
 GRANT EXECUTE ON FUNCTION "public"."_anon_event_over"(p_group bigint) TO "authenticated";
 
 REVOKE ALL ON FUNCTION "public"."_anon_event_seat_guard"() FROM PUBLIC, anon, authenticated, service_role;
+
+GRANT EXECUTE ON FUNCTION "public"."_anon_event_seat_guard"() TO PUBLIC;
 
 GRANT EXECUTE ON FUNCTION "public"."_anon_event_seat_guard"() TO "anon";
 
@@ -26350,6 +26370,8 @@ GRANT EXECUTE ON FUNCTION "public"."_has_crown"(p_user uuid) TO "authenticated";
 
 REVOKE ALL ON FUNCTION "public"."_lecture_cfg"() FROM PUBLIC, anon, authenticated, service_role;
 
+GRANT EXECUTE ON FUNCTION "public"."_lecture_cfg"() TO PUBLIC;
+
 GRANT EXECUTE ON FUNCTION "public"."_lecture_cfg"() TO "anon";
 
 GRANT EXECUTE ON FUNCTION "public"."_lecture_cfg"() TO "authenticated";
@@ -26365,6 +26387,8 @@ REVOKE ALL ON FUNCTION "public"."_lecture_invite_code"() FROM PUBLIC, anon, auth
 GRANT EXECUTE ON FUNCTION "public"."_lecture_invite_code"() TO "service_role";
 
 REVOKE ALL ON FUNCTION "public"."_lecture_live_session"(p_classroom uuid) FROM PUBLIC, anon, authenticated, service_role;
+
+GRANT EXECUTE ON FUNCTION "public"."_lecture_live_session"(p_classroom uuid) TO PUBLIC;
 
 GRANT EXECUTE ON FUNCTION "public"."_lecture_live_session"(p_classroom uuid) TO "anon";
 
@@ -26445,6 +26469,8 @@ REVOKE ALL ON FUNCTION "public"."_social_sweep_sc_requests"(p_user uuid) FROM PU
 GRANT EXECUTE ON FUNCTION "public"."_social_sweep_sc_requests"(p_user uuid) TO "service_role";
 
 REVOKE ALL ON FUNCTION "public"."_squad_roll_week"(p_squad_id bigint) FROM PUBLIC, anon, authenticated, service_role;
+
+GRANT EXECUTE ON FUNCTION "public"."_squad_roll_week"(p_squad_id bigint) TO PUBLIC;
 
 GRANT EXECUTE ON FUNCTION "public"."_squad_roll_week"(p_squad_id bigint) TO "anon";
 
@@ -26678,6 +26704,8 @@ GRANT EXECUTE ON FUNCTION "public"."blitz_duel_state"(p_user_id uuid, p_match_id
 
 REVOKE ALL ON FUNCTION "public"."bump_group_quiz_streak"(p_group_id bigint, p_user_id uuid) FROM PUBLIC, anon, authenticated, service_role;
 
+GRANT EXECUTE ON FUNCTION "public"."bump_group_quiz_streak"(p_group_id bigint, p_user_id uuid) TO PUBLIC;
+
 GRANT EXECUTE ON FUNCTION "public"."bump_group_quiz_streak"(p_group_id bigint, p_user_id uuid) TO "anon";
 
 GRANT EXECUTE ON FUNCTION "public"."bump_group_quiz_streak"(p_group_id bigint, p_user_id uuid) TO "authenticated";
@@ -26725,6 +26753,8 @@ GRANT EXECUTE ON FUNCTION "public"."claim_squad_reward"() TO "service_role";
 GRANT EXECUTE ON FUNCTION "public"."claim_squad_reward"() TO "authenticated";
 
 REVOKE ALL ON FUNCTION "public"."cleanup_expired_batches"() FROM PUBLIC, anon, authenticated, service_role;
+
+GRANT EXECUTE ON FUNCTION "public"."cleanup_expired_batches"() TO PUBLIC;
 
 GRANT EXECUTE ON FUNCTION "public"."cleanup_expired_batches"() TO "anon";
 
@@ -26782,6 +26812,8 @@ GRANT EXECUTE ON FUNCTION "public"."community_assign_post_expiry"() TO "service_
 
 REVOKE ALL ON FUNCTION "public"."community_can_view"(p_user uuid, p_group bigint) FROM PUBLIC, anon, authenticated, service_role;
 
+GRANT EXECUTE ON FUNCTION "public"."community_can_view"(p_user uuid, p_group bigint) TO PUBLIC;
+
 GRANT EXECUTE ON FUNCTION "public"."community_can_view"(p_user uuid, p_group bigint) TO "anon";
 
 GRANT EXECUTE ON FUNCTION "public"."community_can_view"(p_user uuid, p_group bigint) TO "authenticated";
@@ -26802,6 +26834,8 @@ GRANT EXECUTE ON FUNCTION "public"."community_fight_check"(p_group bigint, p_act
 
 REVOKE ALL ON FUNCTION "public"."community_group_feed"(p_group bigint, p_limit integer, p_user uuid) FROM PUBLIC, anon, authenticated, service_role;
 
+GRANT EXECUTE ON FUNCTION "public"."community_group_feed"(p_group bigint, p_limit integer, p_user uuid) TO PUBLIC;
+
 GRANT EXECUTE ON FUNCTION "public"."community_group_feed"(p_group bigint, p_limit integer, p_user uuid) TO "anon";
 
 GRANT EXECUTE ON FUNCTION "public"."community_group_feed"(p_group bigint, p_limit integer, p_user uuid) TO "authenticated";
@@ -26809,6 +26843,8 @@ GRANT EXECUTE ON FUNCTION "public"."community_group_feed"(p_group bigint, p_limi
 GRANT EXECUTE ON FUNCTION "public"."community_group_feed"(p_group bigint, p_limit integer, p_user uuid) TO "service_role";
 
 REVOKE ALL ON FUNCTION "public"."community_member_count"(p_group bigint) FROM PUBLIC, anon, authenticated, service_role;
+
+GRANT EXECUTE ON FUNCTION "public"."community_member_count"(p_group bigint) TO PUBLIC;
 
 GRANT EXECUTE ON FUNCTION "public"."community_member_count"(p_group bigint) TO "anon";
 
@@ -26826,6 +26862,8 @@ GRANT EXECUTE ON FUNCTION "public"."community_membership_touch"(p_group bigint, 
 
 REVOKE ALL ON FUNCTION "public"."community_panel"(p_group bigint, p_user uuid) FROM PUBLIC, anon, authenticated, service_role;
 
+GRANT EXECUTE ON FUNCTION "public"."community_panel"(p_group bigint, p_user uuid) TO PUBLIC;
+
 GRANT EXECUTE ON FUNCTION "public"."community_panel"(p_group bigint, p_user uuid) TO "anon";
 
 GRANT EXECUTE ON FUNCTION "public"."community_panel"(p_group bigint, p_user uuid) TO "authenticated";
@@ -26833,6 +26871,8 @@ GRANT EXECUTE ON FUNCTION "public"."community_panel"(p_group bigint, p_user uuid
 GRANT EXECUTE ON FUNCTION "public"."community_panel"(p_group bigint, p_user uuid) TO "service_role";
 
 REVOKE ALL ON FUNCTION "public"."community_post_in_anonymous_room"(p_post uuid) FROM PUBLIC, anon, authenticated, service_role;
+
+GRANT EXECUTE ON FUNCTION "public"."community_post_in_anonymous_room"(p_post uuid) TO PUBLIC;
 
 GRANT EXECUTE ON FUNCTION "public"."community_post_in_anonymous_room"(p_post uuid) TO "anon";
 
@@ -26849,6 +26889,8 @@ GRANT EXECUTE ON FUNCTION "public"."community_post_lives_until"(p community_post
 GRANT EXECUTE ON FUNCTION "public"."community_post_lives_until"(p community_posts) TO "service_role";
 
 REVOKE ALL ON FUNCTION "public"."community_post_viewer_allowed"(p_group bigint) FROM PUBLIC, anon, authenticated, service_role;
+
+GRANT EXECUTE ON FUNCTION "public"."community_post_viewer_allowed"(p_group bigint) TO PUBLIC;
 
 GRANT EXECUTE ON FUNCTION "public"."community_post_viewer_allowed"(p_group bigint) TO "anon";
 
@@ -26873,6 +26915,8 @@ REVOKE ALL ON FUNCTION "public"."community_presence_reap"(p_group bigint, p_grac
 GRANT EXECUTE ON FUNCTION "public"."community_presence_reap"(p_group bigint, p_grace integer, p_inactivity integer) TO "service_role";
 
 REVOKE ALL ON FUNCTION "public"."community_role_for_group"(p_user uuid, p_group bigint) FROM PUBLIC, anon, authenticated, service_role;
+
+GRANT EXECUTE ON FUNCTION "public"."community_role_for_group"(p_user uuid, p_group bigint) TO PUBLIC;
 
 GRANT EXECUTE ON FUNCTION "public"."community_role_for_group"(p_user uuid, p_group bigint) TO "anon";
 
@@ -27000,6 +27044,8 @@ GRANT EXECUTE ON FUNCTION "public"."get_competitive_match"(p_match_id uuid) TO "
 
 REVOKE ALL ON FUNCTION "public"."get_course_difficulty_status"(p_user_id uuid) FROM PUBLIC, anon, authenticated, service_role;
 
+GRANT EXECUTE ON FUNCTION "public"."get_course_difficulty_status"(p_user_id uuid) TO PUBLIC;
+
 GRANT EXECUTE ON FUNCTION "public"."get_course_difficulty_status"(p_user_id uuid) TO "anon";
 
 GRANT EXECUTE ON FUNCTION "public"."get_course_difficulty_status"(p_user_id uuid) TO "authenticated";
@@ -27050,6 +27096,8 @@ GRANT EXECUTE ON FUNCTION "public"."get_my_squad"() TO "authenticated";
 
 REVOKE ALL ON FUNCTION "public"."get_one_course_difficulty_status"(p_user_id uuid, p_course_key text) FROM PUBLIC, anon, authenticated, service_role;
 
+GRANT EXECUTE ON FUNCTION "public"."get_one_course_difficulty_status"(p_user_id uuid, p_course_key text) TO PUBLIC;
+
 GRANT EXECUTE ON FUNCTION "public"."get_one_course_difficulty_status"(p_user_id uuid, p_course_key text) TO "anon";
 
 GRANT EXECUTE ON FUNCTION "public"."get_one_course_difficulty_status"(p_user_id uuid, p_course_key text) TO "authenticated";
@@ -27063,6 +27111,8 @@ GRANT EXECUTE ON FUNCTION "public"."get_player_leaderboard"(p_limit integer, p_o
 GRANT EXECUTE ON FUNCTION "public"."get_player_leaderboard"(p_limit integer, p_offset integer) TO "service_role";
 
 REVOKE ALL ON FUNCTION "public"."get_session_mode"() FROM PUBLIC, anon, authenticated, service_role;
+
+GRANT EXECUTE ON FUNCTION "public"."get_session_mode"() TO PUBLIC;
 
 GRANT EXECUTE ON FUNCTION "public"."get_session_mode"() TO "anon";
 
@@ -27078,6 +27128,8 @@ GRANT EXECUTE ON FUNCTION "public"."get_user_achievements"(p_user uuid) TO "serv
 
 REVOKE ALL ON FUNCTION "public"."handle_new_user"() FROM PUBLIC, anon, authenticated, service_role;
 
+GRANT EXECUTE ON FUNCTION "public"."handle_new_user"() TO PUBLIC;
+
 GRANT EXECUTE ON FUNCTION "public"."handle_new_user"() TO "anon";
 
 GRANT EXECUTE ON FUNCTION "public"."handle_new_user"() TO "authenticated";
@@ -27086,6 +27138,8 @@ GRANT EXECUTE ON FUNCTION "public"."handle_new_user"() TO "service_role";
 
 REVOKE ALL ON FUNCTION "public"."is_admin"() FROM PUBLIC, anon, authenticated, service_role;
 
+GRANT EXECUTE ON FUNCTION "public"."is_admin"() TO PUBLIC;
+
 GRANT EXECUTE ON FUNCTION "public"."is_admin"() TO "anon";
 
 GRANT EXECUTE ON FUNCTION "public"."is_admin"() TO "authenticated";
@@ -27093,6 +27147,8 @@ GRANT EXECUTE ON FUNCTION "public"."is_admin"() TO "authenticated";
 GRANT EXECUTE ON FUNCTION "public"."is_admin"() TO "service_role";
 
 REVOKE ALL ON FUNCTION "public"."is_community_admin"() FROM PUBLIC, anon, authenticated, service_role;
+
+GRANT EXECUTE ON FUNCTION "public"."is_community_admin"() TO PUBLIC;
 
 GRANT EXECUTE ON FUNCTION "public"."is_community_admin"() TO "anon";
 
@@ -27198,6 +27254,8 @@ GRANT EXECUTE ON FUNCTION "public"."lecture_message_create"(p_author uuid, p_cla
 
 REVOKE ALL ON FUNCTION "public"."lecture_note_attempt"(p_user uuid, p_note uuid, p_score integer, p_total integer, p_client_request_id text) FROM PUBLIC, anon, authenticated, service_role;
 
+GRANT EXECUTE ON FUNCTION "public"."lecture_note_attempt"(p_user uuid, p_note uuid, p_score integer, p_total integer, p_client_request_id text) TO PUBLIC;
+
 GRANT EXECUTE ON FUNCTION "public"."lecture_note_attempt"(p_user uuid, p_note uuid, p_score integer, p_total integer, p_client_request_id text) TO "anon";
 
 GRANT EXECUTE ON FUNCTION "public"."lecture_note_attempt"(p_user uuid, p_note uuid, p_score integer, p_total integer, p_client_request_id text) TO "authenticated";
@@ -27298,6 +27356,8 @@ GRANT EXECUTE ON FUNCTION "public"."license_ensure"(p_user_id uuid) TO "service_
 
 REVOKE ALL ON FUNCTION "public"."list_active_sessions"(p_user_id uuid) FROM PUBLIC, anon, authenticated, service_role;
 
+GRANT EXECUTE ON FUNCTION "public"."list_active_sessions"(p_user_id uuid) TO PUBLIC;
+
 GRANT EXECUTE ON FUNCTION "public"."list_active_sessions"(p_user_id uuid) TO "anon";
 
 GRANT EXECUTE ON FUNCTION "public"."list_active_sessions"(p_user_id uuid) TO "authenticated";
@@ -27367,6 +27427,8 @@ GRANT EXECUTE ON FUNCTION "public"."my_cosmetics"() TO "authenticated";
 GRANT EXECUTE ON FUNCTION "public"."my_cosmetics"() TO "service_role";
 
 REVOKE ALL ON FUNCTION "public"."my_role"() FROM PUBLIC, anon, authenticated, service_role;
+
+GRANT EXECUTE ON FUNCTION "public"."my_role"() TO PUBLIC;
 
 GRANT EXECUTE ON FUNCTION "public"."my_role"() TO "anon";
 
@@ -27446,6 +27508,8 @@ GRANT EXECUTE ON FUNCTION "public"."push_notification"(p_user uuid, p_kind text,
 
 REVOKE ALL ON FUNCTION "public"."record_course_difficulty_correct"(p_user_id uuid, p_course_key text, p_difficulty text) FROM PUBLIC, anon, authenticated, service_role;
 
+GRANT EXECUTE ON FUNCTION "public"."record_course_difficulty_correct"(p_user_id uuid, p_course_key text, p_difficulty text) TO PUBLIC;
+
 GRANT EXECUTE ON FUNCTION "public"."record_course_difficulty_correct"(p_user_id uuid, p_course_key text, p_difficulty text) TO "anon";
 
 GRANT EXECUTE ON FUNCTION "public"."record_course_difficulty_correct"(p_user_id uuid, p_course_key text, p_difficulty text) TO "authenticated";
@@ -27462,6 +27526,8 @@ GRANT EXECUTE ON FUNCTION "public"."record_difficulty_correct"(p_user_id uuid, p
 
 REVOKE ALL ON FUNCTION "public"."record_duel_response"(p_round_id bigint, p_round_index integer, p_correct boolean) FROM PUBLIC, anon, authenticated, service_role;
 
+GRANT EXECUTE ON FUNCTION "public"."record_duel_response"(p_round_id bigint, p_round_index integer, p_correct boolean) TO PUBLIC;
+
 GRANT EXECUTE ON FUNCTION "public"."record_duel_response"(p_round_id bigint, p_round_index integer, p_correct boolean) TO "anon";
 
 GRANT EXECUTE ON FUNCTION "public"."record_duel_response"(p_round_id bigint, p_round_index integer, p_correct boolean) TO "authenticated";
@@ -27469,6 +27535,8 @@ GRANT EXECUTE ON FUNCTION "public"."record_duel_response"(p_round_id bigint, p_r
 GRANT EXECUTE ON FUNCTION "public"."record_duel_response"(p_round_id bigint, p_round_index integer, p_correct boolean) TO "service_role";
 
 REVOKE ALL ON FUNCTION "public"."record_question_seen"(p_user_id uuid, p_question_id text, p_correct boolean) FROM PUBLIC, anon, authenticated, service_role;
+
+GRANT EXECUTE ON FUNCTION "public"."record_question_seen"(p_user_id uuid, p_question_id text, p_correct boolean) TO PUBLIC;
 
 GRANT EXECUTE ON FUNCTION "public"."record_question_seen"(p_user_id uuid, p_question_id text, p_correct boolean) TO "anon";
 
@@ -27482,6 +27550,8 @@ GRANT EXECUTE ON FUNCTION "public"."refresh_duel_risk"(p_user_id uuid) TO "servi
 
 REVOKE ALL ON FUNCTION "public"."register_session"(p_user_id uuid, p_session_id text, p_device_identifier text) FROM PUBLIC, anon, authenticated, service_role;
 
+GRANT EXECUTE ON FUNCTION "public"."register_session"(p_user_id uuid, p_session_id text, p_device_identifier text) TO PUBLIC;
+
 GRANT EXECUTE ON FUNCTION "public"."register_session"(p_user_id uuid, p_session_id text, p_device_identifier text) TO "anon";
 
 GRANT EXECUTE ON FUNCTION "public"."register_session"(p_user_id uuid, p_session_id text, p_device_identifier text) TO "authenticated";
@@ -27490,6 +27560,8 @@ GRANT EXECUTE ON FUNCTION "public"."register_session"(p_user_id uuid, p_session_
 
 REVOKE ALL ON FUNCTION "public"."register_session"(p_user_id uuid, p_session_id text, p_device_identifier text, p_grace_seconds integer) FROM PUBLIC, anon, authenticated, service_role;
 
+GRANT EXECUTE ON FUNCTION "public"."register_session"(p_user_id uuid, p_session_id text, p_device_identifier text, p_grace_seconds integer) TO PUBLIC;
+
 GRANT EXECUTE ON FUNCTION "public"."register_session"(p_user_id uuid, p_session_id text, p_device_identifier text, p_grace_seconds integer) TO "anon";
 
 GRANT EXECUTE ON FUNCTION "public"."register_session"(p_user_id uuid, p_session_id text, p_device_identifier text, p_grace_seconds integer) TO "authenticated";
@@ -27497,6 +27569,8 @@ GRANT EXECUTE ON FUNCTION "public"."register_session"(p_user_id uuid, p_session_
 GRANT EXECUTE ON FUNCTION "public"."register_session"(p_user_id uuid, p_session_id text, p_device_identifier text, p_grace_seconds integer) TO "service_role";
 
 REVOKE ALL ON FUNCTION "public"."register_session_soft"(p_user_id uuid, p_session_id text, p_device_identifier text) FROM PUBLIC, anon, authenticated, service_role;
+
+GRANT EXECUTE ON FUNCTION "public"."register_session_soft"(p_user_id uuid, p_session_id text, p_device_identifier text) TO PUBLIC;
 
 GRANT EXECUTE ON FUNCTION "public"."register_session_soft"(p_user_id uuid, p_session_id text, p_device_identifier text) TO "anon";
 
@@ -27522,6 +27596,8 @@ GRANT EXECUTE ON FUNCTION "public"."reset_course_quota"(p_user_id uuid) TO "serv
 
 REVOKE ALL ON FUNCTION "public"."respond_duel_challenge"(p_challenge_id bigint, p_accept boolean) FROM PUBLIC, anon, authenticated, service_role;
 
+GRANT EXECUTE ON FUNCTION "public"."respond_duel_challenge"(p_challenge_id bigint, p_accept boolean) TO PUBLIC;
+
 GRANT EXECUTE ON FUNCTION "public"."respond_duel_challenge"(p_challenge_id bigint, p_accept boolean) TO "anon";
 
 GRANT EXECUTE ON FUNCTION "public"."respond_duel_challenge"(p_challenge_id bigint, p_accept boolean) TO "authenticated";
@@ -27535,6 +27611,8 @@ GRANT EXECUTE ON FUNCTION "public"."respond_relationship"(p_rel_id bigint, p_acc
 GRANT EXECUTE ON FUNCTION "public"."respond_relationship"(p_rel_id bigint, p_accept boolean) TO "service_role";
 
 REVOKE ALL ON FUNCTION "public"."revoke_session"(p_user_id uuid, p_session_id text, p_device_identifier text) FROM PUBLIC, anon, authenticated, service_role;
+
+GRANT EXECUTE ON FUNCTION "public"."revoke_session"(p_user_id uuid, p_session_id text, p_device_identifier text) TO PUBLIC;
 
 GRANT EXECUTE ON FUNCTION "public"."revoke_session"(p_user_id uuid, p_session_id text, p_device_identifier text) TO "anon";
 
@@ -27590,6 +27668,8 @@ GRANT EXECUTE ON FUNCTION "public"."scholar_search"(p_query text, p_limit intege
 
 REVOKE ALL ON FUNCTION "public"."send_duel_challenge"(p_target uuid, p_mode text, p_stake integer) FROM PUBLIC, anon, authenticated, service_role;
 
+GRANT EXECUTE ON FUNCTION "public"."send_duel_challenge"(p_target uuid, p_mode text, p_stake integer) TO PUBLIC;
+
 GRANT EXECUTE ON FUNCTION "public"."send_duel_challenge"(p_target uuid, p_mode text, p_stake integer) TO "anon";
 
 GRANT EXECUTE ON FUNCTION "public"."send_duel_challenge"(p_target uuid, p_mode text, p_stake integer) TO "authenticated";
@@ -27602,6 +27682,8 @@ GRANT EXECUTE ON FUNCTION "public"."server_config_get"(p_key text) TO "service_r
 
 REVOKE ALL ON FUNCTION "public"."session_is_active"(p_user_id uuid, p_session_id text) FROM PUBLIC, anon, authenticated, service_role;
 
+GRANT EXECUTE ON FUNCTION "public"."session_is_active"(p_user_id uuid, p_session_id text) TO PUBLIC;
+
 GRANT EXECUTE ON FUNCTION "public"."session_is_active"(p_user_id uuid, p_session_id text) TO "anon";
 
 GRANT EXECUTE ON FUNCTION "public"."session_is_active"(p_user_id uuid, p_session_id text) TO "authenticated";
@@ -27610,6 +27692,8 @@ GRANT EXECUTE ON FUNCTION "public"."session_is_active"(p_user_id uuid, p_session
 
 REVOKE ALL ON FUNCTION "public"."set_community_updated_at"() FROM PUBLIC, anon, authenticated, service_role;
 
+GRANT EXECUTE ON FUNCTION "public"."set_community_updated_at"() TO PUBLIC;
+
 GRANT EXECUTE ON FUNCTION "public"."set_community_updated_at"() TO "anon";
 
 GRANT EXECUTE ON FUNCTION "public"."set_community_updated_at"() TO "authenticated";
@@ -27617,6 +27701,8 @@ GRANT EXECUTE ON FUNCTION "public"."set_community_updated_at"() TO "authenticate
 GRANT EXECUTE ON FUNCTION "public"."set_community_updated_at"() TO "service_role";
 
 REVOKE ALL ON FUNCTION "public"."settle_duel_round"(p_round_id bigint) FROM PUBLIC, anon, authenticated, service_role;
+
+GRANT EXECUTE ON FUNCTION "public"."settle_duel_round"(p_round_id bigint) TO PUBLIC;
 
 GRANT EXECUTE ON FUNCTION "public"."settle_duel_round"(p_round_id bigint) TO "anon";
 
@@ -27726,6 +27812,8 @@ GRANT EXECUTE ON FUNCTION "public"."social_sc_requests_list"(p_limit integer, p_
 
 REVOKE ALL ON FUNCTION "public"."squad_weekly_progress"() FROM PUBLIC, anon, authenticated, service_role;
 
+GRANT EXECUTE ON FUNCTION "public"."squad_weekly_progress"() TO PUBLIC;
+
 GRANT EXECUTE ON FUNCTION "public"."squad_weekly_progress"() TO "anon";
 
 GRANT EXECUTE ON FUNCTION "public"."squad_weekly_progress"() TO "authenticated";
@@ -27746,6 +27834,8 @@ GRANT EXECUTE ON FUNCTION "public"."submit_competitive_answer"(p_match_id uuid, 
 
 REVOKE ALL ON FUNCTION "public"."touch_session"(p_user_id uuid, p_session_id text) FROM PUBLIC, anon, authenticated, service_role;
 
+GRANT EXECUTE ON FUNCTION "public"."touch_session"(p_user_id uuid, p_session_id text) TO PUBLIC;
+
 GRANT EXECUTE ON FUNCTION "public"."touch_session"(p_user_id uuid, p_session_id text) TO "anon";
 
 GRANT EXECUTE ON FUNCTION "public"."touch_session"(p_user_id uuid, p_session_id text) TO "authenticated";
@@ -27753,6 +27843,8 @@ GRANT EXECUTE ON FUNCTION "public"."touch_session"(p_user_id uuid, p_session_id 
 GRANT EXECUTE ON FUNCTION "public"."touch_session"(p_user_id uuid, p_session_id text) TO "service_role";
 
 REVOKE ALL ON FUNCTION "public"."touch_updated_at"() FROM PUBLIC, anon, authenticated, service_role;
+
+GRANT EXECUTE ON FUNCTION "public"."touch_updated_at"() TO PUBLIC;
 
 GRANT EXECUTE ON FUNCTION "public"."touch_updated_at"() TO "anon";
 
