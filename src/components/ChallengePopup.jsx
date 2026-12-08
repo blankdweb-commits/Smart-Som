@@ -49,6 +49,8 @@ const parseDeadline = (expiresAt) => {
 
 const ChallengePopup = ({ invite, windowSeconds = 600, busy, onRespond, onDismiss }) => {
   const navigate = useNavigate();
+  const [switchError, setSwitchError] = useState(null);
+  const [switching, setSwitching] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const panelRef = useRef(null);
   const escRef = useRef(null);
@@ -57,6 +59,7 @@ const ChallengePopup = ({ invite, windowSeconds = 600, busy, onRespond, onDismis
   // there is no drift to correct and nothing to resynchronise on reopen.
   useEffect(() => {
     if (!invite) return undefined;
+    setSwitchError(null);
     setNow(Date.now());
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
@@ -98,6 +101,28 @@ const ChallengePopup = ({ invite, windowSeconds = 600, busy, onRespond, onDismis
   // plain text. An empty/absent name must still read as a sentence, not "null".
   const rawOpponent = typeof invite.name === 'string' ? invite.name.trim() : '';
   const opponentName = rawOpponent ? rawOpponent.slice(0, 40) : 'A scholar';
+
+  // F5: Switch course declines FIRST through the same respond path as the
+  // Decline button, and only then closes and opens the picker. If the decline
+  // fails, show the error and stay. It never auto-sends an invite.
+  const onSwitchCourse = async () => {
+    if (working || switching) return;
+    setSwitchError(null);
+    setSwitching(true);
+    try {
+      const res = await onRespond?.(invite, false);
+      if (!res?.ok) {
+        setSwitchError(res?.error ? `Could not decline that challenge (${res.error}).` : 'Could not decline that challenge right now.');
+        return;
+      }
+      onDismiss?.(invite.inviteId);
+      navigate('/rumble');
+    } catch {
+      setSwitchError('Could not decline that challenge right now.');
+    } finally {
+      setSwitching(false);
+    }
+  };
 
   return (
     <div className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-0 sm:p-4">
@@ -170,11 +195,17 @@ const ChallengePopup = ({ invite, windowSeconds = 600, busy, onRespond, onDismis
 
         <button
           type="button"
-          onClick={() => { onDismiss?.(invite.inviteId); navigate('/rumble'); }}
-          className="mt-4 w-full min-h-[44px] rounded-xl border border-white/15 text-slate-300 font-black text-[11px] uppercase tracking-widest hover:bg-white/5 transition"
+          onClick={onSwitchCourse}
+          disabled={working || switching}
+          className="mt-4 w-full min-h-[44px] rounded-xl border border-white/15 text-slate-300 font-black text-[11px] uppercase tracking-widest hover:bg-white/5 transition disabled:opacity-40"
         >
-          Switch course
+          {switching ? 'Declining…' : 'Switch course'}
         </button>
+        {switchError && (
+          <p className="mt-2 text-[11px] font-black text-red-400 text-center" role="alert">
+            {switchError}
+          </p>
+        )}
 
         <div className="mt-5 flex gap-2.5">
           <button

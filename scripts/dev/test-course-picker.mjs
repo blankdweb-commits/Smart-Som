@@ -89,6 +89,25 @@ const enqueueArgs = buildEnqueueArgs({ stake: 2 }, pickedDefault, true);
 const inviteArgs = buildInviteArgs({ userId: "00000000-0000-0000-0000-000000000001", stake: 2 }, pickedDefault, true);
 check("enqueue/invite p_course accepted too", acceptedKeys.has(String(enqueueArgs.p_course).toLowerCase()) && acceptedKeys.has(String(inviteArgs.p_course).toLowerCase()));
 
+// AG2: rematch/requeue send the label derived from the server course subject
+// through SUBJECT_TO_PICKER (ArenaResultHost). For every ready course that
+// derived value must be a label the v120 lookup accepts, never the raw
+// subject string (subjects do not round-trip through the label lookup).
+const hostText = read("src/components/arena/ArenaResultHost.jsx");
+const hostBlock = hostText.match(/SUBJECT_TO_PICKER\s*=\s*\{([\s\S]*?)\};/);
+const subjectToLabel = {};
+if (hostBlock) for (const m of hostBlock[1].matchAll(/"([^"]+)"\s*:\s*"([^"]+)"/g)) subjectToLabel[m[1]] = m[2];
+check(Object.keys(subjectToLabel).length === 5, "SUBJECT_TO_PICKER parsed (5 entries)", Object.keys(subjectToLabel).join(","));
+const manifest = JSON.parse(read("scripts/dev/1v1-bank-manifest.json"));
+for (const c of manifest.courses || []) {
+  if (c.status !== "ready") continue;
+  const derived = subjectToLabel[c.subject];
+  check("rematch label derived for ready subject: " + c.subject, typeof derived === "string" && derived.length > 0);
+  check("derived value is a label, not the raw subject: " + c.subject, derived !== c.subject);
+  check("derived label accepted by v120 lookup: " + c.subject + " -> " + derived, acceptedKeys.has(String(derived).trim().toLowerCase()));
+  check("derived label equals manifest label: " + c.subject, derived === c.label);
+}
+
 const total = pass + failures.length;
 if (failures.length) {
   console.error(pass + " passed, " + failures.length + " failed, " + total + " total");
