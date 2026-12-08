@@ -83,7 +83,7 @@ begin
 end;
 $function$;
 ALTER FUNCTION public._arena_board(integer) OWNER TO postgres;
-REVOKE ALL ON FUNCTION public._arena_board(integer) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public._arena_board(integer) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public._arena_board(integer) TO service_role;
 
 CREATE OR REPLACE FUNCTION public._cm_serve_questions(p_ids jsonb)
@@ -134,7 +134,7 @@ begin
 end;
 $function$;
 ALTER FUNCTION public._cm_serve_questions(jsonb) OWNER TO postgres;
-REVOKE ALL ON FUNCTION public._cm_serve_questions(jsonb) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public._cm_serve_questions(jsonb) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public._cm_serve_questions(jsonb) TO service_role;
 
 CREATE OR REPLACE FUNCTION public.arena_state(p_match_id uuid)
@@ -260,7 +260,7 @@ begin
 end;
 $function$;
 ALTER FUNCTION public.arena_state(uuid) OWNER TO postgres;
-REVOKE ALL ON FUNCTION public.arena_state(uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.arena_state(uuid) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.arena_state(uuid) TO authenticated, service_role;
 
 CREATE OR REPLACE FUNCTION public._arena_create_match_core(p_mode text DEFAULT 'duel'::text, p_stake integer DEFAULT 0, p_opponent_id uuid DEFAULT NULL::uuid, p_bot text DEFAULT NULL::text, p_practice boolean DEFAULT false)
@@ -475,7 +475,7 @@ begin
 end;
 $function$;
 ALTER FUNCTION public._arena_create_match_core(text, integer, uuid, text, boolean) OWNER TO postgres;
-REVOKE ALL ON FUNCTION public._arena_create_match_core(text, integer, uuid, text, boolean) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public._arena_create_match_core(text, integer, uuid, text, boolean) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public._arena_create_match_core(text, integer, uuid, text, boolean) TO service_role;
 
 CREATE OR REPLACE FUNCTION public.arena_create_match(p_mode text DEFAULT 'duel'::text, p_stake integer DEFAULT 0, p_opponent_id uuid DEFAULT NULL::uuid, p_bot text DEFAULT NULL::text, p_practice boolean DEFAULT false)
@@ -517,7 +517,7 @@ begin
 end;
 $function$;
 ALTER FUNCTION public.arena_create_match(text, integer, uuid, text, boolean) OWNER TO postgres;
-REVOKE ALL ON FUNCTION public.arena_create_match(text, integer, uuid, text, boolean) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.arena_create_match(text, integer, uuid, text, boolean) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.arena_create_match(text, integer, uuid, text, boolean) TO authenticated, service_role;
 
 CREATE OR REPLACE FUNCTION public.arena_enqueue(p_mode text DEFAULT 'duel'::text, p_stake integer DEFAULT 0, p_format text DEFAULT 'blitz'::text)
@@ -616,7 +616,7 @@ begin
 end;
 $function$;
 ALTER FUNCTION public.arena_enqueue(text, integer, text) OWNER TO postgres;
-REVOKE ALL ON FUNCTION public.arena_enqueue(text, integer, text) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.arena_enqueue(text, integer, text) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.arena_enqueue(text, integer, text) TO service_role, authenticated;
 
 CREATE OR REPLACE FUNCTION public.arena_invite(p_to_user uuid, p_stake integer DEFAULT 2)
@@ -713,7 +713,7 @@ begin
 end;
 $function$;
 ALTER FUNCTION public.arena_invite(uuid, integer) OWNER TO postgres;
-REVOKE ALL ON FUNCTION public.arena_invite(uuid, integer) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.arena_invite(uuid, integer) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.arena_invite(uuid, integer) TO service_role, authenticated;
 
 CREATE OR REPLACE FUNCTION public.arena_invite_respond(p_invite_id bigint, p_accept boolean DEFAULT true)
@@ -794,7 +794,7 @@ begin
 end;
 $function$;
 ALTER FUNCTION public.arena_invite_respond(bigint, boolean) OWNER TO postgres;
-REVOKE ALL ON FUNCTION public.arena_invite_respond(bigint, boolean) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.arena_invite_respond(bigint, boolean) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.arena_invite_respond(bigint, boolean) TO authenticated, service_role;
 
 CREATE OR REPLACE FUNCTION public.arena_invites_list()
@@ -900,7 +900,7 @@ begin
 end;
 $function$;
 ALTER FUNCTION public.arena_invites_list() OWNER TO postgres;
-REVOKE ALL ON FUNCTION public.arena_invites_list() FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.arena_invites_list() FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.arena_invites_list() TO authenticated, service_role;
 
 CREATE OR REPLACE FUNCTION public.arena_answer(p_match_id uuid, p_question_index integer, p_selected text DEFAULT NULL::text, p_double boolean DEFAULT false, p_skipped boolean DEFAULT false)
@@ -1017,7 +1017,7 @@ begin
 end;
 $function$;
 ALTER FUNCTION public.arena_answer(uuid, integer, text, boolean, boolean) OWNER TO postgres;
-REVOKE ALL ON FUNCTION public.arena_answer(uuid, integer, text, boolean, boolean) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.arena_answer(uuid, integer, text, boolean, boolean) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.arena_answer(uuid, integer, text, boolean, boolean) TO authenticated, service_role;
 
 CREATE OR REPLACE FUNCTION public._arena_bot_turn(p_match_id uuid, p_index integer)
@@ -1126,7 +1126,7 @@ begin
 end;
 $function$;
 ALTER FUNCTION public._arena_bot_turn(uuid, integer) OWNER TO postgres;
-REVOKE ALL ON FUNCTION public._arena_bot_turn(uuid, integer) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public._arena_bot_turn(uuid, integer) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public._arena_bot_turn(uuid, integer) TO service_role;
 
 COMMIT;

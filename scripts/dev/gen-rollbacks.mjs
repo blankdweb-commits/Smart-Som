@@ -77,7 +77,10 @@ function invGrants(name) {
     .filter((r) => r && r !== e.owner);
   const lines = [];
   lines.push('ALTER FUNCTION public.' + sig + ' OWNER TO ' + (e.owner || 'postgres') + ';');
-  lines.push('REVOKE ALL ON FUNCTION public.' + sig + ' FROM PUBLIC, anon;');
+  // Revoke from every grantee first (AG1 cycle 2 fix): TEST/LIVE default
+  // privileges auto-grant authenticated+service_role on CREATE, so revoking
+  // only PUBLIC/anon left an extra authenticated EXECUTE entry vs inventory.
+  lines.push('REVOKE ALL ON FUNCTION public.' + sig + ' FROM PUBLIC, anon, authenticated, service_role;');
   if (roles.length) lines.push('GRANT EXECUTE ON FUNCTION public.' + sig + ' TO ' + roles.join(', ') + ';');
   return { sig, lines };
 }

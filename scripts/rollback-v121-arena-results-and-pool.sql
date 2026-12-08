@@ -130,7 +130,7 @@ begin
 end;
 $function$;
 ALTER FUNCTION public._arena_review(uuid, uuid) OWNER TO postgres;
-REVOKE ALL ON FUNCTION public._arena_review(uuid, uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public._arena_review(uuid, uuid) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public._arena_review(uuid, uuid) TO service_role;
 
 CREATE OR REPLACE FUNCTION public._arena_create_match_core(
@@ -561,7 +561,7 @@ begin
 end;
 $function$;
 ALTER FUNCTION public._arena_resolve(uuid, text, uuid, uuid, boolean) OWNER TO postgres;
-REVOKE ALL ON FUNCTION public._arena_resolve(uuid, text, uuid, uuid, boolean) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public._arena_resolve(uuid, text, uuid, uuid, boolean) FROM PUBLIC, anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public._arena_resolve(uuid, text, uuid, uuid, boolean) TO service_role;
 
 CREATE OR REPLACE FUNCTION public.arena_state(p_match_id uuid)
