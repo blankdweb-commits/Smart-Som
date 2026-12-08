@@ -15,6 +15,7 @@ import ArenaResultHost from "../components/arena/ArenaResultHost";
 import ArenaLanding from "../components/arena/ArenaLanding";
 import { BLOCKED_COPY } from "../data/challengeCopy";
 import { COURSES, COURSE_KEY } from "../data/courses";
+import { courseOptions, defaultCourse, guardPickedCourse, preselectCourse } from "../lib/courseOptions";
 const USE_NEW_RESULT = true;
 const USE_ARENA_LANDING = true;
 const DevResultPreview = import.meta.env.DEV ? React.lazy(() => import("../components/arena/DevResultPreview.jsx")) : null;
@@ -197,14 +198,23 @@ const RumbleMain = () => {
 
   // ---- shell --------------------------------------------------------------
   const [phase, setPhase] = useState('hub');
+  const pickerOptions = useMemo(() => courseOptions(), []);
+  const [courseNote, setCourseNote] = useState(null);
   const [selectedCourse, setSelectedCourse] = useState(() => {
     // A persisted course from an older build (or a cleared/edited key) must not
     // leave the picker with no chip selected and an unusable course on Enter.
+    // Stored coming-soon/junk values fall back to the first selectable course.
     try {
       const saved = localStorage.getItem(COURSE_KEY);
-      return COURSES.includes(saved) ? saved : COURSES[0];
-    } catch { return COURSES[0]; }
+      return defaultCourse(courseOptions(), saved);
+    } catch { return defaultCourse(courseOptions(), null); }
   });
+  // Every flow reads the picked course at call time through this ref, never a
+  // stale closure captured when a callback/effect was created.
+  const selectedCourseRef = useRef(selectedCourse);
+  useEffect(() => { selectedCourseRef.current = selectedCourse; }, [selectedCourse]);
+  const pickCourse = useCallback(() => selectedCourseRef.current, []);
+  const pickCourseGuard = useCallback(() => guardPickedCourse(pickerOptions, selectedCourseRef.current), [pickerOptions]);
   const phaseRef = useRef('hub');
   const [meId, setMeId] = useState(null);
   const [duelHistory, setDuelHistory] = useState([]);
@@ -422,7 +432,7 @@ const RumbleMain = () => {
       stake: numOr(created.stake, ARENA_STAKE),
       practice: !!created.practice,
       escrowed: created.escrowed ?? 0,
-      course: created.course || selectedCourse,
+      course: created.course || pickCourse(),
     });
     setBlitzQuestions(questions);
     setBlitzIndex(0);
@@ -493,8 +503,13 @@ const RumbleMain = () => {
     // picker state so a later rematch/requeue does not silently revert to a
     // course the player was merely browsing before the invite arrived.
     if (st.course && COURSES.includes(st.course)) {
-      setSelectedCourse(st.course);
-      try { localStorage.setItem(COURSE_KEY, st.course); } catch { /* ignore */ }
+      const pre = preselectCourse(pickerOptions, st.course);
+      if (pre.label) setSelectedCourse(pre.label);
+      if (pre.note) setCourseNote(pre.note);
+      else if (pre.label === st.course) {
+        setCourseNote(null);
+        try { localStorage.setItem(COURSE_KEY, st.course); } catch { /* ignore */ }
+      }
     }
     const questions = st.questions || [];
     setBlitzMatch((m) => ({
@@ -588,7 +603,7 @@ const RumbleMain = () => {
   }, []);
 
   // ---- entry points -------------------------------------------------------
-  const enterArena = useCallback(() => { ensureAudioRef?.current?.(); try { localStorage.setItem(COURSE_KEY, selectedCourse); } catch { /* ignore */ } goPhase('scholars', 'enter-arena'); }, [goPhase, selectedCourse]);
+  const enterArena = useCallback(() => { const blockedMsg = pickCourseGuard(); if (blockedMsg) { setCourseNote(blockedMsg); return; } setCourseNote(null); ensureAudioRef?.current?.(); try { localStorage.setItem(COURSE_KEY, pickCourse()); } catch { /* ignore */ } goPhase('scholars', 'enter-arena'); }, [goPhase, pickCourse, pickCourseGuard]);
 
   // ONE failure path for every arena entry point. `arenaRpc` returns null when
   // the RPC itself fails (a missing/renamed signature surfaces as PGRST202) and
@@ -610,10 +625,14 @@ const RumbleMain = () => {
       navigate('/login', { state: { from: '/rumble' } });
       return;
     }
-    const courseToUse = courseOverride && COURSES.includes(courseOverride) ? courseOverride : selectedCourse;
-    if (courseOverride && COURSES.includes(courseOverride)) {
-      setSelectedCourse(courseOverride);
-      try { localStorage.setItem(COURSE_KEY, courseOverride); } catch { /* ignore */ }
+    const overrideCourse = courseOverride && COURSES.includes(courseOverride) ? courseOverride : null;
+    const courseToUse = overrideCourse || pickCourse();
+    const guardMsg = guardPickedCourse(pickerOptions, courseToUse);
+    if (guardMsg) { setCourseNote(guardMsg); return; }
+    setCourseNote(null);
+    if (overrideCourse) {
+      setSelectedCourse(overrideCourse);
+      try { localStorage.setItem(COURSE_KEY, overrideCourse); } catch { /* ignore */ }
     }
     try { ensureAudioRef.current?.(); } catch { /* ignore */ }
     setPhaseError(null);
@@ -624,7 +643,7 @@ const RumbleMain = () => {
     if (res?.matchId) { await adoptArena(res, botName); return; }
     if (res?.error === 'ALREADY_IN_MATCH' && res.matchId) { await resumeArena(res.matchId); return; }
     arenaFailure('practice', res, 'bots');
-  }, [arenaCreateMatch, adoptArena, resumeArena, goPhase, arenaFailure, selectedCourse, loadingAuth, session, navigate]);
+  }, [arenaCreateMatch, adoptArena, resumeArena, goPhase, arenaFailure, pickCourse, pickerOptions, loadingAuth, session, navigate]);
 
   // Cancel is the ONLY exit while a stake is held. It ALWAYS leaves the
   // matchmaking queue first: the queued path used to call resetToBetting,
@@ -663,6 +682,8 @@ const RumbleMain = () => {
   // Sending an invite moves NO coins. That is the whole point of the flow: the
   // stake is held only when the other player accepts.
   const inviteScholar = useCallback(async (scholar) => {
+    const guardMsg = pickCourseGuard();
+    if (guardMsg) { setCourseNote(guardMsg); return; }
     if (ARENA_MIN_SC > smartCoins) {
       setPhaseError('INSUFFICIENT_SC');
       return;
@@ -670,14 +691,14 @@ const RumbleMain = () => {
     setPhaseError(null);
     setInviteBusy(scholar.userId);
     try {
-      const res = await arenaInvite({ userId: scholar.userId, stake: ARENA_STAKE, course: selectedCourse });
+      const res = await arenaInvite({ userId: scholar.userId, stake: ARENA_STAKE, course: pickCourse() });
       if (res?.ok) { await refreshInvites(); return; }
       if (res?.error === 'ALREADY_IN_MATCH' && res.matchId) { await resumeArena(res.matchId); return; }
       arenaFailure('invite', res, null);
     } finally {
       setInviteBusy(null);
     }
-  }, [smartCoins, arenaInvite, refreshInvites, arenaFailure, resumeArena, selectedCourse]);
+  }, [smartCoins, arenaInvite, refreshInvites, arenaFailure, resumeArena, pickCourse, pickCourseGuard]);
 
   const answerInvite = useCallback(async (invite, accept) => {
     setPhaseError(null);
@@ -750,9 +771,13 @@ const RumbleMain = () => {
   useEffect(() => {
     if (phase !== 'blitz-waiting' || !meId) return;
     let stopped = false;
+    let pumpBusy = false;
+    let pumpDone = false;
 
     const pump = async () => {
-      if (stopped) return;
+      if (stopped || pumpBusy || pumpDone) return;
+      pumpBusy = true;
+      try {
 
       if (matchIdRef.current) {
         const st = await pollArena();
@@ -765,22 +790,25 @@ const RumbleMain = () => {
         return;
       }
 
-      const res = await arenaEnqueue({ stake: ARENA_STAKE, course: selectedCourse });
+      const guardMsg = pickCourseGuard();
+      if (guardMsg) { pumpDone = true; setCourseNote(guardMsg); arenaFailure('enqueue', { error: 'NO_COURSE_PICKED' }, 'picker'); return; }
+      const res = await arenaEnqueue({ stake: ARENA_STAKE, course: pickCourse() });
       if (stopped) return;
       if (res?.matchId) { await adoptArena(res); return; }
-      if (res?.error === 'ALREADY_IN_MATCH' && res.matchId) { await resumeArena(res.matchId); return; }
+      if (res?.error === 'ALREADY_IN_MATCH' && res.matchId) { pumpDone = true; await resumeArena(res.matchId); return; }
       // A refused enqueue must NOT be retried forever: report it and get the
       // player (and their stake) back to a real screen.
       if (res && res.ok === false) { arenaFailure('enqueue', res, 'scholars'); return; }
       // Still queued - keep the slot warm.
       const r = await arenaRoster({ stake: ARENA_STAKE });
       if (!stopped) setRoster(r);
+      } finally { pumpBusy = false; }
     };
 
     pump();
     const iv = setInterval(pump, ARENA_POLL_MS);
     return () => { stopped = true; clearInterval(iv); };
-  }, [phase, meId, pollArena, arenaEnqueue, arenaRoster, adoptArena, resumeArena, arenaSettle, goPhase, arenaFailure]);
+  }, [phase, meId, pollArena, arenaEnqueue, arenaRoster, adoptArena, resumeArena, arenaSettle, goPhase, arenaFailure, pickCourse, pickCourseGuard]);
 
   // Nobody-pairing watchdog. A queued player whose stake is escrowed must not
   // sit on "Waiting for an opponent..." indefinitely: after the window we leave
@@ -1335,6 +1363,12 @@ const RumbleMain = () => {
   // ---- derived ------------------------------------------------------------
   const myName = (userProfile?.identityName || 'YOU').toUpperCase();
   const oppName = blitzMatch?.practice ? `${opponent} · TUTOR` : String(opponent || 'THE HOUSE').toUpperCase();
+  const pickerLocked = Boolean(inviteBusy) || phase === 'blitz-waiting' || phase === 'blitz-countdown' || phase === 'blitz-play' || Boolean(finding);
+  const courseChip = (
+    <span className="inline-flex items-center rounded-full border border-cyan-300/40 bg-cyan-300/10 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-widest text-cyan-200">
+      {selectedCourse || 'No course picked'}
+    </span>
+  );
   const courseName = blitzMatch?.course ? `${String(blitzMatch.course).toUpperCase()} · ` : '';
   const boardSize = Number(blitzMatch?.questionCount) || 0;
 
@@ -1642,26 +1676,43 @@ const RumbleMain = () => {
                     </div>
                   )}
                   <p className="text-center text-[12px] font-medium" style={{ color: 'rgba(255,255,255,.65)' }}>Pick the course for this duel. Questions come only from it.</p>
+                  {!pickerOptions.some((o) => o.selectable) ? (
+                    <p className="text-center text-sm font-black text-amber-300">No courses available yet</p>
+                  ) : (
                   <div className="flex flex-col" style={{ gap: '8px' }} role="radiogroup" aria-label="Course">
-                    {COURSES.map((c) => {
-                      const sel = selectedCourse === c;
+                    {pickerOptions.map((opt) => {
+                      const sel = selectedCourse === opt.label;
                       return (
-                        <button key={c} type="button" role="radio" aria-checked={sel}
-                          onClick={() => { setSelectedCourse(c); try { localStorage.setItem(COURSE_KEY, c); } catch { /* ignore */ } }}
+                        <button key={opt.label} type="button" role="radio" aria-checked={sel} aria-disabled={!opt.selectable || pickerLocked}
+                          onClick={() => {
+                            if (pickerLocked) return;
+                            if (!opt.selectable) { setCourseNote(`${opt.label} questions are being prepared.`); return; }
+                            setCourseNote(null);
+                            setSelectedCourse(opt.label);
+                            try { localStorage.setItem(COURSE_KEY, opt.label); } catch { /* ignore */ }
+                          }}
                           className="w-full flex items-center justify-between rounded-xl border text-left"
-                          style={{ minHeight: '48px', fontSize: '14px', padding: '0 14px', border: sel ? '1px solid #4fd8e8' : '1px solid rgba(255,255,255,.15)', background: sel ? 'rgba(79,216,232,.14)' : 'rgba(255,255,255,.05)', touchAction: 'manipulation', userSelect: 'none' }}>
-                          <span>{c}</span>
+                          style={{ minHeight: '48px', fontSize: '14px', padding: '0 14px', border: sel ? '1px solid #4fd8e8' : '1px solid rgba(255,255,255,.15)', background: sel ? 'rgba(79,216,232,.14)' : 'rgba(255,255,255,.05)', touchAction: 'manipulation', userSelect: 'none', opacity: opt.selectable ? undefined : 0.6 }}>
+                          <span className="flex items-center gap-2">
+                            <span>{opt.label}</span>
+                            {!opt.selectable && <span className="rounded-full bg-amber-400/20 px-2 py-0.5 text-[9px] font-black uppercase tracking-widest text-amber-300">Coming soon</span>}
+                          </span>
                           {sel && <span aria-hidden="true">✓</span>}
                         </button>
                       );
                     })}
                   </div>
+                  )}
+                  {courseNote && (
+                    <p className="text-center text-[11px] font-bold text-amber-300">{courseNote}</p>
+                  )}
+                  <div className="flex justify-center">{courseChip}</div>
                   <button type="button" onClick={openPaceSheet}
                     className="w-full flex items-center justify-between rounded-xl border border-white/10 bg-white/5"
                     style={{ height: '46px', padding: '0 14px', fontSize: '14px', touchAction: 'manipulation', userSelect: 'none' }}>
                     <span>Flow State · {preferredPace}s</span><span aria-hidden="true">›</span>
                   </button>
-                  <button onClick={() => requireAuth(enterArena)} disabled={!canAffordStake}
+                  <button onClick={() => requireAuth(enterArena)} disabled={!canAffordStake || !selectedCourse}
                     className="w-full py-7 rounded-[2rem] bg-gradient-to-r from-indigo-600 to-purple-600 font-black uppercase tracking-[0.25em] text-sm shadow-2xl shadow-indigo-500/30 active:scale-[0.98] transition-all disabled:opacity-30 disabled:pointer-events-none flex flex-col items-center gap-2"
                   >
                     <span className="flex items-center gap-3"><Zap size={18} fill="currentColor" /> Enter arena · {selectedCourse}</span>
@@ -1691,6 +1742,8 @@ const RumbleMain = () => {
               )}
                 <h2 className="text-2xl font-black uppercase tracking-tight">Practise vs a bot</h2>
                 <p className="text-slate-400 font-medium mt-1 text-sm">Same 40-question board, same clock, same scoring. No coins.</p>
+                <div className="mt-2">{courseChip}</div>
+                {courseNote && (<p className="mt-1 text-[11px] font-bold text-amber-300">{courseNote}</p>)}
               </div>
               <div className="space-y-3">
                 {BOT_OPPONENTS.map((b) => (
@@ -1731,6 +1784,8 @@ const RumbleMain = () => {
                   <p className="text-slate-400 font-medium mt-1 text-sm">
                     <span className="text-emerald-300 font-black tabular-nums">{roster.online}</span> online
                   </p>
+                  <div className="mt-1.5">{courseChip}</div>
+                  {courseNote && (<p className="mt-1 text-[11px] font-bold text-amber-300">{courseNote}</p>)}
                 </div>
                 <span className="rounded-full bg-amber-500/10 border border-amber-500/25 px-3 py-1.5 text-[10px] font-black uppercase tracking-widest text-amber-300 whitespace-nowrap">
                   {ARENA_STAKE} SC per match

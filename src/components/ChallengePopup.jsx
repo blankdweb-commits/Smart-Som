@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Swords, Clock, Loader2, X } from 'lucide-react';
+import { COMING_SOON_LABELS } from '../lib/courseOptions.js';
 
 /**
  * ChallengePopup — the incoming-duel dialog.
@@ -46,6 +48,7 @@ const parseDeadline = (expiresAt) => {
 };
 
 const ChallengePopup = ({ invite, windowSeconds = 600, busy, onRespond, onDismiss }) => {
+  const navigate = useNavigate();
   const [now, setNow] = useState(() => Date.now());
   const panelRef = useRef(null);
   const escRef = useRef(null);
@@ -138,6 +141,9 @@ const ChallengePopup = ({ invite, windowSeconds = 600, busy, onRespond, onDismis
               <span className="text-cyan-300 text-xs">{invite.course}</span>
             </div>
           )}
+          {invite.course && COMING_SOON_LABELS.includes(invite.course) && (
+            <p className="mb-2 text-[11px] font-bold text-amber-300">That course is not available yet.</p>
+          )}
           <div className="flex items-center justify-between text-[11px] font-black uppercase tracking-widest text-slate-400">
             <span>Stake per player</span>
             <span className="text-amber-300 text-sm">{invite.stake} SC</span>
@@ -161,6 +167,14 @@ const ChallengePopup = ({ invite, windowSeconds = 600, busy, onRespond, onDismis
             This challenge has expired. Declining clears it.
           </p>
         )}
+
+        <button
+          type="button"
+          onClick={() => { onDismiss?.(invite.inviteId); navigate('/rumble'); }}
+          className="mt-4 w-full min-h-[44px] rounded-xl border border-white/15 text-slate-300 font-black text-[11px] uppercase tracking-widest hover:bg-white/5 transition"
+        >
+          Switch course
+        </button>
 
         <div className="mt-5 flex gap-2.5">
           <button

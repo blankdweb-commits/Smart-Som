@@ -70,5 +70,25 @@ check(sameMap(manifestMap, v120Map), 'manifest == v120', JSON.stringify([manifes
 const ordered = (map) => PICKER_ORDER.every((l) => typeof map[l] === 'string' && map[l].length > 0);
 check(ordered(hostMap) && ordered(manifestMap) && ordered(v120Map), 'all five picker labels present in every source', '');
 
+// 5. AF2 manifest lock: COMING_SOON_LABELS (src/lib/courseOptions.js) must
+// equal the manifest "pending" labels, and COURSE_SUBJECTS (courses.js) must
+// equal the manifest label->subject map. Flipping a manifest status without
+// flipping the client constant fails here.
+const courseOptionsText = read('src/lib/courseOptions.js');
+const soonMatch = courseOptionsText.match(/COMING_SOON_LABELS\s*=\s*\[([^\]]+)\]/);
+const soonLabels = soonMatch ? [...soonMatch[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]) : [];
+const manifestPending = [];
+try {
+  const manifest = JSON.parse(read(manifestRel));
+  for (const c of manifest.courses || []) if (c.status === 'pending') manifestPending.push(c.label);
+} catch { /* already reported above */ }
+check(JSON.stringify([...soonLabels].sort()) === JSON.stringify([...manifestPending].sort()) && soonLabels.length > 0,
+  'COMING_SOON_LABELS == manifest pending labels', soonLabels.join(',') + ' vs ' + manifestPending.join(','));
+
+const subjectsBlock = coursesText.match(/COURSE_SUBJECTS\s*=\s*\{([\s\S]*?)\};/);
+const coursesSubjectsMap = {};
+if (subjectsBlock) for (const m of subjectsBlock[1].matchAll(/"([^"]+)"\s*:\s*"([^"]+)"/g)) coursesSubjectsMap[m[1]] = m[2];
+check(sameMap(coursesSubjectsMap, manifestMap), 'courses.js COURSE_SUBJECTS == manifest', JSON.stringify([coursesSubjectsMap, manifestMap]));
+
 console.log(failures === 0 ? 'test-course-subjects: ALL PASS' : 'test-course-subjects: ' + failures + ' FAILURE(S)');
 process.exit(failures === 0 ? 0 : 1);
