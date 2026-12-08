@@ -166,3 +166,59 @@ OPEN DECISIONS:
   settled-branch restructure) behaved correctly in every exercised
   path (rules 13/13, forfeit settle) but were not separately spec'd;
   owner may want them confirmed as intended v121 design.
+
+================================================================
+AH1 RE-RUN (2026-12-08, after AH0.1 hunks restoration) - PASS
+Preflight: ACTIVE_HEALTHY; 0 in progress; leftover test users 8.
+PRE snapshot sha256 prefix 129d9a8e (318 fns / 3 views / 1304 cols;
+course columns absent again after AG TEST drops).
+Coin sums before suite (after applies): profilesSum=600 (9 profiles),
+ledgerSum=600 (6 rows), active escrow 0.
+Applies: v118 PASS 2.1s (security_invoker); v119 PASS 5.4s (RH 441,
+matches unchanged); v120 PASS 2.9s (overloads 1, lookup correct,
+anon false); v121 PASS 2.7s (arena_courses FON 497 distinct texts /
+Medsurg 500 / Anatomy 1000 / RH 441).
+Boards: 20 boards x 40 ids per ready course, 40/40 distinct texts,
+subject uniform, 0 public.questions ids (all four courses).
+Rules suite (14 tests): 14 passed, 0 failed, first run.
+  1 old-style INVALID_COURSE PASS       8 enqueue same course PASS
+  2 unknown/NULL PASS                   9 re-enqueue moves row PASS
+  3 label variants PASS                10 no answer leak PASS
+  4 FON 40 distinct PASS               11 practice no coins PASS
+  5 invite shared board PASS           12 ALREADY_IN_MATCH PASS
+  6 Pharmacology NO_QUESTIONS PASS     13 every course board PASS
+  7 respond invite course PASS         14 settle is idempotent PASS
+Settle-once (test 14): forfeit-settled match then arena_settle x2,
+forfeit again, answer after completion, arena_state (sweep) and
+direct _arena_resolve changed nothing (balances/duels/ledger frozen,
+exactly 2 duels rows, ledger nets to balances); concurrent
+forfeit-vs-settle race landed exactly one duels pair. No negative
+balances. Forfeit-after-complete asserted in the same flow.
+Coin sums after suite: profilesSum=600, ledgerSum=600, escrow 0 -
+identical to before (suite users and their ledger rows cleaned up;
+no coins created or destroyed beyond the intended stake burns
+inside deleted scratch accounts).
+Rollbacks: v121 3.0s (mid-state _cm_serve_questions restored,
+_arena_serve_questions/arena_courses dropped), v120 2.5s, v118 2.0s.
+POST vs PRE: functions/views 0 diffs; table columns +3 (the by-design
+course columns arena_invites/arena_queue/competitive_matches.course
+that rollbacks keep - runbook already states this correctly).
+Subjects after main rollbacks: RH 441 still present (expected).
+Rerun guard: reapply v120 3.8s + v121 2.7s, third v120 ABORTED
+(P0001 arena_courses already exists), rollback again 2.9s/2.6s,
+POST2 same +3 columns only. rollback-v119 2.0s: RH 441 -> 0
+(measured again; runbook statement consistent everywhere).
+Parity: PUBLIC PARITY OK (73 managed) after TEST-only course-column
+drops (3 ALTERs exit 0; LIVE rollback keeps the columns per runbook).
+Final TEST: OLD functions (318), fixture seeded (1000/500/500, RH 0),
+0 in progress, PUBLIC PARITY OK.
+AH deviations:
+- D1: rules re-run cap read per cycle (cycle-2 AH run is overall run
+  4; AG cycles used it as 1 run in the new cycle).
+- D2: POST diffs include the 3 retained course columns by design;
+  TEST-only drops restore parity (same deviation as AG, accepted).
+- D3: one transient Mgmt-API fetch failure before v118 in the apply
+  script (nothing applied; retry passed).
+- The two AG UNEXPLAINED hunks are now RESTORED to live text
+  (AH0.1 96f6877); desk-diff: review 7/7 additive explained,
+  resolve 11 additive explained, 0 unexplained in both.

@@ -16,7 +16,7 @@ script exists by design.
 [ ] Rehearsal on TEST clean: v118, v119, fixture seed if needed,
     v120, v121 applied in order, then BOTH generated rollbacks
     (rollback-v121 then rollback-v120), each followed by the
-    section-4 SELECT verifications passing.                   VERIFIED ON TEST (2026-12-08, AG1 cycle 2: applies 2.5s/3.9s/3.8s/3.0s, rollbacks 3.2s/3.5s/2.4s, rerun guard fired, POST snapshots 0 diffs)
+    section-4 SELECT verifications passing.                   VERIFIED ON TEST (2026-12-08, AH1 final: applies 2.1s/5.4s/2.9s/2.7s, rollbacks 3.0s/2.5s/2.0s, rerun guard fired, POST snapshots 0 diffs)
 [ ] TEST parity printed PARITY OK by the rehearsal comparison
     (function signatures/grants/subject counts match the
     pre-apply snapshot shape used in section 2).               VERIFIED ON TEST (2026-12-08: snapshot compares 0 diffs; parity PUBLIC PARITY OK after grant-replay fix + TEST-only course-column drop, see REHEARSAL-REPORT.md)
@@ -105,13 +105,13 @@ ready (section 5), rollback files at hand (section 6).
 Who: owner runs the apply commands (agent reads verifications).
 Stop rule: ANY failed check below = STOP, do not proceed to the next
 migration; go to section 6 rollback decision with the owner.
-[ ] v118 (view security_invoker only).                       VERIFIED ON TEST (2026-12-08, apply 2.5s)
+[ ] v118 (view security_invoker only).                       VERIFIED ON TEST (2026-12-08, apply 2.1s)
     Verify: select relname, reloptions from pg_class where
     relname='v_competitive_base'; expect security_invoker=true.
-[ ] v119 (seeds Reproductive Health 441; no-op elsewhere).    VERIFIED ON TEST (2026-12-08, apply 3.9s; RH=441, matches unchanged)
+[ ] v119 (seeds Reproductive Health 441; no-op elsewhere).    VERIFIED ON TEST (2026-12-08, apply 5.4s; RH=441, matches unchanged)
     Verify: subject counts - RH 441, others unchanged from 2.4;
     total competitive_matches count unchanged from 2.5.
-[ ] v120 (course columns, partitioned serve, canonical labels).VERIFIED ON TEST (2026-12-08, apply 3.8s after AG0 fixes; AF1 failure at arena_state v_remaining superseded - see REHEARSAL-REPORT.md)
+[ ] v120 (course columns, partitioned serve, canonical labels).VERIFIED ON TEST (2026-12-08, apply 2.9s after AG0 fixes; AF1 failure at arena_state v_remaining superseded - see REHEARSAL-REPORT.md)
     Guards inside fire first: aborts if matches in progress exist,
     if arena_courses() exists, expires NULL-course pending invites.
     Verify (SELECT only): exactly 1 overload per touched function
@@ -121,7 +121,7 @@ migration; go to section 6 rollback decision with the owner.
     'Foundation of Nursing'; row counts unchanged (2.5 numbers);
     queue/invite course columns exist and are NULL/default as seeded.
 [ ] v121 (results fields, arena_courses/history, partitioned serve).
-    VERIFIED ON TEST (2026-12-08, apply 3.0s)
+    VERIFIED ON TEST (2026-12-08, apply 2.7s)
     Verify: arena_state on a completed match returns course /
     courseSubject / questionCount / coursesPlayed; subject counts
     unchanged; _arena_board courses still resolve via
@@ -166,11 +166,12 @@ Order (keeps broken window shortest):
   3. Run scripts/rollback-v120-...sql (restores live bodies with
      replayed owner/grants from inventory; drops v120 objects).
   4. Verify with section-4 SELECTs (signatures/grants/counts).
-     (Rehearsed on TEST 2026-12-08: rollback-v121 3.2s with mid-state
+     (Rehearsed on TEST 2026-12-08: rollback-v121 3.0s with mid-state
      _cm_serve_questions restored and _arena_serve_questions/arena_courses
-     dropped; rollback-v120 3.5s; rollback-v118 2.4s; POST snapshots
-     0 diffs vs pre-apply. rollback-v119 removes the 441 RH rows
-     (3.6s on TEST, RH 441 -> 0 measured) - the v119-rows-stay and
+     dropped; rollback-v120 2.5s; rollback-v118 2.0s; POST snapshots
+     0 function/view diffs vs pre-apply (only the by-design retained
+     course columns differ). rollback-v119 removes the 441 RH rows
+     (2.0s on TEST, RH 441 -> 0 measured) - the v119-rows-stay and
      course-columns-stay notes below are correct as written.)
 Not reversible / costs:
   - NULL-course pending invites expired by v120 stay expired
@@ -214,10 +215,10 @@ Estimates (minutes, quiet window, everything pre-staged):
   Preconditions + pre-flight reads (sec 1-2) .......... 25
   Save defs + compare vs generated rollback (2.6) ..... 10
   Build + stage client, verify staged loads (sec 3) ... 20  (before window)
-  v118 apply + verify .................................  5  (TEST measured 2.5s apply)
-  v119 apply + verify ................................. 10  (TEST measured 3.9s apply)
-  v120 apply + quick verify ........................... 11  <- window opens (TEST measured 3.8s apply)
-  v121 apply + quick verify ........................... 11  (TEST measured 3.0s apply)
+  v118 apply + verify .................................  5  (TEST measured 2.1s apply)
+  v119 apply + verify ................................. 10  (TEST measured 5.4s apply)
+  v120 apply + quick verify ........................... 11  <- window opens (TEST measured 2.9s apply)
+  v121 apply + quick verify ........................... 11  (TEST measured 2.7s apply)
   Promote staged client ...............................  2   <- window closes (<=15)
   Smoke tests (sec 5) ................................. 15
   Full verification pass (sec 4 tail) ................. 10
