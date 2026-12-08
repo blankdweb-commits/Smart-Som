@@ -35,6 +35,11 @@ operator/management shell. No runnable apply script exists by design.
 ================================================================
 Who: agent (reads) + owner (reads the STOP/GO lines). All queries are
 SELECTs through scripts/dev/sql-live-readonly.mjs (keyword-guarded).
+Script classification (X2 sync): readonly-via-helper = 2 scripts
+(gen-test-bootstrap, _policies-live) - no flags needed, helper refuses
+all writes. Writers = 4 scripts (run-migration, reset-course-quota2,
+_q, _apply-v43) - LIVE ref requires BOTH --force-live AND
+CONFIRM_LIVE=1. sql-test.mjs refuses LIVE outright (exit 2).
 [ ] 2.1 In-progress matches must be 0:
       select status, count(*) from public.competitive_matches
         where status in ('waiting','ready','active') group by status;
