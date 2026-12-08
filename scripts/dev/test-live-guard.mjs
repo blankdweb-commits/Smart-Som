@@ -79,6 +79,24 @@ try {
   const bothOut = String(both.stdout || '') + String(both.stderr || '');
   check('run-migration with both flags passes guard (stops at missing-token, no fetch)', both.status === 1 && bothOut.includes('ACCESS_TOKEN') && !bothOut.includes('REFUSING'), 'exit=' + both.status + ' out=' + bothOut.slice(0, 200));
 
+  // AE1: loaders read SUPABASE_TEST_ACCESS_TOKEN only - the old
+  // SUPABASE_TEST_ACCESS_KEY name alone must refuse (no fallback).
+  for (const rel of ['scripts/dev/run-test-bootstrap.mjs', 'scripts/dev/parity-check.mjs']) {
+    const r = spawnSync(process.execPath, [path.join(root, rel), '--dry-run'], {
+      cwd: tmp,
+      env: {
+        PATH: process.env.PATH || '',
+        SUPABASE_TEST_URL: 'https://zzzzfake000000000000.supabase.co',
+        SUPABASE_TEST_ACCESS_KEY: 'sbp_' + 'f4k3'.repeat(10),
+        SUPABASE_TEST_ACCESS_TOKEN: '',
+      },
+      encoding: 'utf8',
+      timeout: 30000,
+    });
+    const out = String(r.stdout || '') + String(r.stderr || '');
+    check(path.basename(rel) + ' refuses when only old KEY name set (missing TOKEN)', r.status === 1 && out.includes('SUPABASE_TEST_ACCESS_TOKEN'), 'exit=' + r.status + ' out=' + out.slice(0, 160));
+  }
+
   // Read-only helper (scripts/dev/sql-live-readonly.mjs): every write shape
   // must be refused before fetch. Fake token + fake TEST-shaped VITE URL via
   // process env (temp cwd has a fake .env with only the LIVE URL line, which
