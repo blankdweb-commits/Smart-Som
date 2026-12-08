@@ -5,12 +5,11 @@
 // Activity, Wallet, Cosmetics. Their panels already read the viewer's
 // own data on the Leaderboard page; the card bar navigates there.
 //
-// Another player's card: NO tabs. Friends/Rivals/Activity panels are
-// viewer-scoped page panels (the viewer's own lists/feed), and the
-// card's existing safe read (player_public_profile) returns no
-// friend/rival/activity-per-player data to render them from - showing
-// the pills would need a new RPC/read, so they stay hidden (open
-// decision, AA3). Requests/Wallet/Cosmetics are owner-only by rule.
+// Another player's card (AH2 decision 3): Friends/Rivals/Activity pills
+// only, as shortcuts to the VIEWER's own hub panels (they navigate to
+// /leaderboard?tab=... and render the viewer's own lists/feed there).
+// They show no data about the viewed player and need no new read/RPC.
+// Requests/Wallet/Cosmetics stay owner-only by rule.
 const ALL_TABS = [
   { key: 'friends', label: 'Friends' },
   { key: 'rivals', label: 'Rivals' },
@@ -20,8 +19,10 @@ const ALL_TABS = [
   { key: 'cosmetics', label: 'Cosmetics' },
 ];
 
+const OTHER_TABS = ALL_TABS.filter((t) => ['friends', 'rivals', 'activity'].includes(t.key));
+
 export function tabsFor({ isOwn } = {}) {
-  return isOwn ? ALL_TABS.map((t) => ({ ...t })) : [];
+  return (isOwn ? ALL_TABS : OTHER_TABS).map((t) => ({ ...t }));
 }
 
 export default tabsFor;

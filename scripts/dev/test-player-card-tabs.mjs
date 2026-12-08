@@ -23,12 +23,18 @@ check(
 );
 
 const other = tabsFor({ isOwn: false });
-check('another player gets no tabs', other.length === 0, 'len=' + other.length);
+// AH2 decision 3 replaces the AA3 "another player's card shows no tabs"
+// expectation: other cards show Friends/Rivals/Activity shortcuts only.
+check(
+  'another player gets Friends/Rivals/Activity only (AH2)',
+  JSON.stringify(other.map((t) => t.key)) === JSON.stringify(['friends', 'rivals', 'activity']),
+  other.map((t) => t.key).join(',')
+);
 for (const ownerOnly of ['requests', 'wallet', 'cosmetics']) {
   check('another player never sees ' + ownerOnly, !other.some((t) => t.key === ownerOnly), JSON.stringify(other));
 }
-check('no-arg call is safe and empty', tabsFor().length === 0, '');
-check('explicit isOwn undefined is empty', tabsFor({}).length === 0, '');
+check('no-arg call falls back to the other-player set', tabsFor().length === 3, '');
+check('explicit isOwn undefined falls back to the other-player set', tabsFor({}).length === 3, '');
 
 console.log(failures === 0 ? 'test-player-card-tabs: ALL PASS' : 'test-player-card-tabs: ' + failures + ' FAILURE(S)');
 process.exit(failures === 0 ? 0 : 1);

@@ -321,13 +321,15 @@ const PlayerSheet = ({ userId, seed, onClose, onChallenge, challengeBusy, canCha
           </Section>
         )}
 
-        {/* AA3: social-hub tab bar embedded in the card (own card only).
-            Tabs navigate to the hub panels on /leaderboard?tab=... - the
-            panels themselves stay page-level (viewer-scoped reads). */}
-        {d?.isSelf && (
+        {/* AA3/AH2: social-hub tab bar embedded in the card. Own card shows
+            all six pills; another player's card shows Friends/Rivals/
+            Activity as shortcuts to the viewer's own hub panels (no data
+            about the viewed player, no new read). Tabs navigate to
+            /leaderboard?tab=... - panels stay page-level. */}
+        {d && (
           <div className="mt-5">
             <SocialTabBar
-              tabs={tabsFor({ isOwn: true }).map((t) => ({ ...t, icon: TAB_ICONS[t.key] }))}
+              tabs={tabsFor({ isOwn: !!d.isSelf }).map((t) => ({ ...t, icon: TAB_ICONS[t.key] }))}
               activeKey={null}
               onSelect={(key) => { onClose?.(); navigate('/leaderboard?tab=' + key); }}
               ariaLabel="Your social hub sections"
