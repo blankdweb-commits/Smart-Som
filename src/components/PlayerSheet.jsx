@@ -1,7 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { X, Trophy, Coins, Award, TrendingUp, Clock, Loader2, Swords, Eye, User, Crown, Users } from 'lucide-react';
+import { X, Trophy, Coins, Award, TrendingUp, Clock, Loader2, Swords, Eye, User, Crown, Users, Sparkles, Wallet } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '../utils/supabase';
 import { playerColor } from '../utils/playerIdentity';
+import SocialTabBar from './SocialTabBar';
+import { tabsFor } from '../lib/playerCardTabs';
 
 /**
  * PlayerSheet — a tappable scholar's profile.
@@ -70,7 +73,10 @@ const Section = ({ title, children }) => (
   </div>
 );
 
+const TAB_ICONS = { friends: Users, rivals: Swords, requests: Coins, activity: Sparkles, wallet: Wallet, cosmetics: Crown };
+
 const PlayerSheet = ({ userId, seed, onClose, onChallenge, challengeBusy, canChallenge, challengeLabel }) => {
+  const navigate = useNavigate();
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(false);
   const panelRef = useRef(null);
@@ -313,6 +319,20 @@ const PlayerSheet = ({ userId, seed, onClose, onChallenge, challengeBusy, canCha
               </ul>
             )}
           </Section>
+        )}
+
+        {/* AA3: social-hub tab bar embedded in the card (own card only).
+            Tabs navigate to the hub panels on /leaderboard?tab=... - the
+            panels themselves stay page-level (viewer-scoped reads). */}
+        {d?.isSelf && (
+          <div className="mt-5">
+            <SocialTabBar
+              tabs={tabsFor({ isOwn: true }).map((t) => ({ ...t, icon: TAB_ICONS[t.key] }))}
+              activeKey={null}
+              onSelect={(key) => { onClose?.(); navigate('/leaderboard?tab=' + key); }}
+              ariaLabel="Your social hub sections"
+            />
+          </div>
         )}
 
         {!isDetailed && !loading && (

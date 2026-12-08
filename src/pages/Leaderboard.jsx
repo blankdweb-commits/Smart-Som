@@ -5,6 +5,7 @@ import { usePlayerSheet } from '../hooks/usePlayerSheet';
 import { ArrowLeft, Swords, Trophy, Users, Sparkles, Crown, Coins, Wallet } from '../components/Icons';
 import BrandLogo from '../components/BrandLogo';
 import RankingBoard, { PAGE_SIZE as RANKING_PAGE_SIZE } from '../components/RankingBoard';
+import SocialTabBar from '../components/SocialTabBar';
 import SocialPanel from '../components/SocialPanel';
 import ActivityPanel from '../components/ActivityPanel';
 import CosmeticsPanel from '../components/CosmeticsPanel';
@@ -187,38 +188,7 @@ const Leaderboard = () => {
         </p>
       </div>
 
-      {/* The tab bar scrolls horizontally on a 360px screen rather than wrapping
-          into two rows, which would push the panel content down on every tab
-          change. */}
-      <div
-        role="tablist"
-        aria-label="Social hub sections"
-        className="flex gap-1.5 overflow-x-auto pb-2 mb-4 -mx-1 px-1 snap-x"
-      >
-        {/* ESLint 9.39's no-unused-vars does not count `<Icon />` as a use of
-            the destructured name, so it reports `Icon` unused at the
-            destructuring site. Same suppression the framer imports use. */}
-        {/* eslint-disable-next-line no-unused-vars */}
-        {TABS.map(({ key, label, icon: Icon }) => {
-          const active = key === tab;
-          return (
-            <button
-              key={key}
-              role="tab"
-              type="button"
-              aria-selected={active}
-              onClick={() => setTab(key)}
-              className={`shrink-0 snap-start inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[10px] font-black uppercase tracking-widest transition ${
-                active
-                  ? 'bg-polynurse-700 text-white'
-                  : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
-              }`}
-            >
-              <Icon size={13} /> {label}
-            </button>
-          );
-        })}
-      </div>
+      <SocialTabBar tabs={TABS} activeKey={tab} onSelect={setTab} ariaLabel="Social hub sections" />
 
       {notice && (
         <div role="status" className="mb-4 flex items-center gap-2 bg-polynurse-50 dark:bg-slate-800/60 text-polynurse-800 dark:text-polynurse-200 text-sm font-bold rounded-2xl px-4 py-3">
