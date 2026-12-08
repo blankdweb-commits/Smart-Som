@@ -103,13 +103,13 @@ ready (section 5), rollback files at hand (section 6).
 Who: owner runs the apply commands (agent reads verifications).
 Stop rule: ANY failed check below = STOP, do not proceed to the next
 migration; go to section 6 rollback decision with the owner.
-[ ] v118 (view security_invoker only).                       UNVERIFIED
+[ ] v118 (view security_invoker only).                       VERIFIED ON TEST (2026-12-08, apply 2.2s)
     Verify: select relname, reloptions from pg_class where
     relname='v_competitive_base'; expect security_invoker=true.
-[ ] v119 (seeds Reproductive Health 441; no-op elsewhere).    UNVERIFIED
+[ ] v119 (seeds Reproductive Health 441; no-op elsewhere).    VERIFIED ON TEST (2026-12-08, apply 4.7s; RH=441, matches unchanged)
     Verify: subject counts - RH 441, others unchanged from 2.4;
     total competitive_matches count unchanged from 2.5.
-[ ] v120 (course columns, partitioned serve, canonical labels).UNVERIFIED
+[ ] v120 (course columns, partitioned serve, canonical labels).FAILED ON TEST (2026-12-08: SQL defect at arena_state v_remaining, line 319 mismatched parentheses; see REHEARSAL-REPORT.md. Fix the draft, then re-rehearse before any LIVE window.)
     Guards inside fire first: aborts if matches in progress exist,
     if arena_courses() exists, expires NULL-course pending invites.
     Verify (SELECT only): exactly 1 overload per touched function
