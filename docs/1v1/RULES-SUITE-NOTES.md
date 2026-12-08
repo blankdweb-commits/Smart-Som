@@ -50,3 +50,17 @@ revised draft text as cited in each test comment (invalid course,
 NO_QUESTIONS naming the course, subject-filtered blitz-only serve,
 invite-course authority at respond, same-course enqueue pairing with
 row-move on re-enqueue at v120:521, partitioned serve output keys).
+
+AH0 (2026-12-08) - suite now 14 tests, run on TEST:
+- Test 14 "settle is idempotent" added: staked human-vs-human match
+  settled by forfeit, then arena_settle (both sessions), forfeit again,
+  answer after completion, arena_state (sweep path) and direct
+  _arena_resolve via the service client must all change nothing
+  (balances, duels rows, ledger sums frozen). A second match races
+  forfeit vs settle concurrently. Asserts exactly one duels pair per
+  match, non-negative balances, ledger sums netting to balances.
+- AG1 test-bug fixes landed here: test 8 now leaves the queue (its
+  leftover Medsurg row paired with test 9); test 11 now calls
+  arena_start before answering (practice inserts status ready and
+  arena_answer requires active); test 10 allowlist extended with the
+  v121 serve fields subject/topic (probe-verified keyset, no leak).

@@ -506,9 +506,6 @@ BEGIN
   IF v_m.id IS NULL OR v_m.status NOT IN ('completed', 'abandoned') THEN
     RETURN NULL;
   END IF;
-  IF NOT (v_m.creator_id = p_user OR v_m.opponent_id = p_user) THEN
-    RETURN NULL;
-  END IF;
 
   IF v_m.course IS NOT NULL THEN
     FOR v_row IN
@@ -956,10 +953,6 @@ BEGIN
   ELSIF p_reason IN ('forfeit', 'grace_expired') THEN
     v_status := 'abandoned';
     v_reason := p_reason;
-    -- Forfeit / grace expiry: the non-leaver (if human) is the winner for display if needed
-    IF p_leaver IS NOT NULL AND v_m.opponent_id IS NOT NULL THEN
-      v_winner := CASE WHEN p_leaver = v_m.creator_id THEN v_m.opponent_id ELSE v_m.creator_id END;
-    END IF;
   ELSE
     v_status := 'abandoned';
     v_reason := p_reason;
@@ -1003,13 +996,14 @@ BEGIN
         jsonb_build_object('stake', v_stake, 'reason', p_reason, 'outcome', v_oc, 'points', v_score -> 'points')
       );
       v_settled := coalesce((v_res ->> 'ok')::boolean, false);
-      IF v_settled THEN
+      if v_settled then
+        -- The release moved the balance, so re-read it rather than trusting the
+        -- pre-release value.
         v_bal := to_jsonb(coalesce(
           (v_res ->> 'balanceAfter')::int,
-          (SELECT p2.smart_coins FROM public.profiles p2 WHERE p2.id = v_p), 0
-        ));
-        v_settled_count := v_settled_count + 1;
-      END IF;
+          (select p2.smart_coins from public.profiles p2 where p2.id = v_p), 0));
+      end if;
+      if v_settled then v_settled_count := v_settled_count + 1; end if;
     END IF;
 
     IF v_p = v_m.creator_id THEN

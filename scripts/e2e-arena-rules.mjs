@@ -26,6 +26,7 @@ const TESTS = [
   'practice vs bot moves no coins, same clock and scoring',
   'second create while active gives ALREADY_IN_MATCH',
   'every picker course builds its own subject board or NO_QUESTIONS itself',
+  'settle is idempotent',
 ];
 
 if (process.argv.includes('--list')) {
@@ -287,6 +288,76 @@ const tests = [
       }
     }
     return true;
+  },
+  // 14. Settle-once (AH0): a staked human-vs-human match settles exactly
+  // once. Match 1 settles by forfeit; every second-settle path the app can
+  // reach (arena_settle both sessions, forfeit again, answer after
+  // completion, arena_state/sweep, direct _arena_resolve via service role)
+  // must change nothing: balances, duels rows and ledger sums frozen.
+  // Match 2 races forfeit vs settle concurrently; exactly one duels pair
+  // and one delta set may land. Ledger per user must net to balance.
+  async () => {
+    const a = await makeUser('t14a');
+    const b = await makeUser('t14b');
+    const ledgerSum = async (uid) => {
+      const { data } = await admin.from('smart_coin_ledger').select('amount').eq('user_id', uid);
+      return (data || []).reduce((s, r) => s + Number(r.amount || 0), 0);
+    };
+    const duelsFor = async (exclude) => {
+      const { data } = await admin.from('duels').select('user_id,outcome,delta,client_request_id').in('user_id', [a.id, b.id]);
+      return (data || []).filter((r) => !exclude || !exclude.has(r.client_request_id));
+    };
+    const snap = async () => ({
+      balA: await balance(a.id), balB: await balance(b.id),
+      ledA: await ledgerSum(a.id), ledB: await ledgerSum(b.id),
+      duels: await duelsFor(null),
+    });
+    const sameSnap = (x, y) => x.balA === y.balA && x.balB === y.balB && x.ledA === y.ledA && x.ledB === y.ledB
+      && x.duels.length === y.duels.length
+      && x.duels.every((r) => y.duels.some((q) => q.client_request_id === r.client_request_id));
+
+    // Match 1: settle by forfeit, then hammer every second-settle path.
+    const inv = await rpc(a, 'arena_invite', { p_to_user: b.id, p_stake: 2, p_course: 'FON' });
+    const acc = await rpc(b, 'arena_invite_respond', { p_invite_id: inv.data?.inviteId, p_accept: true });
+    const mid = await trackMatch(acc.data?.matchId);
+    await rpc(a, 'arena_ready', { p_match_id: mid });
+    await rpc(b, 'arena_ready', { p_match_id: mid });
+    await rpc(a, 'arena_start', { p_match_id: mid });
+    const ff = await rpc(b, 'arena_forfeit', { p_match_id: mid });
+    if (!(ff.data?.ok === true)) return false;
+    const after1 = await snap();
+    if (!(after1.duels.length === 2 && after1.balA >= 0 && after1.balB >= 0)) return false;
+    await rpc(a, 'arena_settle', { p_match_id: mid });
+    await rpc(b, 'arena_settle', { p_match_id: mid });
+    await rpc(a, 'arena_forfeit', { p_match_id: mid });
+    await rpc(b, 'arena_answer', { p_match_id: mid, p_question_index: 0, p_selected: 'x', p_double: false, p_skipped: false });
+    await rpc(a, 'arena_state', { p_match_id: mid });
+    await admin.rpc('_arena_resolve', { p_match_id: mid, p_reason: 'time', p_leaver: null, p_actor: a.id, p_force: false });
+    const after1b = await snap();
+    if (!sameSnap(after1, after1b)) return false;
+    const match1Keys = new Set(after1.duels.map((r) => r.client_request_id));
+
+    // Match 2: concurrent settle attempts (forfeit vs settle same moment).
+    const inv2 = await rpc(a, 'arena_invite', { p_to_user: b.id, p_stake: 2, p_course: 'Medsurg' });
+    const acc2 = await rpc(b, 'arena_invite_respond', { p_invite_id: inv2.data?.inviteId, p_accept: true });
+    const mid2 = await trackMatch(acc2.data?.matchId);
+    await rpc(a, 'arena_ready', { p_match_id: mid2 });
+    await rpc(b, 'arena_ready', { p_match_id: mid2 });
+    await rpc(a, 'arena_start', { p_match_id: mid2 });
+    await Promise.all([
+      rpc(b, 'arena_forfeit', { p_match_id: mid2 }),
+      rpc(a, 'arena_settle', { p_match_id: mid2 }),
+    ]);
+    const after2 = await snap();
+    const newRows = after2.duels.filter((r) => !match1Keys.has(r.client_request_id));
+    if (!(newRows.length === 2 && after2.balA >= 0 && after2.balB >= 0)) return false;
+    // Second attempts after completion (incl. forfeit-after-complete) frozen.
+    await rpc(a, 'arena_settle', { p_match_id: mid2 });
+    await rpc(b, 'arena_forfeit', { p_match_id: mid2 });
+    const after2b = await snap();
+    if (!sameSnap(after2, after2b)) return false;
+    // Ledger nets to balances (seed 100 + holds/releases, nothing created/lost silently).
+    return after2b.ledA === after2b.balA && after2b.ledB === after2b.balB && after2b.duels.length === 4;
   },
 ];
 
