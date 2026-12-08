@@ -83,20 +83,25 @@ function invGrants(name) {
 }
 
 // Extract one CREATE OR REPLACE FUNCTION block (through its terminator).
+// The closing tag is the same dollar-quote tag that opens the body (found
+// after the CREATE marker); a fixed '\n$$;' search misses same-line
+// terminators like `AS $$ SELECT 40 $$;` and swallows the next function.
 function extractBlock(text, name, sourceLabel) {
   const marker = 'CREATE OR REPLACE FUNCTION public.' + name + '(';
   const start = text.indexOf(marker);
   if (start < 0) fail('block for ' + name + ' not found in ' + sourceLabel);
-  let end = -1;
-  let endLen = 0;
-  for (const term of ['\n$function$;', '\n$$;', '\n$function$', '\n$$']) {
-    const i = text.indexOf(term, start);
-    if (i >= 0 && (end < 0 || i < end)) { end = i; endLen = term.length; }
-  }
-  if (end < 0) fail('terminator for ' + name + ' not found in ' + sourceLabel);
-  let block = text.slice(start, end + endLen);
+  const rest = text.slice(start);
+  const open = rest.match(/\$[A-Za-z_][A-Za-z0-9_]*\$|\$\$/);
+  if (!open) fail('dollar-quote tag for ' + name + ' not found in ' + sourceLabel);
+  const tag = open[0];
+  const bodyStart = start + open.index + tag.length;
+  const closeIdx = text.indexOf(tag, bodyStart);
+  if (closeIdx < 0) fail('terminator for ' + name + ' not found in ' + sourceLabel);
+  let block = text.slice(start, closeIdx + tag.length);
+  let end = closeIdx + tag.length;
+  if (text[end] === ';') { block += ';'; end += 1; }
   if (!block.endsWith(';')) block += ';'; // saved live defs may omit the final semicolon
-  return { block, start, end: end + endLen };
+  return { block, start, end };
 }
 
 // Consecutive ALTER/REVOKE/GRANT lines right after a block (draft-sourced grants).
@@ -172,6 +177,15 @@ function buildRollback120() {
   for (const sig of ['_arena_course_subject(text)', '_arena_course_label(text)', '_arena_board_size()']) {
     if (!drops.some((d) => d.sig === sig)) drops.push({ name: sig.slice(0, sig.indexOf('(')), types: [], sig });
   }
+  // AG1 fix: also drop the NEW signatures v120 created (overloads whose
+  // identity args differ from the inventory/live signature). Without this
+  // the rollback leaves duplicate p_course overloads behind (proven on TEST).
+  for (const c of v120Creates) {
+    const inv = invByName.get(c.name);
+    if (!inv) continue;
+    const invSig = c.name + '(' + argTypes(inv.args || '').join(', ') + ')';
+    if (invSig !== c.sig && !drops.some((d) => d.sig === c.sig)) drops.push({ name: c.name, types: c.types, sig: c.sig });
+  }
   for (const d of drops) lines.push('DROP FUNCTION IF EXISTS public.' + d.sig + ';');
   lines.push('');
   const restoreNames = [...new Set(v120Creates.map((c) => c.name))].filter((n) => LIVE_SOURCES[n]);
@@ -225,6 +239,21 @@ function buildRollback121() {
       lines.push('');
       table.push({ file: 'rollback-v121', fn: c.name, rbSha: sha(block), srcSha: sha(block), equal: true });
     }
+  }
+  // AG1 fix: restore v120-state functions that v121 renamed/replaced and no
+  // longer defines (e.g. _cm_serve_questions, renamed _arena_serve_questions
+  // in v121), otherwise the mid-rollback state is missing them while the
+  // restored v120-state core still calls them.
+  const v121Names = new Set(v121Creates.map((c) => c.name));
+  for (const c of v120Creates) {
+    if (v121Names.has(c.name) || restored.has(c.name)) continue;
+    restored.add(c.name);
+    const { block, end } = extractBlock(v120Text, c.name, 'v120 draft');
+    const grants = extractGrantsAfter(v120Text, end, c.name);
+    lines.push(block);
+    for (const gl of grants) lines.push(gl);
+    lines.push('');
+    table.push({ file: 'rollback-v121', fn: c.name, rbSha: sha(block), srcSha: sha(block), equal: true });
   }
   lines.push('COMMIT;');
   return lines.join('\n') + '\n';

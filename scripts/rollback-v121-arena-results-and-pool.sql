@@ -690,4 +690,329 @@ ALTER FUNCTION public.arena_state(uuid) OWNER TO postgres;
 REVOKE ALL ON FUNCTION public.arena_state(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.arena_state(uuid) TO authenticated, service_role;  -- live proacl: postgres + authenticated + service_role
 
+CREATE OR REPLACE FUNCTION public._arena_course_label(p_course text)
+RETURNS text
+LANGUAGE sql
+IMMUTABLE
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $$
+  SELECT m.v_label FROM (VALUES
+    ('pharmacology', 'Pharmacology'),
+    ('fon', 'FON'),
+    ('medsurg', 'Medsurg'),
+    ('anatomy', 'Anatomy'),
+    ('reproductive health', 'Reproductive Health')
+  ) AS m(v_key, v_label)
+  WHERE m.v_key = lower(btrim(coalesce(p_course, '')));
+$$;
+ALTER FUNCTION public._arena_course_label(text) OWNER TO postgres;
+REVOKE ALL ON FUNCTION public._arena_course_label(text) FROM PUBLIC, anon, authenticated, service_role;
+
+CREATE OR REPLACE FUNCTION public._arena_board_size()
+RETURNS integer
+LANGUAGE sql
+IMMUTABLE
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $$ SELECT 40 $$;
+ALTER FUNCTION public._arena_board_size() OWNER TO postgres;
+REVOKE ALL ON FUNCTION public._arena_board_size() FROM PUBLIC, anon, authenticated, service_role;
+
+CREATE OR REPLACE FUNCTION public._cm_serve_questions(p_ids jsonb, p_course text DEFAULT NULL)
+RETURNS jsonb
+LANGUAGE plpgsql
+VOLATILE
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $$
+DECLARE
+  v_out jsonb := '[]'::jsonb;
+  v_ids text[];
+  v_row record;
+  v_i int := 0;
+BEGIN
+  v_ids := (SELECT array_agg(v) FROM jsonb_array_elements_text(p_ids) v);
+  IF v_ids IS NULL OR array_length(v_ids,1)=0 THEN RETURN NULL; END IF;
+
+  IF p_course IS NOT NULL THEN
+    FOR v_row IN
+      SELECT id, difficulty, question_type, question_text, options, ord FROM (
+        SELECT q.id::text AS id, q.difficulty, NULL::text AS question_type, q.question_text,
+               jsonb_build_array(q.options->>'A',q.options->>'B',q.options->>'C',q.options->>'D') AS options,
+               array_position(v_ids, q.id::text) AS ord
+        FROM public.blitz_duel_questions q
+        WHERE q.id::text = ANY(v_ids) AND q.subject = public._arena_course_subject(p_course)
+          AND q.question_text IS NOT NULL AND q.correct_answer IS NOT NULL AND q.correct_answer IN ('A','B','C','D')
+          AND q.options IS NOT NULL AND jsonb_typeof(q.options)='object'
+          AND length(coalesce(q.options->>'A',''))>0 AND length(coalesce(q.options->>'B',''))>0
+          AND length(coalesce(q.options->>'C',''))>0 AND length(coalesce(q.options->>'D',''))>0
+      ) s ORDER BY ord
+    LOOP
+      v_out := v_out || jsonb_build_object('index',v_i,'id',v_row.id,'difficulty',v_row.difficulty,
+        'questionType',v_row.question_type,'question',v_row.question_text,'options',v_row.options);
+      v_i := v_i + 1;
+    END LOOP;
+  ELSE
+    FOR v_row IN
+      SELECT id, difficulty, question_type, question_text, options, ord FROM (
+        SELECT q.id::text AS id, q.difficulty, q.question_type, q.question_text, q.options,
+               array_position(v_ids, q.id::text) AS ord
+        FROM public.questions q
+        WHERE q.id::text = ANY(v_ids) AND q.exam_framework='NMCN' AND q.is_active
+          AND q.question_text IS NOT NULL AND q.correct_answer IS NOT NULL AND q.options IS NOT NULL
+          AND jsonb_typeof(q.options)='array' AND jsonb_array_length(q.options) >= 2
+      ) s ORDER BY ord
+    LOOP
+      v_out := v_out || jsonb_build_object('index',v_i,'id',v_row.id,'difficulty',v_row.difficulty,
+        'questionType',v_row.question_type,'question',v_row.question_text,'options',v_row.options);
+      v_i := v_i + 1;
+    END LOOP;
+  END IF;
+
+  IF v_i <> array_length(v_ids,1) THEN RETURN NULL; END IF;
+  RETURN v_out;
+END;
+$$;
+ALTER FUNCTION public._cm_serve_questions(jsonb, text) OWNER TO postgres;
+REVOKE ALL ON FUNCTION public._cm_serve_questions(jsonb, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public._cm_serve_questions(jsonb, text) TO service_role;  -- live proacl: postgres + service_role
+
+CREATE OR REPLACE FUNCTION public.arena_create_match(
+  p_mode text DEFAULT 'duel'::text, p_stake integer DEFAULT 0, p_opponent_id uuid DEFAULT NULL::uuid,
+  p_bot text DEFAULT NULL::text, p_practice boolean DEFAULT false, p_course text DEFAULT NULL::text)
+RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path TO 'public'
+AS $$
+declare v_core jsonb; v_bot text := p_bot; v_stake integer := coalesce(p_stake,0); v_practice boolean := coalesce(p_practice,false);
+begin
+  if v_bot is not null then v_practice := true; v_stake := 0; end if;
+  v_core := public._arena_create_match_core(p_mode, v_stake, p_opponent_id, v_bot, v_practice, p_course);
+  if coalesce((v_core->>'ok')::boolean,false) and (v_core->>'matchId') is not null and v_bot is not null then
+    update public.competitive_matches set bot_will_win=(random()::numeric < public._arena_bot_win_rate(v_bot))
+      where id=(v_core->>'matchId')::uuid and bot_will_win is null;
+  end if;
+  return v_core;
+end;
+$$;
+ALTER FUNCTION public.arena_create_match(text, integer, uuid, text, boolean, text) OWNER TO postgres;
+REVOKE ALL ON FUNCTION public.arena_create_match(text, integer, uuid, text, boolean, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.arena_create_match(text, integer, uuid, text, boolean, text) TO authenticated, service_role;  -- live: postgres + authenticated + service_role
+
+CREATE OR REPLACE FUNCTION public.arena_enqueue(p_mode text DEFAULT 'duel'::text, p_stake integer DEFAULT 0, p_format text DEFAULT 'blitz'::text, p_course text DEFAULT NULL::text)
+RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path TO 'public'
+AS $$
+declare v_user uuid := auth.uid(); v_rules jsonb; v_prof public.profiles%rowtype; v_lock text; v_partner record; v_res jsonb; v_min int; v_course text;
+begin
+  if v_user is null then return jsonb_build_object('ok',false,'error','UNAUTHENTICATED'); end if;
+  perform public._arena_claim_write(); perform public._arena_sweep(); perform public._arena_touch_presence(v_user);
+  v_rules := public._arena_rules(); v_course := public._arena_course_label(p_course);
+  if p_mode <> 'duel' then return jsonb_build_object('ok',false,'error','ARENA_IS_1V1'); end if;
+  if p_format <> 'blitz' then return jsonb_build_object('ok',false,'error','ARENA_FORMAT_LOCKED'); end if;
+  if public._arena_course_subject(v_course) is null then return jsonb_build_object('ok',false,'error','INVALID_COURSE'); end if;
+  if not exists (select 1 from jsonb_array_elements_text(coalesce(v_rules->'stakes','[2]'::jsonb)) t where t::int=p_stake) then return jsonb_build_object('ok',false,'error','INVALID_STAKE'); end if;
+  select * into v_prof from public.profiles where id=v_user; if v_prof.id is null then return jsonb_build_object('ok',false,'error','NO_PROFILE'); end if;
+  v_min := greatest(p_stake,5); if coalesce(v_prof.smart_coins,0) < v_min then return jsonb_build_object('ok',false,'error','INSUFFICIENT_SC','balance',coalesce(v_prof.smart_coins,0),'minCoins',v_min); end if;
+  if public._arena_in_active_match(v_user) is not null then return jsonb_build_object('ok',false,'error','ALREADY_IN_MATCH','matchId',public._arena_in_active_match(v_user)); end if;
+
+  -- same-course board needs >=40 rows; else NO_QUESTIONS. (live: partner matched then create.) validate course has >=40.
+  if public._arena_board(coalesce((v_rules->>'question_count')::int,40), v_course) is null then return jsonb_build_object('ok',false,'error','NO_QUESTIONS','course',v_course); end if;
+
+  v_lock := 'arena_queue:'||p_mode||':'||p_stake::text||':'||v_course; perform pg_advisory_xact_lock(hashtext(v_lock));
+  select q.user_id into v_partner from public.arena_queue q join public.profiles p on p.id=q.user_id
+  where q.user_id <> v_user and q.mode=p_mode and q.stake=p_stake and q.format='blitz'
+    and q.course is not distinct from v_course                         -- NULL-course never pairs with course rows
+    and coalesce(p.smart_coins,0) >= v_min and public._arena_in_active_match(q.user_id) is null
+  order by q.created_at asc limit 1;
+
+  if v_partner is null then
+    insert into public.arena_queue (user_id, mode, stake, format, course) values (v_user,p_mode,p_stake,'blitz',v_course)
+      on conflict (user_id) do update set created_at=now(), mode=excluded.mode, stake=excluded.stake, format=excluded.format, course=excluded.course;
+    return jsonb_build_object('ok',true,'queued',true,'stake',p_stake,'minCoins',v_min,'course',v_course,'balance',coalesce(v_prof.smart_coins,0));
+  end if;
+
+  delete from public.arena_queue where user_id in (v_user, v_partner.user_id);
+  v_res := public.arena_create_match('duel', p_stake, v_partner.user_id, null, false, v_course);   -- same-course only; no course from other player
+  if not coalesce((v_res->>'ok')::boolean,false) then
+    insert into public.arena_queue (user_id, mode, stake, format, course) values (v_partner.user_id,p_mode,p_stake,'blitz',v_course) on conflict (user_id) do nothing;
+    return v_res;
+  end if;
+  perform public._arena_log((v_res->>'matchId')::uuid, v_user, 'queued_match'::text, jsonb_build_object('partner',v_partner.user_id,'stake',p_stake,'course',v_course));
+  return v_res;
+end;
+$$;
+ALTER FUNCTION public.arena_enqueue(text, integer, text, text) OWNER TO postgres;
+REVOKE ALL ON FUNCTION public.arena_enqueue(text, integer, text, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.arena_enqueue(text, integer, text, text) TO authenticated, service_role;  -- live: postgres + service_role + authenticated
+
+CREATE OR REPLACE FUNCTION public.arena_invite(p_to_user uuid, p_stake integer DEFAULT 2, p_course text DEFAULT NULL::text)
+RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path TO 'public'
+AS $$
+declare v_user uuid := auth.uid(); v_rules jsonb; v_prof public.profiles%rowtype; v_target public.profiles%rowtype; v_stake int := coalesce(p_stake,2); v_min int; v_id bigint; v_course text;
+begin
+  if v_user is null then return jsonb_build_object('ok',false,'error','UNAUTHENTICATED'); end if;
+  if p_to_user is null or p_to_user=v_user then return jsonb_build_object('ok',false,'error','INVALID_OPPONENT'); end if;
+  perform public._arena_sweep(); v_course := public._arena_course_label(p_course);
+  if public._arena_course_subject(v_course) is null then return jsonb_build_object('ok',false,'error','INVALID_COURSE'); end if;
+  select * into v_prof from public.profiles where id=v_user; if v_prof.id is null then return jsonb_build_object('ok',false,'error','NO_PROFILE'); end if;
+  v_rules := public._arena_rules();
+  if not exists (select 1 from jsonb_array_elements_text(coalesce(v_rules->'stakes','[2]'::jsonb)) t where t::int=v_stake) then return jsonb_build_object('ok',false,'error','INVALID_STAKE'); end if;
+  v_min := greatest(v_stake,5); if coalesce(v_prof.smart_coins,0) < v_min then return jsonb_build_object('ok',false,'error','INSUFFICIENT_SC','balance',coalesce(v_prof.smart_coins,0),'minCoins',v_min); end if;
+  if public._arena_in_active_match(v_user) is not null then return jsonb_build_object('ok',false,'error','ALREADY_IN_MATCH'); end if;
+  select * into v_target from public.profiles where id=p_to_user; if v_target.id is null then return jsonb_build_object('ok',false,'error','OPPONENT_NOT_FOUND'); end if;
+  if public._arena_in_active_match(p_to_user) is not null then return jsonb_build_object('ok',false,'error','OPPONENT_BUSY'); end if;
+  if public._blocked_between(v_user,p_to_user) then return jsonb_build_object('ok',false,'error','BLOCKED'); end if;
+  if exists (select 1 from public.arena_invites i where i.status='pending' and ((i.from_user=v_user and i.to_user=p_to_user) or (i.from_user=p_to_user and i.to_user=v_user))) then return jsonb_build_object('ok',false,'error','INVITE_ALREADY_OPEN'); end if;
+  if coalesce(v_target.smart_coins,0) < v_min then return jsonb_build_object('ok',false,'error','OPPONENT_INSUFFICIENT_SC','balance',coalesce(v_target.smart_coins,0),'minCoins',v_min); end if;
+  -- NO_QUESTIONS for a course with <40 rows; invite stays pending (not inserted).
+  if public._arena_board(coalesce((v_rules->>'question_count')::int,40), v_course) is null then return jsonb_build_object('ok',false,'error','NO_QUESTIONS','course',v_course); end if;
+
+  insert into public.arena_invites (from_user, to_user, stake, course) values (v_user,p_to_user,v_stake,v_course) on conflict do nothing returning id into v_id;
+  if v_id is null then
+    if exists (select 1 from public.arena_invites i where i.status='pending' and ((i.from_user=v_user and i.to_user=p_to_user) or (i.from_user=p_to_user and i.to_user=v_user))) then return jsonb_build_object('ok',false,'error','INVITE_ALREADY_OPEN'); end if;
+    return jsonb_build_object('ok',false,'error','ALREADY_RELATED');
+  end if;
+  return jsonb_build_object('ok',true,'inviteId',v_id,'stake',v_stake,'minCoins',v_min,'course',v_course,'toName',public._person_name(p_to_user,'pseudonym'),'toUserId',p_to_user);
+end;
+$$;
+ALTER FUNCTION public.arena_invite(uuid, integer, text) OWNER TO postgres;
+REVOKE ALL ON FUNCTION public.arena_invite(uuid, integer, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.arena_invite(uuid, integer, text) TO authenticated, service_role;  -- live: postgres + service_role + authenticated
+
+CREATE OR REPLACE FUNCTION public.arena_invite_respond(p_invite_id bigint, p_accept boolean DEFAULT true)
+RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path TO 'public'
+AS $$
+declare v_user uuid := auth.uid(); v_inv public.arena_invites%rowtype; v_window int; v_res jsonb;
+begin
+  if v_user is null then return jsonb_build_object('ok',false,'error','UNAUTHENTICATED'); end if;
+  select * into v_inv from public.arena_invites where id=p_invite_id for update;
+  if v_inv.id is null or v_inv.status <> 'pending' then return jsonb_build_object('ok',false,'error','INVITE_NOT_FOUND'); end if;
+  if v_inv.to_user is null or v_inv.to_user <> v_user then return jsonb_build_object('ok',false,'error','NOT_YOUR_INVITE'); end if;
+  v_window := coalesce((public._arena_rules()->>'invite_expiry_seconds')::int,600);
+  if v_inv.created_at < now() - make_interval(secs=>v_window) then update public.arena_invites set status='expired', responded_at=now() where id=p_invite_id; return jsonb_build_object('ok',false,'error','INVITE_EXPIRED'); end if;
+  if not p_accept then update public.arena_invites set status='declined', responded_at=now() where id=p_invite_id; return jsonb_build_object('ok',true,'declined',true); end if;
+  v_res := public.arena_create_match(p_mode=>'duel', p_stake=>v_inv.stake, p_opponent_id=>v_inv.from_user, p_course=>v_inv.course);   -- challenger's course; no client course; no reject on differing course
+  if coalesce((v_res->>'ok')::boolean,false) is not true then
+    if v_res->>'error' in ('OPPONENT_INSUFFICIENT_SC','OPPONENT_NOT_ACTIVATED','OPPONENT_NOT_FOUND','INVALID_STAKE') then
+      update public.arena_invites set status='declined', responded_at=now() where id=p_invite_id;
+      return jsonb_build_object('ok',false,'error',v_res->>'error','balance',coalesce((select smart_coins from public.profiles where id=v_user),0));
+    end if;
+    return jsonb_build_object('ok',false,'error',coalesce(v_res->>'error','INVITE_FAILED'),'detail',v_res);   -- INVALID_COURSE/NO_QUESTIONS: invite stays pending
+  end if;
+  update public.arena_invites set status='accepted', responded_at=now(), match_id=(v_res->>'matchId')::uuid where id=p_invite_id;
+  return v_res || jsonb_build_object('ok',true,'inviteId',p_invite_id);
+end;
+$$;
+ALTER FUNCTION public.arena_invite_respond(bigint, boolean) OWNER TO postgres;
+REVOKE ALL ON FUNCTION public.arena_invite_respond(bigint, boolean) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.arena_invite_respond(bigint, boolean) TO authenticated, service_role;  -- live: postgres + authenticated + service_role
+
+CREATE OR REPLACE FUNCTION public.arena_invites_list()
+RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path TO 'public'
+AS $$
+declare v_user uuid := auth.uid(); v_window int;
+begin
+  if v_user is null then return jsonb_build_object('ok',false,'error','UNAUTHENTICATED'); end if;
+  perform public._arena_touch_presence(v_user); v_window := coalesce((public._arena_rules()->>'invite_expiry_seconds')::int,600);
+  update public.arena_invites set status='expired', responded_at=now() where status='pending' and created_at < now() - make_interval(secs=>v_window) and (from_user=v_user or to_user=v_user);
+  return jsonb_build_object('ok',true,'windowSeconds',v_window,
+    'incoming',coalesce((select jsonb_agg(obj) from (select jsonb_build_object('inviteId',i.id,'stake',i.stake,'createdAt',i.created_at,'expiresAt',i.created_at+make_interval(secs=>v_window),'userId',other_user,'name',case when public._arena_pair_dueled(v_user,other_user) then public._person_name(other_user,'real') else public._person_name(other_user,'pseudonym') end,'isMe',false,'course',i.course) obj from (select i.id,i.stake,i.created_at,i.from_user other_user,i.course from public.arena_invites i where i.to_user=v_user and i.status='pending' order by i.created_at asc) i) t),'[]'::jsonb),
+    'outgoing',coalesce((select jsonb_agg(obj) from (select jsonb_build_object('inviteId',i.id,'stake',i.stake,'createdAt',i.created_at,'expiresAt',i.created_at+make_interval(secs=>v_window),'userId',other_user,'name',case when public._arena_pair_dueled(v_user,other_user) then public._person_name(other_user,'real') else public._person_name(other_user,'pseudonym') end,'isMe',true,'course',i.course) obj from (select i.id,i.stake,i.created_at,i.to_user other_user,i.course from public.arena_invites i where i.from_user=v_user and i.status='pending' order by i.created_at asc) i) t),'[]'::jsonb),
+    'ready',coalesce((select jsonb_agg(obj) from (select jsonb_build_object('inviteId',i.id,'matchId',i.match_id,'stake',i.stake,'acceptedAt',i.responded_at,'userId',i.to_user,'name',case when public._arena_pair_dueled(v_user,i.to_user) then public._person_name(i.to_user,'real') else public._person_name(i.to_user,'pseudonym') end,'course',i.course) obj from (select i.id,i.match_id,i.stake,i.responded_at,i.to_user,i.course from public.arena_invites i where i.from_user=v_user and i.status='accepted' and i.match_id is not null and i.joined_at is null and i.responded_at > now()-interval '10 minutes' order by i.responded_at asc) i) t),'[]'::jsonb));
+end;
+$$;
+ALTER FUNCTION public.arena_invites_list() OWNER TO postgres;
+REVOKE ALL ON FUNCTION public.arena_invites_list() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.arena_invites_list() TO authenticated, service_role;  -- live: postgres + authenticated + service_role
+
+CREATE OR REPLACE FUNCTION public.arena_answer(p_match_id uuid, p_question_index integer, p_selected text DEFAULT NULL::text, p_double boolean DEFAULT false, p_skipped boolean DEFAULT false)
+RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path TO 'public'
+AS $$
+declare v_user uuid := auth.uid(); v_m public.competitive_matches%rowtype; v_qid text; v_correct text; v_is_correct boolean := false; v_mult int := 1; v_points int := 0;
+  v_skip boolean := coalesce(p_skipped,false) or p_selected is null; v_first boolean := false; v_inserted boolean; v_bot_turn jsonb; v_opts jsonb;
+begin
+  if v_user is null then return jsonb_build_object('ok',false,'error','UNAUTHENTICATED'); end if;
+  perform public._arena_claim_write();
+  select * into v_m from public.competitive_matches where id=p_match_id;
+  if v_m.id is null then return jsonb_build_object('ok',false,'error','MATCH_NOT_FOUND'); end if;
+  if not (v_m.creator_id=v_user or v_m.opponent_id=v_user) then return jsonb_build_object('ok',false,'error','NOT_YOUR_MATCH'); end if;
+  if v_m.status <> 'active' then return jsonb_build_object('ok',false,'error','MATCH_NOT_ACTIVE','status',v_m.status); end if;
+  if v_m.starts_at is null or now() > v_m.ends_at then return jsonb_build_object('ok',false,'error','MATCH_EXPIRED'); end if;
+  if p_question_index < 0 or p_question_index >= v_m.question_count then return jsonb_build_object('ok',false,'error','INVALID_QUESTION_INDEX'); end if;
+
+  if not v_skip then
+    v_qid := jsonb_array_element_text(v_m.question_ids, p_question_index);
+    IF v_m.course IS NULL THEN
+      -- LEGACY path unchanged (public.questions)
+      select q.correct_answer into v_correct from public.questions q where q.id::text=v_qid and q.exam_framework='NMCN' and q.is_active;
+      if v_correct is null then return jsonb_build_object('ok',false,'error','NO_ANSWER_KEY'); end if;
+      v_is_correct := public._cm_normalize_answer(p_selected) = public._cm_normalize_answer(v_correct);
+    ELSE
+      -- NEW path: blitz_duel_questions; correct_answer letter A-D; compare selected text to chosen option. no answer key leaked.
+      select q.options->>q.correct_answer, q.options into v_correct, v_opts from public.blitz_duel_questions q where q.id=v_qid;
+      if v_correct is null then return jsonb_build_object('ok',false,'error','NO_ANSWER_KEY'); end if;
+      v_is_correct := public._cm_normalize_answer(p_selected) = public._cm_normalize_answer(v_correct);
+    END IF;
+    if p_double and not exists (select 1 from public.competitive_match_answers where match_id=p_match_id and player_id=v_user and multiplier=2) then v_mult := 2; end if;
+    v_points := case when v_is_correct then v_mult else 0 end;
+  end if;
+
+  begin
+    insert into public.competitive_match_answers (match_id,player_id,question_index,selected_answer,is_correct,multiplier,points,skipped,is_bot)
+    values (p_match_id,v_user,p_question_index,case when v_skip then null else p_selected end,v_is_correct,v_mult,v_points,v_skip,false)
+    on conflict (match_id,player_id,question_index) do nothing returning true into v_inserted;
+    v_first := coalesce(v_inserted,false);
+  exception when unique_violation then v_first := false; end;
+  if not v_first then select a.is_correct,a.multiplier,a.points,a.skipped into v_is_correct,v_mult,v_points,v_skip from public.competitive_match_answers a where a.match_id=p_match_id and a.player_id=v_user and a.question_index=p_question_index; end if;
+
+  v_bot_turn := public._arena_bot_turn(p_match_id, p_question_index);
+  perform public._arena_log(p_match_id,v_user,'answered',jsonb_build_object('index',p_question_index,'points',v_points,'multiplier',v_mult,'skipped',v_skip));
+  return jsonb_build_object('ok',true,'matchId',p_match_id,'questionIndex',p_question_index,'isCorrect',v_is_correct,'skipped',v_skip,'multiplier',v_mult,'points',v_points,'double',(v_mult=2),'replay',not v_first,'myScore',public._arena_score(p_match_id,v_user),'botTurn',v_bot_turn,'remainingMs',(extract(epoch from (v_m.ends_at-now()))*1000)::bigint);
+end;
+$$;
+ALTER FUNCTION public.arena_answer(uuid, integer, text, boolean, boolean) OWNER TO postgres;
+REVOKE ALL ON FUNCTION public.arena_answer(uuid, integer, text, boolean, boolean) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.arena_answer(uuid, integer, text, boolean, boolean) TO authenticated, service_role;  -- live: postgres + authenticated + service_role
+
+CREATE OR REPLACE FUNCTION public._arena_bot_turn(p_match_id uuid, p_index integer)
+RETURNS jsonb LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path TO 'public'
+AS $$
+declare v_m public.competitive_matches%rowtype; v_bot uuid; v_qid text; v_opts jsonb; v_correct text; v_wrong jsonb; v_is_correct boolean := false; v_skip boolean := false; v_mult int := 1; v_pick text; v_points int := 0; v_skill numeric;
+begin
+  select * into v_m from public.competitive_matches where id=p_match_id; if v_m.id is null or v_m.opponent_bot is null then return null; end if;
+  if p_index < 0 or p_index >= v_m.question_count then return null; end if;
+  v_bot := public._arena_bot_id(v_m.opponent_bot);
+  if exists (select 1 from public.competitive_match_answers where match_id=p_match_id and player_id=v_bot and question_index=p_index) then return jsonb_build_object('ok',true,'replay',true); end if;
+  v_qid := jsonb_array_element_text(v_m.question_ids, p_index);
+
+  IF v_m.course IS NULL THEN
+    select q.options, q.correct_answer into v_opts, v_correct from public.questions q where q.id::text=v_qid and q.exam_framework='NMCN' and q.is_active;   -- LEGACY
+  ELSE
+    select jsonb_build_array(q.options->>'A',q.options->>'B',q.options->>'C',q.options->>'D'),
+           q.options->>q.correct_answer
+      into v_opts, v_correct
+      from public.blitz_duel_questions q where q.id=v_qid;   -- NEW: object A-D -> array; correct = chosen option text
+  END IF;
+  if v_opts is null or v_correct is null then return null; end if;
+
+  if v_m.bot_will_win is null then v_skill := public._arena_bot_skill(v_m.opponent_bot);
+  else v_skill := coalesce(((public._arena_bot_rules()->'accuracy')->>(case when v_m.bot_will_win then 'win' else 'lose' end))::numeric, case when v_m.bot_will_win then 0.93 else 0.42 end); end if;
+  if p_index = (v_m.question_count/2) and not exists (select 1 from public.competitive_match_answers where match_id=p_match_id and player_id=v_bot and multiplier=2) then v_mult := 2; end if;
+
+  if random()::numeric < 0.03 then v_skip := true; v_pick := null; v_is_correct := false; v_points := 0;
+  elsif random()::numeric < v_skill then v_is_correct := true; v_pick := v_correct; v_points := v_mult;
+  else
+    v_is_correct := false; select coalesce(jsonb_agg(e),'[]'::jsonb) into v_wrong from jsonb_array_elements_text(v_opts) e where public._cm_normalize_answer(e) <> public._cm_normalize_answer(v_correct);
+    if v_wrong is null or jsonb_array_length(v_wrong)=0 then v_is_correct := true; v_pick := v_correct; v_points := v_mult;
+    else v_pick := v_wrong[(floor(random()*jsonb_array_length(v_wrong))+1)::int]; v_points := 0; end if;
+  end if;
+
+  insert into public.competitive_match_answers (match_id,player_id,question_index,selected_answer,is_correct,multiplier,points,skipped,is_bot)
+  values (p_match_id,v_bot,p_index,v_pick,v_is_correct,v_mult,v_points,v_skip,true) on conflict (match_id,player_id,question_index) do nothing;
+  return jsonb_build_object('ok',true,'points',v_points,'correct',v_is_correct,'skipped',v_skip);
+end;
+$$;
+ALTER FUNCTION public._arena_bot_turn(uuid, integer) OWNER TO postgres;
+REVOKE ALL ON FUNCTION public._arena_bot_turn(uuid, integer) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public._arena_bot_turn(uuid, integer) TO service_role;  -- live: postgres + service_role
+
 COMMIT;

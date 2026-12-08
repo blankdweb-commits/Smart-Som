@@ -1028,8 +1028,7 @@ BEGIN
         (v_p, v_name, v_opp_id, v_m.match_type, v_stake, v_oc, v_delta,
          CASE WHEN v_oc = 'win' THEN 'duel_win'
               WHEN v_oc = 'loss' THEN 'duel_loss'
-              ELSE 'duel_draw' END, v_req)
-      ON CONFLICT (client_request_id) DO NOTHING;
+              ELSE 'duel_draw' END, v_req);
     END IF;
 
     IF v_stake > 0

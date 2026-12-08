@@ -20,6 +20,11 @@ DROP FUNCTION IF EXISTS public._arena_bot_turn(uuid, integer);
 DROP FUNCTION IF EXISTS public._arena_course_subject(text);
 DROP FUNCTION IF EXISTS public._arena_course_label(text);
 DROP FUNCTION IF EXISTS public._arena_board_size();
+DROP FUNCTION IF EXISTS public._arena_board(integer, text);
+DROP FUNCTION IF EXISTS public._arena_create_match_core(text, integer, uuid, text, boolean, text);
+DROP FUNCTION IF EXISTS public.arena_create_match(text, integer, uuid, text, boolean, text);
+DROP FUNCTION IF EXISTS public.arena_enqueue(text, integer, text, text);
+DROP FUNCTION IF EXISTS public.arena_invite(uuid, integer, text);
 
 CREATE OR REPLACE FUNCTION public._arena_board(p_count integer DEFAULT 40)
  RETURNS jsonb
