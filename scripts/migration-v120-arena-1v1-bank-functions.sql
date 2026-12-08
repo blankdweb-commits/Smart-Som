@@ -316,7 +316,7 @@ begin
   v_opp_score := public._arena_score(p_match_id, coalesce(v_opp_live, v_bot_id));
 
   v_remaining := case when v_m.starts_at is null then null
-    else greatest(0, (extract(epoch from (now() - v_m.starts_at))) * 1000)::bigint) end;
+    else greatest(0, (extract(epoch from (v_m.ends_at - now())) * 1000)::bigint) end;
 
   -- Flow: the caller's own rhythm only. Elapsed uses extract(epoch), never a
   -- raw interval cast (v101 42846).
@@ -326,7 +326,7 @@ begin
       0,
       least(
         ((extract(epoch from (now() - v_m.starts_at))) * 1000)::bigint,
-        greatest(0, (extract(epoch from (v_m.ends_at - v_m.starts_at))) * 1000)::bigint)
+        greatest(0, (extract(epoch from (v_m.ends_at - v_m.starts_at)) * 1000)::bigint)
       )
     );
   end if;

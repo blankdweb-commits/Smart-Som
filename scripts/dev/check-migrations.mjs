@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkSqlBalance } from './sql-balance.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const INVENTORY = path.join(root, 'docs/1v1/_live-inventory.json');
@@ -97,6 +98,9 @@ for (const rel of FILES) {
   for (const t of text.match(/\$\$|\$[A-Za-z_][A-Za-z0-9_]*\$/g) || []) tagCounts[t] = (tagCounts[t] || 0) + 1;
   const badTags = Object.entries(tagCounts).filter(([, n]) => n % 2 !== 0);
   check(badTags.length === 0, label + ' dollar-tags-balanced', JSON.stringify(badTags));
+
+  const bal = checkSqlBalance(text);
+  check(bal.ok, label + ' balance', bal.ok ? '' : 'line ' + bal.line + ': ' + bal.message);
 
   const begins = (text.match(/^BEGIN;/gm) || []).length;
   const commits = (text.match(/^COMMIT;/gm) || []).length;
