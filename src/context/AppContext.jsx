@@ -6,7 +6,7 @@ import { authHeaders } from '../utils/apiHeaders';
 import { ensureFreshSessionToken } from '../utils/apexFetch';
 import { safeGet, safeSet, safeRemove } from '../utils/safeStorage';
 import { dedupe, getCacheFirst, cacheClearAll, cacheTtl } from '../utils/cache';
-import { arenaCourseFlagOn, buildCreateMatchArgs, buildEnqueueArgs, buildInviteArgs } from '../lib/arenaRpcArgs';
+import { buildCreateMatchArgs, buildEnqueueArgs, buildInviteArgs } from '../lib/arenaRpcArgs';
 import { audioManager } from '../utils/audio';
 import {
   computeCurrentIdentity,
@@ -968,7 +968,7 @@ const [scEarnedTotal, setScEarnedTotal] = useState(0);
     const res = await arenaRpc('arena_create_match', buildCreateMatchArgs(
       { stake, opponentId, bot, practice },
       course,
-      arenaCourseFlagOn(import.meta.env)
+      import.meta.env.VITE_ARENA_COURSE_RPC === '1'
     ));
     syncArenaBalance(res);
     return res;
@@ -1058,7 +1058,7 @@ const [scEarnedTotal, setScEarnedTotal] = useState(0);
     const res = await arenaRpc('arena_enqueue', buildEnqueueArgs(
       { stake },
       course,
-      arenaCourseFlagOn(import.meta.env)
+      import.meta.env.VITE_ARENA_COURSE_RPC === '1'
     ));
     syncArenaBalance(res);
     return res;
@@ -1079,7 +1079,7 @@ const [scEarnedTotal, setScEarnedTotal] = useState(0);
 const arenaCourses = useCallback(() => arenaRpc('arena_courses', {}), [arenaRpc]);
 const arenaHistory = useCallback((limit = 10) => arenaRpc('arena_history', { p_limit: Number(limit) || 10 }), [arenaRpc]);
 const arenaInvite = useCallback(async ({ userId, stake = 2, course = null }) => {
-  const flagOn = arenaCourseFlagOn(import.meta.env);
+  const flagOn = import.meta.env.VITE_ARENA_COURSE_RPC === '1';
   const res = await arenaRpc('arena_invite', buildInviteArgs({ userId, stake }, course, flagOn));
   if (flagOn && course && res?.error === 'PGRST202') {
     return arenaRpc('arena_invite', buildInviteArgs({ userId, stake }, null, false));

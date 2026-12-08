@@ -1,9 +1,27 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { scan } from "./scripts/dev/secret-patterns.mjs";
+
+// Bundle secret guard (AD2): fail the build if any emitted chunk/asset
+// contains a secret-shaped string (management token, sb_secret key, or a
+// service_role JWT). Throws naming only the file and pattern type.
+const secretGuard = () => ({
+  name: "polynurse-secret-guard",
+  generateBundle(_options, bundle) {
+    for (const [fileName, item] of Object.entries(bundle)) {
+      const text = item.type === "chunk" ? item.code : typeof item.source === "string" ? item.source : "";
+      if (!text) continue;
+      const hits = scan(text);
+      for (const [pattern, count] of Object.entries(hits)) {
+        if (count > 0) throw new Error(`Secret-shaped string in bundle: ${fileName} (${pattern} x${count})`);
+      }
+    }
+  },
+});
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), secretGuard()],
   css: {
     // Emit ONE consolidated stylesheet instead of separate per-chunk vendor/css
     // files. Keeps a second render-blocking request and any duplication between

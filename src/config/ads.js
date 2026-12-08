@@ -8,11 +8,11 @@
 
 // The AdSense account (client id). A VITE_ADSENSE_CLIENT override wins so a
 // staging account or a different publisher can be used without editing code.
-const adEnv = () => (typeof import.meta !== 'undefined' && import.meta.env) || {};
-
+// Named reads only: referencing the whole import.meta.env object makes Vite
+// inline EVERY VITE_* var into the bundle (AD1 leak path) - never do that.
 export const ADSENSE_PUBLISHER_ID = 'ca-pub-7731141426940208';
 
-export const ADSENSE_CLIENT = adEnv().VITE_ADSENSE_CLIENT || ADSENSE_PUBLISHER_ID;
+export const ADSENSE_CLIENT = import.meta.env.VITE_ADSENSE_CLIENT || ADSENSE_PUBLISHER_ID;
 
 // Strict application-level rule. Every product area is listed; only the three
 // authorised areas are `true`. Anything not listed resolves to `false`.
@@ -70,9 +70,9 @@ export const isAllowedAdRoute = (pathname) => resolveAdArea(pathname) !== null;
 // (Ads → In-page ads → create a slot) into the matching VITE_* variables.
 // A placement with an empty slot id resolves to no ad.
 export const ADSENSE_PLACEMENTS = Object.freeze({
-  'dashboard-content': adEnv().VITE_ADSENSE_SLOT_DASHBOARD || '',
-  'community-feed': adEnv().VITE_ADSENSE_SLOT_COMMUNITY || '',
-  'voting-content': adEnv().VITE_ADSENSE_SLOT_VOTING || '',
+  'dashboard-content': import.meta.env.VITE_ADSENSE_SLOT_DASHBOARD || '',
+  'community-feed': import.meta.env.VITE_ADSENSE_SLOT_COMMUNITY || '',
+  'voting-content': import.meta.env.VITE_ADSENSE_SLOT_VOTING || '',
 });
 
 export const getPlacementSlotId = (placement) => ADSENSE_PLACEMENTS[placement] || '';

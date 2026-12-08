@@ -115,7 +115,7 @@ class AudioManager {
     // Log once per message in development to avoid console spam.
     if (this._logged.has(msg)) return;
     this._logged.add(msg);
-    if (import.meta.env && import.meta.env.DEV) {
+    if (import.meta.env.DEV) {
       console.warn('[Audio]', msg);
     }
   }
