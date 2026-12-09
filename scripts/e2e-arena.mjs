@@ -123,6 +123,14 @@ async function makeUser(tag, seedSc = 0) {
 // through supabase-js's PostgREST builder: the RPC contract (error payloads in
 // the jsonb body) is easier to assert, and it proves the endpoints a real
 // client would hit, exactly.
+const COURSE_FLAG = process.env.E2E_COURSE_RPC === '1';
+const courseArgs = (fn, params) => {
+  if (!COURSE_FLAG) return params;
+  if ((fn === 'arena_create_match' || fn === 'arena_enqueue' || fn === 'arena_invite') && !Object.prototype.hasOwnProperty.call(params, 'p_course')) {
+    return { ...params, p_course: 'FON' };
+  }
+  return params;
+};
 const rpc = async (u, fn, params = {}) => {
   const res = await fetch(`${URL}/rest/v1/rpc/${fn}`, {
     method: 'POST',
@@ -132,7 +140,7 @@ const rpc = async (u, fn, params = {}) => {
       'Content-Type': 'application/json',
       Accept: 'application/json',
     },
-    body: JSON.stringify(params),
+    body: JSON.stringify(courseArgs(fn, params)),
   });
   const text = await res.text();
   let data = null;

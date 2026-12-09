@@ -151,7 +151,9 @@ if (!args.includes('--yes')) {
 
 assertTestTarget();
 const env = { ...process.env };
-console.log('target ref=' + maskRef(status.ref) + ' (guard passed; real run, one process per suite, no retries)');
+const newSchema = args.includes('--new-schema');
+if (newSchema) env.E2E_COURSE_RPC = '1';
+console.log('target ref=' + maskRef(status.ref) + ' (guard passed; real run, one process per suite, no retries)' + (newSchema ? ' [new-schema: E2E_COURSE_RPC=1]' : ''));
 
 const startedAt = new Date().toISOString();
 const results = [];

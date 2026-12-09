@@ -67,11 +67,19 @@ async function makeUser(tag, seedSc = 0) {
 
 // RPCs are called over raw REST so a raised SQL error surfaces verbatim (the
 // v63 seal is a 42501 RAISE inside a trigger, not a jsonb error body).
+const COURSE_FLAG = process.env.E2E_COURSE_RPC === '1';
+const courseArgs = (fn, params) => {
+  if (!COURSE_FLAG) return params;
+  if ((fn === 'arena_create_match' || fn === 'arena_enqueue' || fn === 'arena_invite') && !Object.prototype.hasOwnProperty.call(params, 'p_course')) {
+    return { ...params, p_course: 'FON' };
+  }
+  return params;
+};
 const rpc = async (u, fn, params = {}) => {
   const res = await fetch(`${URL}/rest/v1/rpc/${fn}`, {
     method: 'POST',
     headers: { apikey: ANON, Authorization: `Bearer ${u.token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(params),
+    body: JSON.stringify(courseArgs(fn, params)),
   });
   const text = await res.text();
   let data = null; let error = null;

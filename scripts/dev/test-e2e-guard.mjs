@@ -70,6 +70,29 @@ try {
   const runnerList = runRunner(['--list'], {});
   check('runner --list exits 0 with no env', runnerList.status === 0, 'exit=' + runnerList.status);
   check('runner --list prints included and excluded sets', runnerList.out.includes('INCLUDE') && runnerList.out.includes('EXCLUDE') && runnerList.out.includes('Paystack-reachable'), runnerList.out.slice(0, 300));
+
+  // AI3: p_course flag behavior (offline, no network)
+  const makeCourseArgs = (flagOn) => {
+    const COURSE_FLAG = flagOn;
+    return (fn, params) => {
+      if (!COURSE_FLAG) return params;
+      if ((fn === 'arena_create_match' || fn === 'arena_enqueue' || fn === 'arena_invite') && !Object.prototype.hasOwnProperty.call(params, 'p_course')) {
+        return { ...params, p_course: 'FON' };
+      }
+      return params;
+    };
+  };
+  const off = makeCourseArgs(false);
+  const on = makeCourseArgs(true);
+  check('flag off: arena_create_match args unchanged', JSON.stringify(off('arena_create_match', {p_mode:'duel',p_stake:5})) === JSON.stringify({p_mode:'duel',p_stake:5}));
+  check('flag off: arena_enqueue args unchanged', JSON.stringify(off('arena_enqueue', {p_mode:'duel',p_stake:5})) === JSON.stringify({p_mode:'duel',p_stake:5}));
+  check('flag off: arena_invite args unchanged', JSON.stringify(off('arena_invite', {p_to_user:'u',p_stake:2})) === JSON.stringify({p_to_user:'u',p_stake:2}));
+  check('flag on: arena_create_match adds p_course=FON', on('arena_create_match', {p_mode:'duel'}).p_course === 'FON');
+  check('flag on: arena_enqueue adds p_course=FON', on('arena_enqueue', {p_mode:'duel'}).p_course === 'FON');
+  check('flag on: arena_invite adds p_course=FON', on('arena_invite', {p_to_user:'u'}).p_course === 'FON');
+  check('flag on: arena_invite_respond unchanged', JSON.stringify(on('arena_invite_respond', {p_invite_id:1,p_accept:true})) === JSON.stringify({p_invite_id:1,p_accept:true}));
+  check('flag on: arena_answer unchanged', JSON.stringify(on('arena_answer', {p_match_id:'m'})) === JSON.stringify({p_match_id:'m'}));
+  check('flag on: does not override explicit p_course', on('arena_create_match', {p_mode:'duel',p_course:'Anatomy'}).p_course === 'Anatomy');
 } catch (e) {
   check('harness completed', false, String(e && e.stack || e));
 } finally {
