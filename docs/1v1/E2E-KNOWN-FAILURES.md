@@ -113,3 +113,66 @@ free-practice design (fix the assertion, not the draft). forceWhistle
 is most likely a 1.5-second-margin clock-skew flake in the harness
 (widen the margin or set ends_at from DB now() - harness decision,
 not a draft change). Neither path is altered by revised v120.
+
+
+================================================================
+AI2 BASELINE (2026-12-08, OLD schema, TEST nsku...cs) - observed run
+Command: node scripts/dev/e2e-test-run.mjs --yes (default 5 suites).
+Runner wrote docs/1v1/_e2e-baseline.json (counts/names/exit codes only).
+Host check (decision 1): arena/duel-lobby/economy/arena-rules = Supabase
+only (no localhost/vercel/paystack/fetch-to-non-supabase). blitz-duel
+imports api/_blitz-duel.js handlers and calls them in-process via a fake
+req/res (no network/localhost listen; only Supabase admin calls). All 5
+in scope; none excluded.
+
+Results (runner parse; see note):
+- e2e-arena.mjs: exit=1 duration=23650ms runner-counts 21 passed / 0 failed.
+  Actual output: "4/21 passed" then FAILED list + "SUITE ERROR - Cannot read
+  properties of null (reading 'question_ids')". Real result ~4 passed, 17
+  failed + 1 suite error (runner count parser missed "N/M passed" form).
+  Failures: A1/A2/B1/B2/C1 gave INVALID_STAKE (not INSUFFICIENT_SC /
+  OPPONENT_INSUFFICIENT_SC) because create used p_stake=5 but TEST
+  _arena_rules stakes do not include 5 (only 2 observed in old rules path);
+  A3-A7/B3-B4/C2-C4 cascade from no match created; suite error when code
+  reads question_ids of null match. A1b PASS (INSUFFICIENT_SC). P1 stale id
+  PASS. Classification: test/fixture assumption mismatch on OLD schema config
+  (stakes/rules) + cascade; NOT a v120/v121 draft defect. No H2 reached
+  (suite aborted before H2) so decision 2 not applicable this run.
+- e2e-duel-lobby.mjs: exit=1 19 passed / 3 failed (real). Failures:
+  D1 "1v1 goes through the arena (escrowed)..." escrowed=0 (expected 5),
+  D2 escrow flags not set (status ready, escrow 0, held false),
+  D4 arena/legacy rows distinguishable by escrow_amount. D3 PASS.
+  Classification: D1/D2 stale expectation vs current free-practice bot
+  design (shell forces practice+stake 0 for bot) - same class as arena H2
+  (S4 item 1). D4 fails because arena side escrow is 0 (same root cause).
+  Decision 4 (report only): old behaviour = bot create returned escrowed
+  (pre-v64); new/current behaviour = bot match is free practice (escrow 0,
+  stake 0, wager_* false) by design. Options (text only): (a) change D1/D2/D4
+  to assert practice/no-escrow (matches design, like L8/H2 fix), or
+  (b) keep as-is and mark known-stale until product decides bot matches
+  should escrow again. No code change made (decision 4).
+- e2e-blitz-duel.mjs: exit=0 70 passed / 0 failed. forceWhistle path passed;
+  decision 3 not triggered.
+- e2e-economy.mjs: exit=1 12 passed / 4 failed (real). Failures:
+  "the daily faucet is OFF and says why" got DAILY_DISABLED (expected
+  FAUCETS_DISABLED) - stale error-code expectation; "lender licence gate is
+  affordable" gate/fee undefined (bank_rules key missing on TEST
+  server_config?) - environment/config drift; "borrowing 200 credits the
+  principal..." BANK_UNAVAILABLE - bank not configured/available on TEST
+  (server_config bank_rules absent -> bank unavailable path) so cascade to
+  SUITE ERROR reading smart_coins of null. Classification: stale expectation
+  (DAILY_DISABLED name) + TEST config/environment drift (missing bank_rules
+  row) causing bank-unavailable cascade. Not a v120/v121 defect.
+- e2e-arena-rules.mjs: exit=1 runner-counts 0 passed / 14 failed. Manual
+  one-off re-run (DNS/timeout class check) hit ENOTFOUND for TEST host
+  on first createUser then assertions failed - confirms environment/network
+  sensitivity; baseline runner saw 14 failures in 79s (no DNS error text in
+  captured output). Classification: EXPECTED on OLD schema (suite asserts
+  v120 p_course/INVALID_COURSE behaviour; TEST is OLD/no p_course) = stale
+  for this schema state, not a product bug. Will pass only after v120.
+
+Decision 2 (arena H2): NOT applied - H2 not reached (arena suite aborted
+early on stake/config mismatch). Decision 3 (forceWhistle): NOT applied -
+blitz-duel all passed. Decision 4: reported above (no code change).
+Leftovers (read-only): test_users=9 (@test.local), leftover_matches=1,
+leftover_queue=0. Nothing deleted.
