@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertTestTarget, targetStatus, maskRef } from './e2e-guard.mjs';
+import { parseCounts } from './runner-parse.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const BASELINE_OUT = path.join(root, 'docs/1v1/_e2e-baseline.json');
@@ -82,21 +83,6 @@ function printList() {
   for (const s of SUITES.filter((x) => !x[4])) console.log('  EXCLUDE ' + s[0] + ' | ' + s[1] + ' | creates=' + s[2] + ' cleans=' + s[3] + ' | ' + s[5]);
 }
 
-function parseCounts(out) {
-  const passedMatch = [...out.matchAll(/(\d+)\s+passed/g)];
-  const failedMatch = [...out.matchAll(/(\d+)\s+failed/g)];
-  if (passedMatch.length || failedMatch.length) {
-    return {
-      passed: passedMatch.length ? Number(passedMatch[passedMatch.length - 1][1]) : 0,
-      failed: failedMatch.length ? Number(failedMatch[failedMatch.length - 1][1]) : 0,
-    };
-  }
-  const lines = out.split('\n');
-  return {
-    passed: lines.filter((l) => /^PASS\b/.test(l.trim())).length,
-    failed: lines.filter((l) => /^FAIL\b/.test(l.trim())).length,
-  };
-}
 
 async function leftoverReport(env) {
   // Read-only counts on TEST after a real run. Never deletes anything.

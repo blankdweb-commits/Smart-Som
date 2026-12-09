@@ -23,8 +23,6 @@ function check(name, ok, detail) {
 function spawnScript(rel) {
   const env = {
     PATH: process.env.PATH || '',
-    ACCESS_TOKEN: 'fake-token',
-    SUPABASE_ACCESS_TOKEN: 'fake-token',
     VITE_SUPABASE_URL: 'https://urhcvdcpxhxmmnavkcvd.supabase.co',
   };
   const r = spawnSync(process.execPath, [path.join(root, rel)], { cwd: tmp, env, encoding: 'utf8', timeout: 30000 });
@@ -61,7 +59,7 @@ try {
   // Spawn-level: one flag only still refuses before any network.
   const oneFlag = spawnSync(process.execPath, [path.join(root, 'scripts/run-migration.mjs'), '--force-live'], {
     cwd: tmp,
-    env: { PATH: process.env.PATH || '', ACCESS_TOKEN: 'fake-token', VITE_SUPABASE_URL: 'https://urhcvdcpxhxmmnavkcvd.supabase.co' },
+    env: { PATH: process.env.PATH || '', VITE_SUPABASE_URL: 'https://urhcvdcpxhxmmnavkcvd.supabase.co' },
     encoding: 'utf8',
     timeout: 30000,
   });
@@ -97,6 +95,24 @@ try {
     check(path.basename(rel) + ' refuses when only old KEY name set (missing TOKEN)', r.status === 1 && out.includes('SUPABASE_TEST_ACCESS_TOKEN'), 'exit=' + r.status + ' out=' + out.slice(0, 160));
   }
 
+  // AJ1: the TEST-facing loaders read SUPABASE_TEST_ACCESS_TOKEN only - the
+  // LIVE-style SUPABASE_ACCESS_TOKEN name alone must refuse (no fallback).
+  for (const rel of ['scripts/dev/sql-test.mjs', 'scripts/dev/sql-live-readonly.mjs']) {
+    const r = spawnSync(process.execPath, [path.join(root, rel), 'select 1'], {
+      cwd: tmp,
+      env: {
+        PATH: process.env.PATH || '',
+        SUPABASE_TEST_URL: 'https://zzzzfake000000000000.supabase.co',
+        VITE_SUPABASE_URL: 'https://zzzzfake000000000000.supabase.co',
+        SUPABASE_ACCESS_TOKEN: 'fake-token',
+      },
+      encoding: 'utf8',
+      timeout: 30000,
+    });
+    const out = String(r.stdout || '') + String(r.stderr || '');
+    check(path.basename(rel) + ' refuses when only SUPABASE_ACCESS_TOKEN set (missing TOKEN)', r.status === 1 && out.includes('SUPABASE_TEST_ACCESS_TOKEN'), 'exit=' + r.status + ' out=' + out.slice(0, 160));
+  }
+
   // Read-only helper (scripts/dev/sql-live-readonly.mjs): every write shape
   // must be refused before fetch. Fake token + fake TEST-shaped VITE URL via
   // process env (temp cwd has a fake .env with only the LIVE URL line, which
@@ -121,7 +137,7 @@ try {
   for (const stmt of writeStmts) {
     const r = spawnSync(process.execPath, [helper, stmt], {
       cwd: tmp,
-      env: { PATH: process.env.PATH || '', SUPABASE_ACCESS_TOKEN: 'fake-token', VITE_SUPABASE_URL: 'https://zzzzfake000000000000.supabase.co' },
+      env: { PATH: process.env.PATH || '', SUPABASE_TEST_ACCESS_TOKEN: 'fake-token', VITE_SUPABASE_URL: 'https://zzzzfake000000000000.supabase.co' },
       encoding: 'utf8',
       timeout: 30000,
     });

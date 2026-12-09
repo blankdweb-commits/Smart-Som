@@ -8,8 +8,8 @@ function loadEnv(){const env={...process.env}; const p=path.join(process.cwd(),'
 export async function runReadonlyQuery(sql, env = loadEnv()) {
   const url = env.VITE_SUPABASE_URL || '';
   const ref = (url.match(/https?:\/\/([^.]+)\./) || [])[1] || '';
-  const token = env.SUPABASE_ACCESS_TOKEN || env.ACCESS_TOKEN;
-  if (!token) { const e = new Error('Missing SUPABASE_ACCESS_TOKEN'); e.code = 'MISSING_TOKEN'; throw e; }
+  const token = env.SUPABASE_TEST_ACCESS_TOKEN;
+  if (!token) { const e = new Error('Missing SUPABASE_TEST_ACCESS_TOKEN'); e.code = 'MISSING_TOKEN'; throw e; }
   if (!ref) { const e = new Error('Missing VITE_SUPABASE_URL'); e.code = 'MISSING_REF'; throw e; }
   const first = sql.trim().replace(/^\/\*[\s\S]*?\*\/\s*/, '').replace(/^--.*$/m, '').trim().split(/\s+/)[0]?.toLowerCase();
   if (!['select', 'with', 'values', 'table', 'show', 'explain'].includes(first)) {
