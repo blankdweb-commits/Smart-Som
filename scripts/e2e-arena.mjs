@@ -47,7 +47,7 @@ process.env.SUPABASE_TEST_SECRET_KEY = process.env.SUPABASE_TEST_SECRET_KEY || e
 const URL = env.SUPABASE_TEST_URL;
 const ANON = env.SUPABASE_TEST_PUBLISHABLE_KEY;
 const SERVICE = env.SUPABASE_TEST_SECRET_KEY;
-const MGMT_TOKEN = env.SUPABASE_ACCESS_TOKEN;
+const MGMT_TOKEN = env.SUPABASE_TEST_ACCESS_TOKEN;
 const PROJECT_REF = (URL || '').replace('https://', '').split('.')[0];
 console.log('E2E_TARGET=test ref=' + PROJECT_REF.slice(0,4) + '...' + PROJECT_REF.slice(-2));
 
@@ -71,7 +71,7 @@ async function adminSql(sql) {
   if (!MGMT_TOKEN) {
     if (!mgmtWarned) {
       mgmtWarned = true;
-      console.log('NOTE: no SUPABASE_ACCESS_TOKEN — time-travel checks will be skipped');
+      console.log('NOTE: no SUPABASE_TEST_ACCESS_TOKEN — time-travel checks will be skipped');
     }
     return null;
   }
@@ -86,7 +86,7 @@ async function adminSql(sql) {
     // easy to mistake for a test failure. Say so, and say how to fix it.
     if (res.status === 401 || res.status === 403) {
       throw new Error(
-        'MANAGEMENT_TOKEN_INVALID — SUPABASE_ACCESS_TOKEN is rejected by the '
+        'MANAGEMENT_TOKEN_INVALID — SUPABASE_TEST_ACCESS_TOKEN is rejected by the '
         + 'Supabase Management API, so the clock fast-forward cannot run and the '
         + 'settlement/lifecycle tests below cannot execute. Paste a fresh sbp_ '
         + 'token into .env (Supabase dashboard -> Account -> Access Tokens), then '
@@ -702,8 +702,11 @@ try {
       && (await matchRow(BM))?.status === 'ready',
     `matchId=${BM}`);
 
-  log('H2 a bot match escrows the human stake once',
-    await balanceOf(B1.id) === 75, `b1=${await balanceOf(B1.id)}`);
+  // AK decision 6: tutor practice is free by design (shell forces practice +
+  // stake 0 for any bot match) - assert no coins move and no escrow ledger row.
+  log('H2 a bot match moves NO coins (tutor practice is free)',
+    await balanceOf(B1.id) === 80 && (await ledgerFor(BM)).length === 0,
+    `b1=${await balanceOf(B1.id)} escrowRows=${(await ledgerFor(BM)).length}`);
 
   const bStart = await rpc(B1, 'arena_start', { p_match_id: BM });
   log('H3 a bot match starts immediately (no opponent handshake needed)',

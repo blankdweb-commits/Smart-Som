@@ -228,27 +228,34 @@ try {
   // ------------------------------------------------------------------
   // D. The arena owns 1v1 now
   // ------------------------------------------------------------------
+  // AK decision 5: a bot match is free practice by design - assert no coins
+  // move (balance unchanged) and no escrow ledger row, like arena H2/L8.
+  const p1BeforeBot = await balanceOf(P1.id);
   const arenaMatch = await rpc(P1, 'arena_create_match', { p_mode: 'duel', p_stake: 5, p_bot: 'house' });
   const AM = arenaMatch.data?.matchId;
   if (AM) matchIds.add(AM);
-  log('D1 1v1 goes through the arena (escrowed) and is the blitz format',
+  log('D1 1v1 goes through the arena (bot practice moves NO coins) and is the blitz format',
     arenaMatch.data?.ok === true && arenaMatch.data?.format === 'blitz'
-      && arenaMatch.data?.escrowed === 5,
-    `matchId=${AM} escrowed=${arenaMatch.data?.escrowed}`);
+      && arenaMatch.data?.escrowed === 0 && (await balanceOf(P1.id)) === p1BeforeBot,
+    `matchId=${AM} escrowed=${arenaMatch.data?.escrowed} p1=${await balanceOf(P1.id)} before=${p1BeforeBot}`);
 
+  const botLedger = AM ? ((await admin.from('smart_coin_ledger').select('id').eq('ref_type', 'competitive_match').eq('ref_id', AM)).data || []) : [];
   const arenaRow = await matchRow(AM);
-  log('D2 the arena match carries escrow flags the legacy path never set',
-    arenaRow?.escrow_amount === 5 && arenaRow?.wager_creator_held === true
-      && arenaRow?.status === 'ready',
-    `escrow=${arenaRow?.escrow_amount} held=${arenaRow?.wager_creator_held} status=${arenaRow?.status}`);
+  log('D2 the arena practice row carries NO escrow (free bot practice)',
+    arenaRow?.escrow_amount === 0 && arenaRow?.wager_creator_held === false
+      && arenaRow?.status === 'ready' && botLedger.length === 0,
+    `escrow=${arenaRow?.escrow_amount} held=${arenaRow?.wager_creator_held} status=${arenaRow?.status} ledger=${botLedger.length}`);
 
   const cancelled = await rpc(P1, 'arena_cancel', { p_match_id: AM });
   log('D3 cancelling before the clock opens refunds in full',
     cancelled.data?.ok === true && await balanceOf(P1.id) === 110,
     `p1=${await balanceOf(P1.id)}`);
 
-  log('D4 arena and legacy rows are distinguishable by escrow_amount',
-    (await matchRow(M))?.escrow_amount === 0 && (await matchRow(AM))?.escrow_amount === 5);
+  const legacyRow = await matchRow(M);
+  const arenaAfter = await matchRow(AM);
+  log('D4 practice arena row and legacy row both hold no escrow (arena still identified by format)',
+    legacyRow?.escrow_amount === 0 && arenaAfter?.escrow_amount === 0 && arenaAfter?.format === 'blitz',
+    `legacy=${legacyRow?.escrow_amount} arena=${arenaAfter?.escrow_amount} format=${arenaAfter?.format}`);
 
 } catch (err) {
   log('SUITE ERROR — ' + (err?.message || err), false);

@@ -176,3 +176,32 @@ early on stake/config mismatch). Decision 3 (forceWhistle): NOT applied -
 blitz-duel all passed. Decision 4: reported above (no code change).
 Leftovers (read-only): test_users=9 (@test.local), leftover_matches=1,
 leftover_queue=0. Nothing deleted.
+
+================================================================
+AK3 BASELINE (2026-12-09, OLD schema, TEST nsku...cs) - after AK2 config seed
+Runner parser fixed (AJ1); server_config seeded repo-derived (AK2, 9 keys).
+First runner pass (fixed parser): arena 32p/1f, duel-lobby 19p/3f,
+blitz-duel 70p/0f, economy 14p/2f, arena-rules 0p/14f.
+- arena: the 1 failure was SUITE ERROR MANAGEMENT_TOKEN_INVALID (suite read
+  SUPABASE_ACCESS_TOKEN at e2e-arena.mjs:50). Classification: TEST BUG (stale
+  token name). Fixed to SUPABASE_TEST_ACCESS_TOKEN. H2 was not reached in
+  that pass; per decision 6 H2 now asserts NO coins move (practice is free:
+  balance stays 80, no escrow ledger row). Verified: 142/142.
+- duel-lobby: D1 (bot match escrowed=0, expected 5), D2 (escrow flags),
+  D4 (arena/legacy distinguishable by escrow_amount). Classification: STALE
+  TEST vs free bot practice (same class as H2). Per decision 5 D1 now asserts
+  no coins move (balance unchanged, no escrow ledger row); D2 asserts no
+  escrow; D4 asserts both rows hold no escrow with the arena row still
+  identified by format='blitz'. Verified: 22/22.
+- blitz-duel: 70/70, forceWhistle passed (decision 3 not triggered).
+- economy: "borrowing 200 credits the principal..." returns BANK_UNAVAILABLE
+  because worldbank_borrow requires a profiles.role='super_admin' bank wallet,
+  which TEST does not have (DATA, not config). SUITE ERROR reading
+  smart_coins of null cascades from the same missing row. Classification:
+  BLOCKED (TEST data), no test change, reported as text.
+- arena-rules: 0/14 - expected on the OLD schema (suite asserts v120
+  p_course behaviour); excluded from pass criteria.
+Stale error names (decision 7): no change needed - with the economy config
+seeded, the daily-faucet test passes (FAUCETS_DISABLED path) and the lender
+licence gate test passes (loan config present).
+Leftovers (read-only): 32 test users, 1 match, 0 queue rows. Nothing deleted.
