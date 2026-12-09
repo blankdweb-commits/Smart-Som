@@ -4,12 +4,18 @@
 // same SELECT-only enforcement, same refusal behaviour, no weakening.
 import fs from 'fs';
 import path from 'path';
+import { createHash } from 'crypto';
 function loadEnv(){const env={...process.env}; const p=path.join(process.cwd(),'.env'); if(fs.existsSync(p)){for(const line of fs.readFileSync(p,'utf8').split(/\r?\n/)){const m=line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/); if(m&&env[m[1]]===undefined) env[m[1]]=m[2];}} return env;}
 export async function runReadonlyQuery(sql, env = loadEnv()) {
   const url = env.VITE_SUPABASE_URL || '';
   const ref = (url.match(/https?:\/\/([^.]+)\./) || [])[1] || '';
-  const token = env.SUPABASE_TEST_ACCESS_TOKEN;
-  if (!token) { const e = new Error('Missing SUPABASE_TEST_ACCESS_TOKEN'); e.code = 'MISSING_TOKEN'; throw e; }
+  const token = env.SUPABASE_LIVE_ACCESS_TOKEN;
+  if (!token) { const e = new Error('LIVE reads are disabled: SUPABASE_LIVE_ACCESS_TOKEN is not set.'); e.code = 'MISSING_TOKEN'; throw e; }
+  const testToken = env.SUPABASE_TEST_ACCESS_TOKEN;
+  if (testToken) {
+    const sha = (v) => createHash('sha256').update(String(v)).digest('hex');
+    if (sha(token) === sha(testToken)) { const e = new Error('REFUSED: LIVE token equals the TEST token (same sha256)'); e.code = 'REFUSED'; throw e; }
+  }
   if (!ref) { const e = new Error('Missing VITE_SUPABASE_URL'); e.code = 'MISSING_REF'; throw e; }
   const first = sql.trim().replace(/^\/\*[\s\S]*?\*\/\s*/, '').replace(/^--.*$/m, '').trim().split(/\s+/)[0]?.toLowerCase();
   if (!['select', 'with', 'values', 'table', 'show', 'explain'].includes(first)) {
