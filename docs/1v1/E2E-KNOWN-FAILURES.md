@@ -205,3 +205,13 @@ Stale error names (decision 7): no change needed - with the economy config
 seeded, the daily-faucet test passes (FAUCETS_DISABLED path) and the lender
 licence gate test passes (loan config present).
 Leftovers (read-only): 32 test users, 1 match, 0 queue rows. Nothing deleted.
+
+================================================================
+AL1 FINAL OLD-SCHEMA BASELINE (2026-12-09, TEST nsku...cs, after AK config seed)
+Runner (fixed parser): arena 142/142, duel-lobby 22/22, blitz-duel 70/70,
+economy 14 passed + 2 counted failures (the known BLOCKED "borrowing 200..."
+bank-wallet item plus its cascading SUITE ERROR), arena-rules 0/14 (expected
+on OLD, excluded from pass criteria).
+Saved verbatim as docs/1v1/_e2e-baseline-old-schema.json (counts + suite
+names + exit codes + timing only; the original _e2e-baseline.json is not
+staged).
