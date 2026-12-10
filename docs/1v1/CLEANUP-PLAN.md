@@ -119,20 +119,19 @@ External backups live outside the repo under `C:\polynurse-backup\` and are not 
 this plan. Runtime backups from the FINISH-3 work are in
 `C:\polynurse-backup\20261206-m1-f4f6\`.
 
-## I. Unreachable after the AM social-panel change (kept on purpose)
+## I. Unreachable or URL-only after the AO social-bar change (kept on purpose)
 
-AM decision 1 replaced the social-hub bar with three tabs - Beg for SC (`requests`),
-Coins (`wallet`), Cosmetics (`cosmetics`) - on the Leaderboard page and on both player
-cards. Nothing was deleted; these are now unreachable from the bar and from the URL:
+AO decision 1 put Friends and Rivals back in the social bar (Leaderboard page and both
+player cards), so the AM "unreachable" entry for them is withdrawn. AO decision 2 keeps
+the other panels in the code, reachable by URL only. Nothing was deleted.
 
 | item | path | evidence | risk | recommended action | gate before acting |
 |---|---|---|---|---|---|
-| Friends/Rivals panels | `src/components/SocialPanel.jsx` | the bar no longer lists `friends`/`rivals`; `?tab=friends|rivals` falls back to ranking | LOW: component kept intact with its `friend_list` hook | Keep until the owner retires the relationship hub, then remove with its Leaderboard cases and hero entries | Confirm no route or notification links to `?tab=friends`/`?tab=rivals` (`/rivals` redirects to `?tab=friends` today, so update `src/pages/Rivals.jsx` first) |
-| Activity panel | `src/components/ActivityPanel.jsx` | the bar no longer lists `activity`; `?tab=activity` falls back to ranking | LOW: kept with its `social_activity_feed` hook | Keep, or fold the feed elsewhere later | `git grep social_activity_feed` shows no other live caller |
-| Leaderboard wiring for the three above | `src/pages/Leaderboard.jsx` (imports, HERO entries, switch cases) | cases can never be reached because the tab id is normalised to `ranking` first | LOW | Remove together with the panels above | Same gate as the first row |
+| Activity panel | `src/components/ActivityPanel.jsx` | the bar does not list `activity`; `?tab=activity` falls back to ranking | LOW: kept with its `social_activity_feed` hook | Keep, or fold the feed elsewhere later | `git grep social_activity_feed` shows no other live caller |
+| Leaderboard wiring for Activity | `src/pages/Leaderboard.jsx` (import, HERO entry, switch case) | the case can never be reached because the tab id is normalised to `ranking` first | LOW | Remove together with the panel | Same gate as above |
+| Beg for SC, Coins, Cosmetics | `src/components/RequestsPanel.jsx`, `WalletPanel.jsx` (+ `RivalLoans.jsx`), `CosmeticsPanel.jsx` | not in the bar; reachable by URL: `?tab=requests` or `beg`, `wallet` or `coins`, `cosmetics` | LOW: working panels, just not linked from the bar | Keep; link them again if the bar grows | A real in-app link (not just the URL) before calling them reachable in-app |
 
-The remaining bar ids and aliases are: `requests`/`beg`, `wallet`/`coins`, `cosmetics`
-and `ranking` (default; not in the bar).
+The bar ids are `friends` and `rivals`; `ranking` is the default and is not in the bar.
 
 ## Order of work (suggested)
 

@@ -1,12 +1,12 @@
 import React from 'react';
 
 /**
- * SocialTabBar - the three-tab social bar shared by the Leaderboard hub
+ * SocialTabBar - the two-tab social bar shared by the Leaderboard hub
  * (src/pages/Leaderboard.jsx) and the player card (src/components/PlayerSheet.jsx).
  *
- * AM decision 1 + mobile requirement (b): ONE row of THREE equal columns
- * (grid-cols-3), never a horizontal scroller, so "Beg for SC" can wrap to two
- * lines instead of pushing the other pills off-screen. Every pill is at least
+ * AO decision 1 + mobile requirement (b): ONE row of TWO equal columns
+ * (grid-cols-2), never a horizontal scroller, so a long label can wrap to two
+ * lines instead of pushing the other pill off-screen. Every pill is at least
  * 44 px high and is the full width of its column, so the whole cell is
  * tappable. The selected state is not colour alone: the active pill also
  * carries an underline marker (and aria-selected for assistive tech).
@@ -14,7 +14,7 @@ import React from 'react';
  * tabs: [{ key, label, icon }] - icon is a lucide component.
  */
 const SocialTabBar = ({ tabs, activeKey, onSelect, ariaLabel = 'Social hub sections' }) => (
-  <div role="tablist" aria-label={ariaLabel} className="mb-4 grid grid-cols-3 gap-1.5">
+  <div role="tablist" aria-label={ariaLabel} className="mb-4 grid grid-cols-2 gap-1.5">
     {tabs.map(({ key, label, icon: Icon }) => {
       const active = key === activeKey;
       return (

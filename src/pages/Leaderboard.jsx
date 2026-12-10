@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAppContext } from '../context/AppContext';
 import { usePlayerSheet } from '../hooks/usePlayerSheet';
-import { ArrowLeft, Swords, Trophy, Coins, Crown, Wallet } from '../components/Icons';
+import { ArrowLeft, Swords, Trophy, Coins, Crown, Wallet, Users } from '../components/Icons';
 import BrandLogo from '../components/BrandLogo';
 import RankingBoard, { PAGE_SIZE as RANKING_PAGE_SIZE } from '../components/RankingBoard';
 import SocialTabBar from '../components/SocialTabBar';
@@ -31,11 +31,12 @@ import { BLOCKED_COPY } from '../data/challengeCopy';
  * the same rule: one in flight at a time, and the same refusal copy. Two
  * independent implementations is how you get two different bugs.
  */
-const TAB_ICONS = { requests: Coins, wallet: Wallet, cosmetics: Crown };
-// AM decision 1: the pill bar carries exactly the three social tabs, one row
-// of three equal columns. Ranking is NOT in the bar - it is the page default
-// when no ?tab= is set (and ?tab=ranking stays valid). Labels live in
-// src/lib/playerCardTabs.js so this page and the player card cannot drift.
+const TAB_ICONS = { friends: Users, rivals: Swords };
+// AO decision 1: the pill bar carries exactly Friends and Rivals, one row of
+// two equal columns. Beg for SC (requests), Coins (wallet) and Cosmetics stay
+// reachable by URL only (AO decision 2). Ranking is NOT in the bar - it is the
+// page default when no ?tab= is set (and ?tab=ranking stays valid). Labels
+// live in src/lib/playerCardTabs.js so this page and the player card cannot drift.
 const TAB_ITEMS = SOCIAL_TABS.map((t) => ({ ...t, icon: TAB_ICONS[t.key] }));
 const DEFAULT_TAB = 'ranking';
 
@@ -142,10 +143,10 @@ const Leaderboard = () => {
   const walletView = params.get('view') === 'loans' ? 'loans' : 'wallet';
 
   const panel = useMemo(() => {
-    // AM decision 1: the friends/rivals/activity cases below are UNREACHABLE
-    // from the bar and the URL now (they fall back to ranking). They are kept
-    // on purpose, with their panels and data hooks, and listed in
-    // docs/1v1/CLEANUP-PLAN.md.
+    // AO decision 2: the activity case below is UNREACHABLE from the bar and
+    // the URL now (activity falls back to ranking). It is kept on purpose,
+    // with its panel and data hook, and listed in docs/1v1/CLEANUP-PLAN.md.
+    // The requests/wallet/cosmetics cases stay reachable by URL only.
     switch (tab) {
       case 'friends':
         return <SocialPanel relType="friend" stake={stake} onOpenProfile={profile.open} onChallenge={sendChallenge} challengeBusy={challengeBusy} />;
