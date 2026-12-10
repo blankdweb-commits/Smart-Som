@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAppContext } from '../context/AppContext';
 import { usePlayerSheet } from '../hooks/usePlayerSheet';
-import { ArrowLeft, Swords, Trophy, Users, Sparkles, Crown, Coins, Wallet } from '../components/Icons';
+import { ArrowLeft, Swords, Trophy, Coins, Crown, Wallet } from '../components/Icons';
 import BrandLogo from '../components/BrandLogo';
 import RankingBoard, { PAGE_SIZE as RANKING_PAGE_SIZE } from '../components/RankingBoard';
 import SocialTabBar from '../components/SocialTabBar';
@@ -11,6 +11,7 @@ import ActivityPanel from '../components/ActivityPanel';
 import CosmeticsPanel from '../components/CosmeticsPanel';
 import RequestsPanel from '../components/RequestsPanel';
 import WalletPanel from '../components/WalletPanel';
+import { SOCIAL_TABS, resolveSocialTab } from '../lib/playerCardTabs';
 import { BLOCKED_COPY } from '../data/challengeCopy';
 
 /**
@@ -30,15 +31,13 @@ import { BLOCKED_COPY } from '../data/challengeCopy';
  * the same rule: one in flight at a time, and the same refusal copy. Two
  * independent implementations is how you get two different bugs.
  */
-const TABS = [
-  { key: 'ranking', label: 'Ranking', icon: Trophy },
-  { key: 'friends', label: 'Friends', icon: Users },
-  { key: 'rivals', label: 'Rivals', icon: Swords },
-  { key: 'requests', label: 'Requests', icon: Coins },
-  { key: 'activity', label: 'Activity', icon: Sparkles },
-  { key: 'wallet', label: 'Wallet', icon: Wallet },
-  { key: 'cosmetics', label: 'Cosmetics', icon: Crown },
-];
+const TAB_ICONS = { requests: Coins, wallet: Wallet, cosmetics: Crown };
+// AM decision 1: the pill bar carries exactly the three social tabs, one row
+// of three equal columns. Ranking is NOT in the bar - it is the page default
+// when no ?tab= is set (and ?tab=ranking stays valid). Labels live in
+// src/lib/playerCardTabs.js so this page and the player card cannot drift.
+const TAB_ITEMS = SOCIAL_TABS.map((t) => ({ ...t, icon: TAB_ICONS[t.key] }));
+const DEFAULT_TAB = 'ranking';
 
 const HERO = {
   ranking: {
@@ -77,7 +76,11 @@ const Leaderboard = () => {
   const [params, setParams] = useSearchParams();
 
   const myId = session?.user?.id || null;
-  const tab = TABS.some((t) => t.key === params.get('tab')) ? params.get('tab') : 'ranking';
+  // Decision 5: requests/wallet/cosmetics keep working, beg/coins are aliases,
+  // everything else (friends, rivals, activity, junk) falls back to ranking.
+  const rawTab = params.get('tab');
+  const socialTab = resolveSocialTab(rawTab);
+  const tab = rawTab === DEFAULT_TAB ? DEFAULT_TAB : socialTab || DEFAULT_TAB;
 
   const [challengeBusy] = useState(null);
   const [notice, setNotice] = useState(null);
@@ -139,6 +142,10 @@ const Leaderboard = () => {
   const walletView = params.get('view') === 'loans' ? 'loans' : 'wallet';
 
   const panel = useMemo(() => {
+    // AM decision 1: the friends/rivals/activity cases below are UNREACHABLE
+    // from the bar and the URL now (they fall back to ranking). They are kept
+    // on purpose, with their panels and data hooks, and listed in
+    // docs/1v1/CLEANUP-PLAN.md.
     switch (tab) {
       case 'friends':
         return <SocialPanel relType="friend" stake={stake} onOpenProfile={profile.open} onChallenge={sendChallenge} challengeBusy={challengeBusy} />;
@@ -172,7 +179,7 @@ const Leaderboard = () => {
       <div className="flex items-center justify-between mb-6">
         <button
           onClick={() => navigate('/dashboard')}
-          className="flex items-center gap-2 text-slate-500 dark:text-slate-400 hover:text-polynurse-700 dark:hover:text-polynurse-300 font-bold text-sm transition"
+          className="flex min-h-[44px] items-center gap-2 text-slate-500 dark:text-slate-400 hover:text-polynurse-700 dark:hover:text-polynurse-300 font-bold text-sm transition"
         >
           <ArrowLeft size={18} /> Back
         </button>
@@ -183,18 +190,18 @@ const Leaderboard = () => {
           <Trophy size={120} />
         </div>
         <h1 className="text-2xl font-black uppercase tracking-tight relative z-10">{hero.title}</h1>
-        <p className="text-[10px] uppercase font-black text-white/70 tracking-widest relative z-10 mt-1">
+        <p className="text-xs uppercase font-black text-white/70 tracking-widest relative z-10 mt-1">
           {hero.sub}
         </p>
       </div>
 
-      <SocialTabBar tabs={TABS} activeKey={tab} onSelect={setTab} ariaLabel="Social hub sections" />
+      <SocialTabBar tabs={TAB_ITEMS} activeKey={socialTab} onSelect={setTab} ariaLabel="Social hub sections" />
 
       {notice && (
         <div role="status" className="mb-4 flex items-center gap-2 bg-polynurse-50 dark:bg-slate-800/60 text-polynurse-800 dark:text-polynurse-200 text-sm font-bold rounded-2xl px-4 py-3">
           <Swords size={15} className="shrink-0" />
-          <span className="flex-1">{notice}</span>
-          <button onClick={() => setNotice(null)} className="underline shrink-0">Dismiss</button>
+          <span className="min-w-0 flex-1 break-words">{notice}</span>
+          <button onClick={() => setNotice(null)} className="inline-flex min-h-[44px] shrink-0 items-center underline">Dismiss</button>
         </div>
       )}
 

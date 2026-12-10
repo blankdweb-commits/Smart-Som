@@ -119,6 +119,21 @@ External backups live outside the repo under `C:\polynurse-backup\` and are not 
 this plan. Runtime backups from the FINISH-3 work are in
 `C:\polynurse-backup\20261206-m1-f4f6\`.
 
+## I. Unreachable after the AM social-panel change (kept on purpose)
+
+AM decision 1 replaced the social-hub bar with three tabs - Beg for SC (`requests`),
+Coins (`wallet`), Cosmetics (`cosmetics`) - on the Leaderboard page and on both player
+cards. Nothing was deleted; these are now unreachable from the bar and from the URL:
+
+| item | path | evidence | risk | recommended action | gate before acting |
+|---|---|---|---|---|---|
+| Friends/Rivals panels | `src/components/SocialPanel.jsx` | the bar no longer lists `friends`/`rivals`; `?tab=friends|rivals` falls back to ranking | LOW: component kept intact with its `friend_list` hook | Keep until the owner retires the relationship hub, then remove with its Leaderboard cases and hero entries | Confirm no route or notification links to `?tab=friends`/`?tab=rivals` (`/rivals` redirects to `?tab=friends` today, so update `src/pages/Rivals.jsx` first) |
+| Activity panel | `src/components/ActivityPanel.jsx` | the bar no longer lists `activity`; `?tab=activity` falls back to ranking | LOW: kept with its `social_activity_feed` hook | Keep, or fold the feed elsewhere later | `git grep social_activity_feed` shows no other live caller |
+| Leaderboard wiring for the three above | `src/pages/Leaderboard.jsx` (imports, HERO entries, switch cases) | cases can never be reached because the tab id is normalised to `ranking` first | LOW | Remove together with the panels above | Same gate as the first row |
+
+The remaining bar ids and aliases are: `requests`/`beg`, `wallet`/`coins`, `cosmetics`
+and `ranking` (default; not in the bar).
+
 ## Order of work (suggested)
 
 1. C: delete the two dead `eslint-disable` directives (tiny, safe).

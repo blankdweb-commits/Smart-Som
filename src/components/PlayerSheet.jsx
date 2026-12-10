@@ -58,11 +58,11 @@ export const PlayerTile = ({ userId, name, size = 'md', online }) => {
 
 const Row = ({ label, value, icon: Icon }) => (
   <div className="flex items-center justify-between gap-3 py-2 border-b border-slate-100 dark:border-slate-700/60 last:border-0">
-    <span className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest text-slate-400">
+    <span className="flex min-w-0 items-center gap-1.5 text-[11px] font-black uppercase tracking-widest text-slate-400">
       {Icon && <Icon size={12} />}
       {label}
     </span>
-    <span className="text-sm font-black text-slate-800 dark:text-white tabular-nums">{value}</span>
+    <span className="min-w-0 text-right text-sm font-black text-slate-800 dark:text-white tabular-nums break-words">{value}</span>
   </div>
 );
 
@@ -172,14 +172,15 @@ const PlayerSheet = ({ userId, seed, onClose, onChallenge, challengeBusy, canCha
         aria-modal="true"
         aria-label={`${name}'s profile`}
         tabIndex={-1}
-        className="absolute inset-x-0 bottom-0 sm:inset-0 sm:m-auto sm:h-fit sm:max-h-[88vh] sm:max-w-md max-h-[88vh] overflow-y-auto bg-white dark:bg-slate-900 rounded-t-[2rem] sm:rounded-[2rem] p-6 pb-8 shadow-2xl outline-none"
+        className="absolute inset-x-0 bottom-0 sm:inset-0 sm:m-auto sm:h-fit sm:max-w-md max-h-[90vh] overflow-y-auto overscroll-contain bg-white dark:bg-slate-900 rounded-t-[2rem] sm:rounded-[2rem] p-6 pb-8 shadow-2xl outline-none"
+        style={{ maxHeight: '90dvh', paddingBottom: 'calc(2rem + env(safe-area-inset-bottom))' }}
       >
         <button
           onClick={onClose}
           aria-label="Close profile"
-          className="absolute right-4 top-4 w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition"
+          className="absolute right-4 top-4 w-11 h-11 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition"
         >
-          <X size={16} />
+          <X size={18} />
         </button>
 
         <div className="flex items-center gap-4 pr-10">
@@ -216,7 +217,7 @@ const PlayerSheet = ({ userId, seed, onClose, onChallenge, challengeBusy, canCha
           <button
             onClick={() => onChallenge(d || seed)}
             disabled={challengeBusy || canChallenge === false}
-            className="mt-4 w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-apex-600 hover:bg-apex-700 disabled:opacity-50 text-white text-[11px] font-black uppercase tracking-widest transition"
+            className="mt-4 w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl bg-apex-600 hover:bg-apex-700 disabled:opacity-50 text-white text-[11px] font-black uppercase tracking-widest transition"
           >
             {challengeBusy ? <Loader2 size={14} className="animate-spin" /> : <Swords size={14} />}
             {challengeLabel || 'Challenge to a duel'}
@@ -321,11 +322,10 @@ const PlayerSheet = ({ userId, seed, onClose, onChallenge, challengeBusy, canCha
           </Section>
         )}
 
-        {/* AA3/AH2: social-hub tab bar embedded in the card. Own card shows
-            all six pills; another player's card shows Friends/Rivals/
-            Activity as shortcuts to the viewer's own hub panels (no data
-            about the viewed player, no new read). Tabs navigate to
-            /leaderboard?tab=... - panels stay page-level. */}
+        {/* AM decision 4: the SAME three-tab bar (Beg for SC, Coins, Cosmetics)
+            on your own card and on another player's card. Every pill opens the
+            VIEWER's own hub panel via /leaderboard?tab=... - the card shows no
+            data about the viewed player and makes no new read or RPC. */}
         {d && (
           <div className="mt-5">
             <SocialTabBar

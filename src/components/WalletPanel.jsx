@@ -20,7 +20,7 @@ const WalletPanel = ({ initialView = 'wallet' }) => {
             <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-slate-400">
               <Wallet size={13} /> Smart Coins
             </p>
-            <p className="mt-1 text-4xl font-black tabular-nums text-slate-900 dark:text-white">{balance}</p>
+            <p className="mt-1 text-4xl font-black tabular-nums break-words text-slate-900 dark:text-white">{balance}</p>
             <p className="mt-1 text-xs font-bold text-slate-400">
               {earned.toLocaleString()} SC earned all time
             </p>
@@ -37,13 +37,13 @@ const WalletPanel = ({ initialView = 'wallet' }) => {
         </button>
       </div>
 
-      <div className="mb-4 flex gap-1.5 overflow-x-auto pb-1">
+      <div className="mb-4 flex flex-wrap gap-1.5 pb-1">
         <button
           role="tab"
           type="button"
           aria-selected={view === 'wallet'}
           onClick={() => setView('wallet')}
-          className={`shrink-0 rounded-full px-4 py-2 text-[10px] font-black uppercase tracking-widest transition ${
+          className={`inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full px-4 text-xs font-black uppercase tracking-widest transition ${
             view === 'wallet'
               ? 'bg-polynurse-700 text-white'
               : 'border border-slate-200 bg-white text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400'
@@ -56,7 +56,7 @@ const WalletPanel = ({ initialView = 'wallet' }) => {
           type="button"
           aria-selected={view === 'loans'}
           onClick={() => setView('loans')}
-          className={`shrink-0 rounded-full px-4 py-2 text-[10px] font-black uppercase tracking-widest transition ${
+          className={`inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full px-4 text-xs font-black uppercase tracking-widest transition ${
             view === 'loans'
               ? 'bg-polynurse-700 text-white'
               : 'border border-slate-200 bg-white text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400'

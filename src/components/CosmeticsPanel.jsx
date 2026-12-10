@@ -122,7 +122,7 @@ const CosmeticsPanel = () => {
         <button
           onClick={load}
           disabled={loading}
-          className="flex items-center gap-2 text-polynurse-700 dark:text-polynurse-300 font-black text-xs uppercase tracking-widest disabled:opacity-40 transition"
+          className="inline-flex min-h-[44px] items-center gap-2 text-polynurse-700 dark:text-polynurse-300 font-black text-xs uppercase tracking-widest disabled:opacity-40 transition"
         >
           <RefreshCw size={16} className={loading ? 'animate-spin' : ''} /> Refresh
         </button>
@@ -137,7 +137,7 @@ const CosmeticsPanel = () => {
         <div role="status" className="mb-4 flex items-center gap-2 bg-polynurse-50 dark:bg-slate-800/60 text-polynurse-800 dark:text-polynurse-200 text-sm font-bold rounded-2xl px-4 py-3">
           <Crown size={15} className="shrink-0 text-amber-500" />
           <span className="flex-1">{notice}</span>
-          <button onClick={() => setNotice(null)} className="underline shrink-0">Dismiss</button>
+          <button onClick={() => setNotice(null)} className="inline-flex min-h-[44px] shrink-0 items-center underline">Dismiss</button>
         </div>
       )}
 
@@ -165,7 +165,7 @@ const CosmeticsPanel = () => {
                     <Crown size={22} />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="font-black text-slate-900 dark:text-white">
+                    <p className="font-black text-slate-900 dark:text-white break-words">
                       {item.title}
                       {held?.equipped && (
                         <span className="ml-2 text-[9px] font-black uppercase tracking-widest text-amber-600 dark:text-amber-400">
@@ -184,7 +184,7 @@ const CosmeticsPanel = () => {
                     <button
                       onClick={() => toggle(held)}
                       disabled={busy === item.sku}
-                      className="rounded-full border border-polynurse-300 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-polynurse-700 dark:text-polynurse-300 disabled:opacity-40 transition"
+                      className="inline-flex min-h-[44px] items-center rounded-full border border-polynurse-300 px-4 text-xs font-black uppercase tracking-widest text-polynurse-700 dark:text-polynurse-300 disabled:opacity-40 transition"
                     >
                       {busy === item.sku ? 'Working' : held.equipped ? 'Unequip' : 'Equip'}
                     </button>
@@ -194,7 +194,7 @@ const CosmeticsPanel = () => {
                         onClick={() => buy(item)}
                         disabled={busy === item.sku || !affordable}
                         title={affordable ? `Buy for ${price} Smart Coins` : 'Not enough Smart Coins'}
-                        className="rounded-full bg-polynurse-700 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-white transition hover:bg-polynurse-800 disabled:bg-slate-200 disabled:text-slate-500 dark:disabled:bg-slate-700 dark:disabled:text-slate-400 disabled:cursor-not-allowed"
+                        className="inline-flex min-h-[44px] items-center rounded-full bg-polynurse-700 px-4 text-xs font-black uppercase tracking-widest text-white transition hover:bg-polynurse-800 disabled:bg-slate-200 disabled:text-slate-500 dark:disabled:bg-slate-700 dark:disabled:text-slate-400 disabled:cursor-not-allowed"
                       >
                         {busy === item.sku ? 'Buying' : `Buy · ${price} SC`}
                       </button>

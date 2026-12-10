@@ -1,4 +1,4 @@
-// AH2 social-panel render test (no browser, no network).
+// AM1 social-panel render test (no browser, no network).
 // Loads components via Vite SSR (middleware mode) with FAKE env values only
 // (an .invalid host + placeholder keys) set BEFORE any app module imports.
 // Run: node scripts/dev/test-social-panel.mjs
@@ -41,36 +41,50 @@ const render = (element) => {
 };
 const StubIcon = () => null;
 
-// --- Pure tab sets (the decision-3 contract) ---
+// The bar only: everything between the tablist and the tabpanel must never
+// name the retired tabs. (Panel bodies may still legitimately say "friend".)
+const tablistSlice = (html) => {
+  const start = html.indexOf('role="tablist"');
+  const end = html.indexOf('role="tabpanel"');
+  return start >= 0 && end > start ? html.slice(start, end) : '';
+};
+const inOrder = (haystack, needles) => {
+  let last = -1;
+  for (const n of needles) {
+    const i = haystack.indexOf(n);
+    if (i <= last) return false;
+    last = i;
+  }
+  return true;
+};
+
+// --- Pure tab sets ---
 const tabsMod = await load('/src/lib/playerCardTabs.js');
 if (tabsMod) {
-  const { tabsFor } = tabsMod;
+  const { tabsFor, resolveSocialTab } = tabsMod;
   const own = tabsFor({ isOwn: true });
-  check('tabsFor owner = 6 in hub order', JSON.stringify(own.map((t) => t.key)) === JSON.stringify(['friends', 'rivals', 'requests', 'activity', 'wallet', 'cosmetics']), own.map((t) => t.key).join(','));
   const other = tabsFor({ isOwn: false });
-  check('tabsFor other = Friends/Rivals/Activity only', JSON.stringify(other.map((t) => t.key)) === JSON.stringify(['friends', 'rivals', 'activity']), other.map((t) => t.key).join(','));
-  check('tabsFor other has none of owner-only three', !other.some((t) => ['requests', 'wallet', 'cosmetics'].includes(t.key)), JSON.stringify(other));
+  check('tabsFor = three tabs in order requests/wallet/cosmetics', JSON.stringify(own.map((t) => t.key)) === JSON.stringify(['requests', 'wallet', 'cosmetics']), own.map((t) => t.key).join(','));
+  check('tabsFor is identical for own and other cards', JSON.stringify(own) === JSON.stringify(other), JSON.stringify(other));
+  check('labels are Beg for SC / Coins / Cosmetics', JSON.stringify(own.map((t) => t.label)) === JSON.stringify(['Beg for SC', 'Coins', 'Cosmetics']), own.map((t) => t.label).join(','));
+  check('resolveSocialTab beg/coins aliases', resolveSocialTab('beg') === 'requests' && resolveSocialTab('coins') === 'wallet', '');
+  check('resolveSocialTab rejects the retired ids', ['friends', 'rivals', 'activity', 'bogus'].every((k) => resolveSocialTab(k) === null), '');
 }
 
 // --- SocialTabBar renders ---
 const barMod = await load('/src/components/SocialTabBar.jsx');
 if (barMod && tabsMod) {
   const SocialTabBar = barMod.default;
-  const tabsFor = tabsMod.tabsFor;
   const withIcons = (tabs) => tabs.map((t) => ({ ...t, icon: StubIcon }));
-  const ownHtml = render(React.createElement(SocialTabBar, { tabs: withIcons(tabsFor({ isOwn: true })), activeKey: 'friends', onSelect: () => {} }));
-  const labels = ['Friends', 'Rivals', 'Requests', 'Activity', 'Wallet', 'Cosmetics'];
-  let lastIdx = -1; let ordered = true;
-  for (const lab of labels) { const i = ownHtml.indexOf(lab); if (i <= lastIdx) ordered = false; lastIdx = i; }
-  check('SocialTabBar owner: all 6 pills in order', ordered && labels.every((l) => ownHtml.includes(l)), ownHtml.slice(0, 300));
-  const otherHtml = render(React.createElement(SocialTabBar, { tabs: withIcons(tabsFor({ isOwn: false })), activeKey: null, onSelect: () => {} }));
-  check('SocialTabBar other: Friends/Rivals/Activity present', ['Friends', 'Rivals', 'Activity'].every((l) => otherHtml.includes(l)), otherHtml.slice(0, 300));
-  check('SocialTabBar other: no Requests/Wallet/Cosmetics', !['Requests', 'Wallet', 'Cosmetics'].some((l) => otherHtml.includes(l)), otherHtml.slice(0, 300));
+  const html = render(React.createElement(SocialTabBar, { tabs: withIcons(tabsMod.tabsFor()), activeKey: 'wallet', onSelect: () => {} }));
+  check('bar: all three labels in order', inOrder(html, ['Beg for SC', 'Coins', 'Cosmetics']), html.slice(0, 300));
+  check('bar: never Friends, Rivals or Activity', !['Friends', 'Rivals', 'Activity'].some((l) => html.includes(l)), html.slice(0, 300));
+  check('bar: tablist + tab roles + aria-selected', html.includes('role="tablist"') && (html.match(/role="tab"/g) || []).length === 3 && html.includes('aria-selected="true"') && (html.match(/aria-selected="false"/g) || []).length === 2, html.slice(0, 300));
 }
 
-// --- PlayerSheet shell (bar itself is fetch-gated on profile data d; SSR
-// cannot run its effect, so assert the sheet shell renders without crash
-// and record the gate as a note) ---
+// --- PlayerSheet shell: bar is gated on profile data d; the effect that
+// fetches it cannot run under SSR, so assert the shell + the untouched
+// Challenge button and privacy text here and the pill sets above ---
 const sheetMod = await load('/src/components/PlayerSheet.jsx');
 if (sheetMod) {
   const PlayerSheet = sheetMod.default;
@@ -81,25 +95,47 @@ if (sheetMod) {
       onClose: () => {}, onChallenge: () => {},
     })));
   check('PlayerSheet shell renders (seeded, pre-fetch)', html.includes('Seed Scholar'), html.slice(0, 300));
-  note('PlayerSheet tab bar renders only after player_public_profile resolves (d?.isSelf gate); SSR cannot run that effect, so own/other pill sets are asserted via tabsFor + SocialTabBar above.');
+  check('PlayerSheet keeps the Challenge button', html.includes('Challenge to a duel'), html.slice(0, 300));
+  check('PlayerSheet keeps the privacy text', html.includes('never your email') && html.includes('real name stays private'), html.slice(0, 300));
+  check('PlayerSheet sheet is a bottom sheet with a scrolling body', html.includes('inset-x-0') && html.includes('bottom-0') && html.includes('overflow-y-auto') && html.includes('overscroll-contain'), '');
+  note('PlayerSheet tab bar renders only after player_public_profile resolves (d gate); SSR cannot run that effect, so the pill sets are asserted via tabsFor + SocialTabBar above.');
 }
 
 // --- Leaderboard page per ?tab= ---
 const lbMod = await load('/src/pages/Leaderboard.jsx');
 if (lbMod) {
   const Leaderboard = lbMod.default;
+  const renderTab = (q) => render(React.createElement(MemoryRouter, { initialEntries: ['/leaderboard' + q] }, React.createElement(Leaderboard)));
   const cases = [
-    ['friends', 'Friends'], ['rivals', 'Rivals'], ['requests', 'Smart Coin Requests'],
-    ['activity', 'Activity'], ['wallet', 'Wallet &amp; Loans'], ['cosmetics', 'Cosmetics'],
+    ['?tab=requests', 'Smart Coin Requests', 'Ask for Smart Coins'],
+    ['?tab=beg', 'Smart Coin Requests', 'Ask for Smart Coins'],
+    ['?tab=wallet', 'Wallet &amp; Loans', 'Open full wallet'],
+    ['?tab=coins', 'Wallet &amp; Loans', 'Open full wallet'],
+    ['?tab=cosmetics', 'Cosmetics', 'Cosmetics are decoration'],
   ];
-  for (const [key, hero] of cases) {
-    const html = render(React.createElement(MemoryRouter, { initialEntries: ['/leaderboard?tab=' + key] }, React.createElement(Leaderboard)));
-    check('Leaderboard ?tab=' + key + ' renders hub + hero', html.includes(hero) && html.includes('Social hub sections'), html.slice(0, 260));
+  for (const [q, hero, panelText] of cases) {
+    const html = renderTab(q);
+    check('Leaderboard ' + q + ': hero + matching panel', html.includes(hero) && html.includes(panelText), html.slice(0, 260));
+    const bar = tablistSlice(html);
+    check('Leaderboard ' + q + ': bar is the three tabs in order', inOrder(bar, ['Beg for SC', 'Coins', 'Cosmetics']), bar.slice(0, 260));
+    check('Leaderboard ' + q + ': bar never names Friends/Rivals/Activity', !['Friends', 'Rivals', 'Activity'].some((l) => bar.includes(l)), bar.slice(0, 260));
+    check('Leaderboard ' + q + ': exactly one pill selected', (bar.match(/aria-selected="true"/g) || []).length === 1, bar.slice(0, 260));
   }
-  const invalidHtml = render(React.createElement(MemoryRouter, { initialEntries: ['/leaderboard?tab=bogus'] }, React.createElement(Leaderboard)));
-  check('Leaderboard ?tab=bogus falls back to ranking hero', invalidHtml.includes('Global Leaderboard'), invalidHtml.slice(0, 260));
-  const bareHtml = render(React.createElement(MemoryRouter, { initialEntries: ['/leaderboard'] }, React.createElement(Leaderboard)));
-  check('Leaderboard no ?tab= renders ranking hero', bareHtml.includes('Global Leaderboard'), bareHtml.slice(0, 260));
+  const fallbacks = [
+    ['?tab=friends', 'People you have chosen to know'],
+    ['?tab=rivals', 'The ones you mean to beat'],
+    ['?tab=activity', 'Quizzes, duels, streaks and rank climbs'],
+    ['?tab=bogus', 'People you have chosen to know'],
+    ['', 'People you have chosen to know'],
+  ];
+  for (const [q, absent] of fallbacks) {
+    const html = renderTab(q);
+    check('Leaderboard ' + (q || '(no tab)') + ': falls back to ranking', html.includes('Global Leaderboard') && !html.includes(absent), html.slice(0, 260));
+    const bar = tablistSlice(html);
+    check('Leaderboard ' + (q || '(no tab)') + ': no pill selected on ranking', bar.length > 0 && !bar.includes('aria-selected="true"'), bar.slice(0, 200));
+  }
+  const rankingHtml = renderTab('?tab=ranking');
+  check('Leaderboard ?tab=ranking still shows the board', rankingHtml.includes('Global Leaderboard'), rankingHtml.slice(0, 260));
 }
 
 await server.close();

@@ -43,7 +43,7 @@ const ERROR_COPY = {
   invalid_response: 'That response could not be recorded.',
 };
 
-const chip = 'rounded-full px-3 py-2 text-[10px] font-black uppercase tracking-widest transition disabled:opacity-40';
+const chip = 'inline-flex min-h-[44px] items-center justify-center rounded-full px-4 text-xs font-black uppercase tracking-widest transition disabled:opacity-40';
 
 const rid = () => (crypto?.randomUUID
   ? crypto.randomUUID()
@@ -237,7 +237,7 @@ const RivalLoans = () => {
         </div>
         <StatusPill status={loan.status} />
       </div>
-      <div className="mt-2 grid grid-cols-3 gap-2 rounded-xl bg-slate-50 dark:bg-slate-900/50 px-3 py-2 text-center">
+      <div className="mt-2 grid grid-cols-1 gap-2 rounded-xl bg-slate-50 dark:bg-slate-900/50 px-3 py-2 text-center min-[401px]:grid-cols-3">
         <div>
           <p className="text-[9px] font-black uppercase tracking-widest text-slate-400">Principal</p>
           <p className="text-sm font-black tabular-nums text-slate-800 dark:text-white">{loan.principal} SC</p>
@@ -269,7 +269,7 @@ const RivalLoans = () => {
         >
           <div className="flex items-start gap-2">
             <span className="flex-1">{error || notice}</span>
-            <button onClick={() => { setError(null); setNotice(null); }} aria-label="Dismiss message">
+            <button onClick={() => { setError(null); setNotice(null); }} aria-label="Dismiss message" className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center">
               <X size={14} />
             </button>
           </div>
@@ -290,7 +290,7 @@ const RivalLoans = () => {
             <select
               value={lenderId}
               onChange={(e) => setLenderId(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm font-bold text-slate-900 dark:text-white"
+              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-base font-bold text-slate-900 dark:text-white"
             >
               <option value="">Choose someone</option>
               {connections.map((c) => (
@@ -309,7 +309,7 @@ const RivalLoans = () => {
               max={config.max_principal_sc}
               value={principal}
               onChange={(e) => setPrincipal(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm font-black text-slate-900 dark:text-white"
+              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-base font-black text-slate-900 dark:text-white"
             />
           </label>
           <label className="block">
@@ -323,7 +323,7 @@ const RivalLoans = () => {
               max={config.max_interest_pct}
               value={interestPct}
               onChange={(e) => setInterestPct(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm font-black text-slate-900 dark:text-white"
+              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-base font-black text-slate-900 dark:text-white"
             />
           </label>
           <label className="block">
@@ -337,7 +337,7 @@ const RivalLoans = () => {
               max={config.max_term_days}
               value={termDays}
               onChange={(e) => setTermDays(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm font-black text-slate-900 dark:text-white"
+              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-base font-black text-slate-900 dark:text-white"
             />
           </label>
         </div>
@@ -347,7 +347,7 @@ const RivalLoans = () => {
           value={note}
           onChange={(e) => setNote(e.target.value)}
           placeholder="Optional note for the lender"
-          className="mt-2 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm font-bold text-slate-900 dark:text-white placeholder:text-slate-400"
+          className="mt-2 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-base font-bold text-slate-900 dark:text-white placeholder:text-slate-400"
         />
         <p className="mt-2 text-[10px] font-bold text-slate-400">
           Pending requests expire in {config.pending_expiry_hours}h. Defaults settle after {config.grace_hours}h grace.
@@ -372,7 +372,7 @@ const RivalLoans = () => {
         <button
           onClick={load}
           disabled={loading}
-          className="flex items-center gap-2 text-polynurse-700 dark:text-polynurse-300 font-black text-xs uppercase tracking-widest disabled:opacity-40 transition"
+          className="inline-flex min-h-[44px] items-center gap-2 text-polynurse-700 dark:text-polynurse-300 font-black text-xs uppercase tracking-widest disabled:opacity-40 transition"
         >
           <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Refresh
         </button>

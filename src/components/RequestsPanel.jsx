@@ -20,7 +20,7 @@ const ERROR_COPY = {
   insufficient_funds: 'The recipient does not have enough Smart Coins.',
 };
 
-const chip = 'rounded-full px-3 py-2 text-[10px] font-black uppercase tracking-widest transition disabled:opacity-40';
+const chip = 'inline-flex min-h-[44px] items-center justify-center rounded-full px-4 text-xs font-black uppercase tracking-widest transition disabled:opacity-40';
 
 const rid = () => (crypto?.randomUUID
   ? crypto.randomUUID()
@@ -164,7 +164,7 @@ const RequestsPanel = ({ onOpenProfile }) => {
           <button
             type="button"
             onClick={() => onOpenProfile?.({ userId: req.userId, displayName: req.name })}
-            className="block max-w-full text-left font-black text-slate-900 dark:text-white break-words"
+            className="flex min-h-[44px] max-w-full items-center text-left font-black text-slate-900 dark:text-white break-words"
             aria-label={`Open ${req.name || 'scholar'}'s profile`}
           >
             {req.name || 'Scholar'}
@@ -194,7 +194,7 @@ const RequestsPanel = ({ onOpenProfile }) => {
         >
           <div className="flex items-start gap-2">
             <span className="flex-1">{error || notice}</span>
-            <button onClick={() => { setError(null); setNotice(null); }} aria-label="Dismiss message">
+            <button onClick={() => { setError(null); setNotice(null); }} aria-label="Dismiss message" className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center">
               <X size={14} />
             </button>
           </div>
@@ -214,7 +214,7 @@ const RequestsPanel = ({ onOpenProfile }) => {
             <select
               value={recipientId}
               onChange={(e) => setRecipientId(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm font-bold text-slate-900 dark:text-white"
+              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-base font-bold text-slate-900 dark:text-white"
             >
               <option value="">Choose someone</option>
               {connections.map((c) => (
@@ -231,7 +231,7 @@ const RequestsPanel = ({ onOpenProfile }) => {
               max="10"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm font-black text-slate-900 dark:text-white"
+              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-base font-black text-slate-900 dark:text-white"
             />
           </label>
         </div>
@@ -241,7 +241,7 @@ const RequestsPanel = ({ onOpenProfile }) => {
           value={note}
           onChange={(e) => setNote(e.target.value)}
           placeholder="Optional note"
-          className="mt-2 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm font-bold text-slate-900 dark:text-white placeholder:text-slate-400"
+          className="mt-2 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-base font-bold text-slate-900 dark:text-white placeholder:text-slate-400"
         />
         <button
           onClick={send}
@@ -263,7 +263,7 @@ const RequestsPanel = ({ onOpenProfile }) => {
         <button
           onClick={load}
           disabled={loading}
-          className="flex items-center gap-2 text-polynurse-700 dark:text-polynurse-300 font-black text-xs uppercase tracking-widest disabled:opacity-40 transition"
+          className="inline-flex min-h-[44px] items-center gap-2 text-polynurse-700 dark:text-polynurse-300 font-black text-xs uppercase tracking-widest disabled:opacity-40 transition"
         >
           <RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Refresh
         </button>

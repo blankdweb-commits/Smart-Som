@@ -1,27 +1,20 @@
 import React from 'react';
 
 /**
- * SocialTabBar - the horizontally scrollable pill tab bar shared by the
- * Leaderboard hub (src/pages/Leaderboard.jsx) and the player card
- * (src/components/PlayerSheet.jsx). Extracted from the Leaderboard page
- * inline markup for AA3 so the card reuses the exact same bar instead of
- * duplicating it. Scrolls horizontally on a 360px screen rather than
- * wrapping into two rows (which would push panel content down on every
- * tab change); overflow stays inside this container (no page-level
- * horizontal scroll).
+ * SocialTabBar - the three-tab social bar shared by the Leaderboard hub
+ * (src/pages/Leaderboard.jsx) and the player card (src/components/PlayerSheet.jsx).
+ *
+ * AM decision 1 + mobile requirement (b): ONE row of THREE equal columns
+ * (grid-cols-3), never a horizontal scroller, so "Beg for SC" can wrap to two
+ * lines instead of pushing the other pills off-screen. Every pill is at least
+ * 44 px high and is the full width of its column, so the whole cell is
+ * tappable. The selected state is not colour alone: the active pill also
+ * carries an underline marker (and aria-selected for assistive tech).
  *
  * tabs: [{ key, label, icon }] - icon is a lucide component.
  */
 const SocialTabBar = ({ tabs, activeKey, onSelect, ariaLabel = 'Social hub sections' }) => (
-  <div
-    role="tablist"
-    aria-label={ariaLabel}
-    className="flex gap-1.5 overflow-x-auto pb-2 mb-4 -mx-1 px-1 snap-x"
-  >
-    {/* ESLint 9.39's no-unused-vars does not count `<Icon />` as a use of
-        the destructured name, so it reports `Icon` unused at the
-        destructuring site. Same suppression the Leaderboard page used. */}
-    {/* eslint-disable-next-line no-unused-vars */}
+  <div role="tablist" aria-label={ariaLabel} className="mb-4 grid grid-cols-3 gap-1.5">
     {tabs.map(({ key, label, icon: Icon }) => {
       const active = key === activeKey;
       return (
@@ -31,13 +24,18 @@ const SocialTabBar = ({ tabs, activeKey, onSelect, ariaLabel = 'Social hub secti
           type="button"
           aria-selected={active}
           onClick={() => onSelect?.(key)}
-          className={`shrink-0 snap-start inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[10px] font-black uppercase tracking-widest transition ${
+          className={`inline-flex min-h-[44px] w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 py-2 text-center text-xs font-black uppercase leading-tight tracking-wide transition ${
             active
               ? 'bg-polynurse-700 text-white'
-              : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
+              : 'border border-slate-200 bg-white text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400'
           }`}
         >
-          <Icon size={13} /> {label}
+          {Icon && <Icon size={13} className="shrink-0" aria-hidden="true" />}
+          <span className="min-w-0 max-w-full break-words">{label}</span>
+          <span
+            aria-hidden="true"
+            className={`h-0.5 w-5 rounded-full ${active ? 'bg-white' : 'bg-transparent'}`}
+          />
         </button>
       );
     })}
