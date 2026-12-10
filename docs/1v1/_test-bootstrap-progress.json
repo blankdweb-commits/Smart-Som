@@ -1,0 +1,33 @@
+{
+  "targetRefMasked": "nsku...cs",
+  "stmtsSha": "812d064dcdc58e7c4056103bcd4dd40252b09e619e7c1b6f8badb53cc6b447e3",
+  "stmtsPath": "docs/1v1/_test-config-seed-stmts.json",
+  "total": 9,
+  "applied": 9,
+  "appliedIndices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "appliedHashes": [
+    "3d10ab7d8f57f5af355c6a57d73b3fdef070ddbd1a6e26445622d8a6d02f3a7c",
+    "298bd4b3871bd98c34049088801bd1bee68eea821728ecbce744d0fd8120829d",
+    "37e853824e2b09431e36c30d26a6c04c816f8f41bbfe18e7a2514c98800a208c",
+    "1b088d67a0175c482282fb149f731cc4577730cb644431e6a841292baded3867",
+    "3bb5af68b460019b3f10fad6ed822293b0dca7a52015fed1ad2afe31f16589c8",
+    "b069a2481656117ddd378012aa28f1c7104575e872313980ac79bd5dc0afd240",
+    "fbd9681e8841fc7b301e3d9bb343983f1d947de9c1f6134cd29adca7ed1f3b51",
+    "d321e83e231e7d495f955ec80a7a6cba48a6e27c1cb053a57764f59b2206fd57",
+    "a6f0ae787f565fbb9c2271acfbc73d257ef58ec522085a47a7023477cb1137e5"
+  ],
+  "deferred": 0,
+  "pass": 3,
+  "chunk": 1,
+  "updatedAt": "2026-12-09T10:49:54.260Z"
+}

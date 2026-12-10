@@ -2,8 +2,8 @@ PARITY REPORT (TEST vs docs/1v1/_live-inventory.json)
 target ref (masked): nsku...cs
 
 PUBLIC PARITY OK
-MANAGED DRIFT (accepted, not edited): 73 items in 3 categories
-PARITY NOT OK: 73 diffs
+MANAGED DRIFT (accepted, not edited): 79 items in 4 categories
+PARITY NOT OK: 79 diffs
 
 Category counts (live inventory vs TEST catalog):
   extensions: live=6 test=6 diffs=0
@@ -21,11 +21,11 @@ Category counts (live inventory vs TEST catalog):
   publication_tables: live=12 test=12 diffs=0
   cron_jobs: live=2 test=0 diffs=0
   storage_buckets: live=6 test=6 diffs=0
-  default_acl (public): live=6 test=6 diffs=0
+  default_acl (public): live=0 test=6 diffs=6
 
 Accepted diffs (not counted): PG/supabase_vault minor extension versions; the 2 lecture cron jobs; bucket timestamps; pg_temp schemas filtered both sides; dated realtime partitions excluded both sides; managed template drift counted on the MANAGED DRIFT line above.
 
-Diffs (73):
+Diffs (79):
   [tables] realtime.schema_migrations.inserted_at :: DIFFERS fields=column_default
   [functions] realtime.send(payload jsonb, event text, topic text, private boolean) :: DIFFERS fields=def_md5
   [functions] storage.allow_any_operation(expected_operations text[]) :: DIFFERS fields=proacl
@@ -99,3 +99,9 @@ Diffs (73):
   [table_grants] realtime.messages_2026_12_01.postgres.TRIGGER :: MISSING on TEST
   [table_grants] realtime.messages_2026_12_01.postgres.TRUNCATE :: MISSING on TEST
   [table_grants] realtime.messages_2026_12_01.postgres.UPDATE :: MISSING on TEST
+  [default_acl] S|{postgres=rwU/postgres,anon=rwU/postgres,authenticated=rwU/postgres,service_ro :: EXTRA on TEST
+  [default_acl] S|{postgres=rwU/supabase_admin,anon=rwU/supabase_admin,authenticated=rwU/supabas :: EXTRA on TEST
+  [default_acl] f|{postgres=X/postgres,anon=X/postgres,authenticated=X/postgres,service_role=X/p :: EXTRA on TEST
+  [default_acl] f|{postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admi :: EXTRA on TEST
+  [default_acl] r|{postgres=arwdDxtm/postgres,anon=arwdDxtm/postgres,authenticated=arwdDxtm/post :: EXTRA on TEST
+  [default_acl] r|{postgres=arwdDxtm/supabase_admin,anon=arwdDxtm/supabase_admin,authenticated=a :: EXTRA on TEST
