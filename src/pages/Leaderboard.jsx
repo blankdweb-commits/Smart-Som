@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAppContext } from '../context/AppContext';
 import { usePlayerSheet } from '../hooks/usePlayerSheet';
 import { ArrowLeft, Swords, Trophy, Coins, Crown, Wallet } from '../components/Icons';
@@ -195,13 +195,33 @@ const Leaderboard = () => {
         </p>
       </div>
 
-      <SocialTabBar tabs={TAB_ITEMS} activeKey={socialTab} onSelect={setTab} ariaLabel="Social hub sections" />
+      <SocialTabBar
+        tabs={TAB_ITEMS}
+        activeKey={socialTab}
+        // AN decision 5: tapping the ACTIVE tab again goes back to ranking.
+        onSelect={(key) => setTab(key === socialTab ? DEFAULT_TAB : key)}
+        ariaLabel="Social hub sections"
+      />
 
       {notice && (
         <div role="status" className="mb-4 flex items-center gap-2 bg-polynurse-50 dark:bg-slate-800/60 text-polynurse-800 dark:text-polynurse-200 text-sm font-bold rounded-2xl px-4 py-3">
           <Swords size={15} className="shrink-0" />
           <span className="min-w-0 flex-1 break-words">{notice}</span>
           <button onClick={() => setNotice(null)} className="inline-flex min-h-[44px] shrink-0 items-center underline">Dismiss</button>
+        </div>
+      )}
+
+      {/* AN decision 5: with a social tab open there was no visible way back
+          to the ranking board (the top Back leaves the page entirely). This is
+          the panel-header control; the same happens by tapping the active tab. */}
+      {tab !== DEFAULT_TAB && (
+        <div className="mb-3">
+          <Link
+            to="/leaderboard"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 transition hover:border-polynurse-300"
+          >
+            <ArrowLeft size={14} /> Back to ranking
+          </Link>
         </div>
       )}
 

@@ -136,6 +136,12 @@ if (lbMod) {
   }
   const rankingHtml = renderTab('?tab=ranking');
   check('Leaderboard ?tab=ranking still shows the board', rankingHtml.includes('Global Leaderboard'), rankingHtml.slice(0, 260));
+  // AN decision 5: a way back to the ranking from an open tab.
+  const walletHtml = renderTab('?tab=wallet');
+  check('Back to ranking renders on an open tab', walletHtml.includes('Back to ranking'), walletHtml.slice(0, 300));
+  check('Back to ranking targets the default view', walletHtml.includes('href="/leaderboard"'), walletHtml.slice(0, 300));
+  check('default view has no Back to ranking', !renderTab('').includes('Back to ranking'), '');
+  check('ranking view has no Back to ranking', !rankingHtml.includes('Back to ranking'), '');
 }
 
 await server.close();

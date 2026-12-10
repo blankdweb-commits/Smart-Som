@@ -71,7 +71,8 @@ const tinyLabel = (text) => [...text.matchAll(/text-\[(?:9|10|11)px\]/g)].map((m
 const hoverOnly = (text) => (/opacity-0[^"'`]*group-hover|group-hover[^"'`]*opacity-0/.test(text) ? ['opacity-0 is revealed by hover only'] : []);
 const focusRing = (text) => (/focus(?:-visible)?:outline-none/.test(text) && !/focus-visible:ring/.test(text) ? ['focus outline removed without a ring'] : []);
 const darkPresence = (text) => (text.includes('dark:') ? [] : ['no dark: classes']);
-const TAP_TAGS = ['button', 'a'];
+// `Link` is react-router's anchor (it renders <a href>), so it is a tap target too.
+const TAP_TAGS = ['button', 'a', 'Link'];
 const tap = (text) => {
   const consts = moduleConstants(text);
   return tagWindows(text, TAP_TAGS).flatMap((w) => {

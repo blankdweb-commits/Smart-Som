@@ -43,6 +43,15 @@ Short, phone-friendly. Every check below runs against TEST.
 - Tapping an amount field does not zoom the page.
 - Rotate to landscape: still works.
 
+## Ranking back-path
+
+- (a) Open DevTools, Network tab, filter "supabase": every request must go to
+  the TEST host and none to the LIVE host. If one goes to LIVE, stop and
+  report it.
+- (b) Open Coins, then use Back to ranking.
+- (c) Tap the active tab again (Coins while Coins is open) and see the same
+  result.
+
 ## What to send back
 
 - Screenshots, and the console lines (copy them as text).
