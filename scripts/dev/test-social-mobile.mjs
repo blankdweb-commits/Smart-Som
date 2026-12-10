@@ -116,7 +116,7 @@ const audit = (text, ruleIds) => ruleIds.flatMap((id) => RULES[id](text).map((de
 // --- structural checks ---
 const barStructure = (text) => {
   const out = [];
-  if (!text.includes('grid-cols-2')) out.push('bar is not one row of 2 equal columns');
+  if (!text.includes('grid-cols-2') || !text.includes('grid-cols-3')) out.push('bar does not cover the 2-column (page) and 3-column (card) layouts');
   if (/overflow-x-auto|snap-x/.test(text)) out.push('bar scrolls horizontally');
   if (!/role="tablist"/.test(text) || !/role="tab"/.test(text) || !/aria-selected/.test(text)) out.push('missing tablist/tab/aria-selected');
   if (!/min-h-\[44px\]/.test(text)) out.push('pill under 44px');

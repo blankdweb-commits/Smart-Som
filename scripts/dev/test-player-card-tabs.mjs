@@ -1,7 +1,7 @@
 // Offline tests for src/lib/playerCardTabs.js. No network.
 // Run: node scripts/dev/test-player-card-tabs.mjs
 /* global process, console */
-import { tabsFor, resolveSocialTab, SOCIAL_TABS, HIDDEN_TABS, TAB_ALIASES } from '../../src/lib/playerCardTabs.js';
+import { tabsFor, resolveSocialTab, SOCIAL_TABS, CARD_TABS, TAB_ALIASES } from '../../src/lib/playerCardTabs.js';
 
 let failures = 0;
 function check(name, ok, detail) {
@@ -9,39 +9,39 @@ function check(name, ok, detail) {
   if (!ok) failures++;
 }
 
-// AO decision 1 REPLACES the AM1 expectation (Beg for SC / Coins / Cosmetics):
-// both cards now get exactly Friends and Rivals.
+// AO follow-up REPLACES the AO1 expectation (Friends, Rivals on the cards):
+// the page bar keeps Friends/Rivals, but both CARDS show the three panels.
 const own = tabsFor({ isOwn: true });
 const other = tabsFor({ isOwn: false });
-check('own card gets two tabs', own.length === 2, 'len=' + own.length);
+check('own card gets three tabs', own.length === 3, 'len=' + own.length);
 check(
-  'another card gets the same two keys',
+  'another card gets the same three keys',
   JSON.stringify(other.map((t) => t.key)) === JSON.stringify(own.map((t) => t.key)),
   other.map((t) => t.key).join(',')
 );
 check(
-  'order is Friends, Rivals',
-  JSON.stringify(own.map((t) => t.key)) === JSON.stringify(['friends', 'rivals']),
+  'card order is Beg for SC, Coins, Cosmetics (requests, wallet, cosmetics)',
+  JSON.stringify(own.map((t) => t.key)) === JSON.stringify(['requests', 'wallet', 'cosmetics']),
   own.map((t) => t.key).join(',')
 );
 check(
-  'labels are Friends / Rivals',
-  JSON.stringify(own.map((t) => t.label)) === JSON.stringify(['Friends', 'Rivals']),
+  'card labels are Beg for SC / Coins / Cosmetics',
+  JSON.stringify(own.map((t) => t.label)) === JSON.stringify(['Beg for SC', 'Coins', 'Cosmetics']),
   own.map((t) => t.label).join(',')
 );
-check('no-arg call returns the same two', tabsFor().length === 2, '');
-check('explicit isOwn undefined returns the same two', tabsFor({}).length === 2, '');
+check('no-arg call returns the same three', tabsFor().length === 3, '');
+check('explicit isOwn undefined returns the same three', tabsFor({}).length === 3, '');
 check('tabsFor returns copies, not the shared array', tabsFor()[0] !== tabsFor()[0], '');
-check('SOCIAL_TABS is the one label source', SOCIAL_TABS.length === 2 && own.map((t) => t.label).join('|') === SOCIAL_TABS.map((t) => t.label).join('|'), '');
-check('HIDDEN_TABS keeps the three URL-only panels', JSON.stringify(HIDDEN_TABS.map((t) => t.key)) === JSON.stringify(['requests', 'wallet', 'cosmetics']), HIDDEN_TABS.map((t) => t.key).join(','));
+check('CARD_TABS is the card label source', CARD_TABS.length === 3 && own.map((t) => t.label).join('|') === CARD_TABS.map((t) => t.label).join('|'), '');
+check('SOCIAL_TABS (page bar) stays Friends, Rivals', JSON.stringify(SOCIAL_TABS.map((t) => t.key)) === JSON.stringify(['friends', 'rivals']), SOCIAL_TABS.map((t) => t.key).join(','));
 
 check('alias beg -> requests', resolveSocialTab('beg') === 'requests', String(resolveSocialTab('beg')));
 check('alias coins -> wallet', resolveSocialTab('coins') === 'wallet', String(resolveSocialTab('coins')));
-check('bar id friends resolves', resolveSocialTab('friends') === 'friends', '');
-check('bar id rivals resolves', resolveSocialTab('rivals') === 'rivals', '');
-check('hidden id requests resolves', resolveSocialTab('requests') === 'requests', '');
-check('hidden id wallet resolves', resolveSocialTab('wallet') === 'wallet', '');
-check('hidden id cosmetics resolves', resolveSocialTab('cosmetics') === 'cosmetics', '');
+check('page id friends resolves', resolveSocialTab('friends') === 'friends', '');
+check('page id rivals resolves', resolveSocialTab('rivals') === 'rivals', '');
+check('card id requests resolves', resolveSocialTab('requests') === 'requests', '');
+check('card id wallet resolves', resolveSocialTab('wallet') === 'wallet', '');
+check('card id cosmetics resolves', resolveSocialTab('cosmetics') === 'cosmetics', '');
 for (const gone of ['activity', 'ranking', 'bogus', '']) {
   check('"' + gone + '" is not a social tab', resolveSocialTab(gone) === null, String(resolveSocialTab(gone)));
 }

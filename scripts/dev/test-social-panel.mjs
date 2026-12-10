@@ -64,23 +64,25 @@ if (tabsMod) {
   const { tabsFor, resolveSocialTab } = tabsMod;
   const own = tabsFor({ isOwn: true });
   const other = tabsFor({ isOwn: false });
-  check('tabsFor = Friends then Rivals', JSON.stringify(own.map((t) => t.key)) === JSON.stringify(['friends', 'rivals']), own.map((t) => t.key).join(','));
-  check('tabsFor is identical for own and other cards', JSON.stringify(own) === JSON.stringify(other), JSON.stringify(other));
-  check('labels are Friends / Rivals', JSON.stringify(own.map((t) => t.label)) === JSON.stringify(['Friends', 'Rivals']), own.map((t) => t.label).join(','));
+  // AO follow-up: the CARD bar is the three panels; the PAGE bar stays Friends/Rivals.
+  check('card tabsFor = Beg for SC, Coins, Cosmetics', JSON.stringify(own.map((t) => t.key)) === JSON.stringify(['requests', 'wallet', 'cosmetics']), own.map((t) => t.key).join(','));
+  check('card tabsFor is identical for own and other cards', JSON.stringify(own) === JSON.stringify(other), JSON.stringify(other));
+  check('card labels are Beg for SC / Coins / Cosmetics', JSON.stringify(own.map((t) => t.label)) === JSON.stringify(['Beg for SC', 'Coins', 'Cosmetics']), own.map((t) => t.label).join(','));
+  check('page ids still resolve by URL', ['friends', 'rivals'].every((k) => resolveSocialTab(k) === k), '');
   check('hidden panels still resolve by URL', ['requests', 'wallet', 'cosmetics'].every((k) => resolveSocialTab(k) === k), '');
   check('resolveSocialTab beg/coins aliases', resolveSocialTab('beg') === 'requests' && resolveSocialTab('coins') === 'wallet', '');
   check('resolveSocialTab rejects activity and junk', ['activity', 'bogus'].every((k) => resolveSocialTab(k) === null), '');
 }
 
-// --- SocialTabBar renders ---
+// --- SocialTabBar renders (the card set; the page bar is checked on the page) ---
 const barMod = await load('/src/components/SocialTabBar.jsx');
 if (barMod && tabsMod) {
   const SocialTabBar = barMod.default;
   const withIcons = (tabs) => tabs.map((t) => ({ ...t, icon: StubIcon }));
-  const html = render(React.createElement(SocialTabBar, { tabs: withIcons(tabsMod.tabsFor()), activeKey: 'rivals', onSelect: () => {} }));
-  check('bar: Friends then Rivals', inOrder(html, ['Friends', 'Rivals']), html.slice(0, 300));
-  check('bar: never Beg for SC, Coins or Cosmetics', !['Beg for SC', 'Coins', 'Cosmetics'].some((l) => html.includes(l)), html.slice(0, 300));
-  check('bar: tablist + tab roles + aria-selected', html.includes('role="tablist"') && (html.match(/role="tab"/g) || []).length === 2 && html.includes('aria-selected="true"') && (html.match(/aria-selected="false"/g) || []).length === 1, html.slice(0, 300));
+  const html = render(React.createElement(SocialTabBar, { tabs: withIcons(tabsMod.tabsFor()), activeKey: 'wallet', onSelect: () => {} }));
+  check('bar: Beg for SC, Coins, Cosmetics in order', inOrder(html, ['Beg for SC', 'Coins', 'Cosmetics']), html.slice(0, 300));
+  check('bar: never Friends or Rivals', !['Friends', 'Rivals'].some((l) => html.includes(l)), html.slice(0, 300));
+  check('bar: tablist + tab roles + aria-selected', html.includes('role="tablist"') && (html.match(/role="tab"/g) || []).length === 3 && html.includes('aria-selected="true"') && (html.match(/aria-selected="false"/g) || []).length === 2, html.slice(0, 300));
 }
 
 // --- PlayerSheet shell: bar is gated on profile data d; the effect that
