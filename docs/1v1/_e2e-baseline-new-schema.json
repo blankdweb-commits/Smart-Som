@@ -1,0 +1,53 @@
+{
+  "startedAt": "2026-12-10T12:30:51.127Z",
+  "finishedAt": "2026-12-10T12:36:45.667Z",
+  "refMasked": "nsku...cs",
+  "suites": [
+    {
+      "suite": "e2e-arena.mjs",
+      "exitCode": 1,
+      "durationMs": 63597,
+      "passed": 20,
+      "failed": 2,
+      "timedOut": false
+    },
+    {
+      "suite": "e2e-duel-lobby.mjs",
+      "exitCode": 0,
+      "durationMs": 33731,
+      "passed": 22,
+      "failed": 0,
+      "timedOut": false
+    },
+    {
+      "suite": "e2e-blitz-duel.mjs",
+      "exitCode": 0,
+      "durationMs": 73002,
+      "passed": 70,
+      "failed": 0,
+      "timedOut": false
+    },
+    {
+      "suite": "e2e-economy.mjs",
+      "exitCode": 1,
+      "durationMs": 23778,
+      "passed": 14,
+      "failed": 2,
+      "timedOut": false
+    },
+    {
+      "suite": "e2e-arena-rules.mjs",
+      "exitCode": 0,
+      "durationMs": 160426,
+      "passed": 14,
+      "failed": 0,
+      "timedOut": false
+    }
+  ],
+  "totals": {
+    "suites": 5,
+    "passed": 140,
+    "failed": 4,
+    "failedSuites": 2
+  }
+}
