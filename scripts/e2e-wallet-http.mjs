@@ -276,11 +276,19 @@ try {
     log('borrow without a PIN is refused',
       noPin.status === 428 && noPin.json?.error === 'PIN_REQUIRED', `status=${noPin.status} error=${noPin.json?.error}`);
 
+    // v123: the FIRST loan is a starter capped at 6 SC.
+    const overFirst = await api('/api/economy/borrow', {
+      method: 'POST', token: A.token, pin: PIN, body: { requestId: crypto.randomUUID(), amount: 20 },
+    });
+    log('a first loan above 6 SC is refused',
+      overFirst.status === 400 && overFirst.json?.error === 'FIRST_LOAN_CAP',
+      `status=${overFirst.status} error=${overFirst.json?.error} max=${overFirst.json?.max}`);
+
     const borrow = await api('/api/economy/borrow', {
-      method: 'POST', token: A.token, pin: PIN, body: { requestId, amount: 20 },
+      method: 'POST', token: A.token, pin: PIN, body: { requestId, amount: 6 },
     });
     log('borrow with the PIN credits the principal',
-      borrow.status === 200 && borrow.json?.ok === true && await balanceOf(A.id) === 495,
+      borrow.status === 200 && borrow.json?.ok === true && await balanceOf(A.id) === 481,
       `status=${borrow.status} error=${borrow.json?.error} A=${await balanceOf(A.id)} loan=${borrow.json?.loanId}`);
 
     const loanId = borrow.json?.loanId;
@@ -288,14 +296,14 @@ try {
       method: 'POST', token: A.token, body: { requestId: crypto.randomUUID(), loanId },
     });
     log('repay without a PIN is refused',
-      repayNoPin.status === 428 && repayNoPin.json?.error === 'PIN_REQUIRED' && await balanceOf(A.id) === 495,
+      repayNoPin.status === 428 && repayNoPin.json?.error === 'PIN_REQUIRED' && await balanceOf(A.id) === 481,
       `status=${repayNoPin.status} error=${repayNoPin.json?.error} A=${await balanceOf(A.id)}`);
 
     const repay = await api('/api/economy/repay', {
       method: 'POST', token: A.token, pin: PIN, body: { requestId: crypto.randomUUID(), loanId },
     });
-    log('repay with the PIN debits principal + interest (22)',
-      repay.status === 200 && repay.json?.ok === true && await balanceOf(A.id) === 473,
+    log('repay with the PIN debits principal + interest (7)',
+      repay.status === 200 && repay.json?.ok === true && await balanceOf(A.id) === 474,
       `status=${repay.status} error=${repay.json?.error} A=${await balanceOf(A.id)}`);
   }
 
@@ -329,7 +337,7 @@ try {
 
     const newPin = await api('/api/economy/overview', { token: A.token, pin: NEW_PIN });
     log('the new PIN works',
-      newPin.status === 200 && newPin.json?.balance === 473, `status=${newPin.status} balance=${newPin.json?.balance}`);
+      newPin.status === 200 && newPin.json?.balance === 474, `status=${newPin.status} balance=${newPin.json?.balance}`);
   }
 
   // ---- reset is not a PIN-less backdoor ---------------------------------

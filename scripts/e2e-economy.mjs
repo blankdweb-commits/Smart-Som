@@ -64,15 +64,16 @@ try {
     log('sc_earned_total reports EARNED (600 from the seed), not a zero balance',
       Number(earned.data) === bal && bal > 0, `earned=${earned.data} balance=${bal}`);
 
-    // Spend some: earned must NOT fall with the balance.
-    await A.client.rpc('sc_transfer', { p_to_user: B.id, p_amount: 200, p_request: crypto.randomUUID() });
+    // Spend some: earned must NOT fall with the balance. Kept within the v123
+    // 50 SC/day transfer cap (per sender).
+    await A.client.rpc('sc_transfer', { p_to_user: B.id, p_amount: 40, p_request: crypto.randomUUID() });
     const earned2 = await A.client.rpc('sc_earned_total');
     const bal2 = await balanceOf(A.id);
     log('spending reduces the BALANCE but not lifetime earned (the v80 fix)',
-      Number(earned2.data) === 600 && bal2 === 400, `earned=${earned2.data} balance=${bal2}`);
+      Number(earned2.data) === 600 && bal2 === 560, `earned=${earned2.data} balance=${bal2}`);
 
     // Put it back so later checks start from a known state.
-    await B.client.rpc('sc_transfer', { p_to_user: A.id, p_amount: 200, p_request: crypto.randomUUID() });
+    await B.client.rpc('sc_transfer', { p_to_user: A.id, p_amount: 40, p_request: crypto.randomUUID() });
   }
 
   // ---- v80: passive faucets are off -------------------------------------
@@ -107,61 +108,91 @@ try {
 
   // ---- v81: transfers ---------------------------------------------------
   {
+    // A fresh sender: the v123 daily cap (50 SC) is per sender per day, and the
+    // v80 block above already spent part of A's and B's allowance.
+    const S = await mkUser('sender', 300);
     const req = crypto.randomUUID();
-    const t = await A.client.rpc('sc_transfer', { p_to_user: B.id, p_amount: 100, p_request: req });
+    const bBefore = await balanceOf(B.id);
+    const t = await S.client.rpc('sc_transfer', { p_to_user: B.id, p_amount: 20, p_request: req });
     log('a transfer moves exactly the amount to each side',
-      t.data?.ok === true && await balanceOf(A.id) === 500 && await balanceOf(B.id) === 200,
-      `res=${JSON.stringify(t.data)} A=${await balanceOf(A.id)} B=${await balanceOf(B.id)}`);
+      t.data?.ok === true && await balanceOf(S.id) === 280 && await balanceOf(B.id) === bBefore + 20,
+      `res=${JSON.stringify(t.data)} S=${await balanceOf(S.id)} B=${await balanceOf(B.id)}`);
     log('the sender is told their new balance (balanceAfter, not a null key)',
-      Number(t.data?.balance) === 500, `balance=${JSON.stringify(t.data?.balance)}`);
+      Number(t.data?.balance) === 280, `balance=${JSON.stringify(t.data?.balance)}`);
 
-    const replay = await A.client.rpc('sc_transfer', { p_to_user: B.id, p_amount: 100, p_request: req });
+    const replay = await S.client.rpc('sc_transfer', { p_to_user: B.id, p_amount: 20, p_request: req });
     log('replaying the same request id moves NOTHING',
-      replay.data?.ok === true && await balanceOf(A.id) === 500 && await balanceOf(B.id) === 200,
-      `A=${await balanceOf(A.id)} B=${await balanceOf(B.id)}`);
+      replay.data?.ok === true && await balanceOf(S.id) === 280 && await balanceOf(B.id) === bBefore + 20,
+      `S=${await balanceOf(S.id)} B=${await balanceOf(B.id)}`);
 
-    const over = await A.client.rpc('sc_transfer', { p_to_user: B.id, p_amount: 500 });
+    const over = await S.client.rpc('sc_transfer', { p_to_user: B.id, p_amount: 500 });
     log('the 200 SC per-transfer cap is enforced',
       over.data?.ok === false && over.data?.error === 'INVALID_AMOUNT' && over.data?.max === 200,
       `res=${JSON.stringify(over.data)}`);
 
-    const zero = await A.client.rpc('sc_transfer', { p_to_user: B.id, p_amount: 0 });
+    const zero = await S.client.rpc('sc_transfer', { p_to_user: B.id, p_amount: 0 });
     log('a 0 SC transfer is refused (min is 1)',
       zero.data?.ok === false && zero.data?.error === 'INVALID_AMOUNT',
       `res=${JSON.stringify(zero.data)}`);
 
-    const self = await A.client.rpc('sc_transfer', { p_to_user: A.id, p_amount: 5 });
+    const self = await S.client.rpc('sc_transfer', { p_to_user: S.id, p_amount: 5 });
     log('you cannot transfer to yourself',
       self.data?.ok === false && self.data?.error === 'SELF_TRANSFER',
       `res=${JSON.stringify(self.data)}`);
 
+    // v123: the DAILY cap is 50 SC per sender.
+    const toCap = await S.client.rpc('sc_transfer', { p_to_user: B.id, p_amount: 30 });
+    log('sending up to exactly the 50 SC daily cap is allowed',
+      toCap.data?.ok === true && await balanceOf(S.id) === 250,
+      `res=${JSON.stringify(toCap.data)} S=${await balanceOf(S.id)}`);
+    const overCap = await S.client.rpc('sc_transfer', { p_to_user: B.id, p_amount: 1 });
+    log('one more SC over the daily cap is refused',
+      overCap.data?.ok === false && overCap.data?.error === 'DAILY_CAP_REACHED' && overCap.data?.cap === 50,
+      `res=${JSON.stringify(overCap.data)}`);
+
+    // v123: activation does not gate RECEIVING.
+    const D = await mkUser('inactive', 0);
+    await admin.from('profiles').update({ is_activated: false }).eq('id', D.id);
+    const E = await mkUser('elig', 10);
+    const toInactive = await E.client.rpc('sc_transfer', { p_to_user: D.id, p_amount: 10, p_request: crypto.randomUUID() });
+    log('coins reach a scholar who has not activated (v123)',
+      toInactive.data?.ok === true && await balanceOf(D.id) === 10,
+      `res=${JSON.stringify(toInactive.data)} D=${await balanceOf(D.id)}`);
+
     const short = await mkUser('short', 10);
     const tooPoor = await short.client.rpc('sc_transfer', { p_to_user: B.id, p_amount: 50 });
     log('a transfer beyond the balance fails and moves nothing',
-      tooPoor.data?.ok === false && await balanceOf(short.id) === 10 && await balanceOf(B.id) === 200,
-      `res=${JSON.stringify(tooPoor.data)}`);
+      tooPoor.data?.ok === false && await balanceOf(short.id) === 10,
+      `res=${JSON.stringify(tooPoor.data)} short=${await balanceOf(short.id)}`);
   }
 
   // ---- v81: World Bank ---------------------------------------------------
   {
-    // A is at 500 SC here (600 seeded, minus the 100 SC transfer above), so
-    // the borrow/repay expectations below are relative to that, not to 600.
+    // A still holds the 600 SC seed here, so the borrow/repay expectations
+    // below are relative to the live balance.
     const aBeforeBorrow = await balanceOf(A.id);
     const bankBefore = await admin.from('profiles')
       .select('smart_coins').eq('role', 'super_admin').order('created_at').limit(1).single();
 
-    const borrow = await A.client.rpc('worldbank_borrow',
+    // v123: a first loan is a starter, capped at 6 SC.
+    const tooBig = await A.client.rpc('worldbank_borrow',
       { p_amount: 200, p_request: crypto.randomUUID() });
-    log('borrowing 200 credits the principal and quotes 10% interest',
-      borrow.data?.ok === true && borrow.data?.principal === 200
-        && borrow.data?.interestSc === 20
-        && await balanceOf(A.id) === aBeforeBorrow + 200,
-      `res=${JSON.stringify(borrow.data)} A=${await balanceOf(A.id)} (expected ${aBeforeBorrow + 200})`);
+    log('a first loan is capped at 6 SC',
+      tooBig.data?.ok === false && tooBig.data?.error === 'FIRST_LOAN_CAP' && tooBig.data?.max === 6,
+      `res=${JSON.stringify(tooBig.data)}`);
+
+    const borrow = await A.client.rpc('worldbank_borrow',
+      { p_amount: 6, p_request: crypto.randomUUID() });
+    log('borrowing the 6 SC starter credits the principal and quotes 10% interest',
+      borrow.data?.ok === true && borrow.data?.principal === 6
+        && borrow.data?.interestSc === 1
+        && await balanceOf(A.id) === aBeforeBorrow + 6,
+      `res=${JSON.stringify(borrow.data)} A=${await balanceOf(A.id)} (expected ${aBeforeBorrow + 6})`);
 
     const bankAfter = await admin.from('profiles')
       .select('smart_coins').eq('role', 'super_admin').order('created_at').limit(1).single();
     log('the principal came OUT of the bank wallet (nothing is printed)',
-      bankBefore.data.smart_coins - bankAfter.data.smart_coins === 200,
+      bankBefore.data.smart_coins - bankAfter.data.smart_coins === 6,
       `bank ${bankBefore.data.smart_coins} -> ${bankAfter.data.smart_coins}`);
 
     const second = await A.client.rpc('worldbank_borrow', { p_amount: 50 });
@@ -169,23 +200,23 @@ try {
       second.data?.ok === false && second.data?.error === 'LOAN_LIMIT_REACHED',
       `res=${JSON.stringify(second.data)}`);
 
-    const tooSmall = await B.client.rpc('worldbank_borrow', { p_amount: 5 });
-    log('the 10 SC minimum is enforced',
-      tooSmall.data?.ok === false && tooSmall.data?.error === 'INVALID_AMOUNT' && tooSmall.data?.min === 10,
-      `res=${JSON.stringify(tooSmall.data)}`);
+    const zeroBorrow = await B.client.rpc('worldbank_borrow', { p_amount: 0 });
+    log('a 0 SC borrow is refused (a first loan may be as small as 1)',
+      zeroBorrow.data?.ok === false && zeroBorrow.data?.error === 'INVALID_AMOUNT' && zeroBorrow.data?.min === 1,
+      `res=${JSON.stringify(zeroBorrow.data)}`);
 
     const aAfterBorrow = await balanceOf(A.id);
     const repay = await A.client.rpc('worldbank_repay',
       { p_loan: borrow.data?.loanId, p_request: crypto.randomUUID() });
-    log('repaying costs principal + interest (200 + 20 = 220)',
-      repay.data?.ok === true && repay.data?.paid === 220
-        && await balanceOf(A.id) === aAfterBorrow - 220,
-      `res=${JSON.stringify(repay.data)} A=${await balanceOf(A.id)} (expected ${aAfterBorrow - 220})`);
+    log('repaying costs principal + interest (6 + 1 = 7)',
+      repay.data?.ok === true && repay.data?.paid === 7
+        && await balanceOf(A.id) === aAfterBorrow - 7,
+      `res=${JSON.stringify(repay.data)} A=${await balanceOf(A.id)} (expected ${aAfterBorrow - 7})`);
 
     const bankBack = await admin.from('profiles')
       .select('smart_coins').eq('role', 'super_admin').order('created_at').limit(1).single();
     log('the bank is made whole plus interest (conserved, and earns)',
-      bankBack.data.smart_coins === bankBefore.data.smart_coins + 20,
+      bankBack.data.smart_coins === bankBefore.data.smart_coins + 1,
       `bank ${bankBefore.data.smart_coins} -> ${bankBack.data.smart_coins}`);
 
     const aAfterRepay = await balanceOf(A.id);

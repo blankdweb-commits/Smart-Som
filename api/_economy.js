@@ -33,7 +33,7 @@ const PIN_LOCK_MINUTES = 15;
 const PIN_RECOVERY_MAX_AGE_SECONDS = 15 * 60;
 
 const TRANSFER_CONFIG_FALLBACK = {
-  min_sc: 1, max_sc: 200, daily_cap_sc: 500, hourly_count: 10, fee_sc: 0, enabled: true,
+  min_sc: 1, max_sc: 200, daily_cap_sc: 50, hourly_count: 10, fee_sc: 0, enabled: true,
 };
 const BANK_CONFIG_FALLBACK = {
   min_sc: 10, max_sc: 200, interest_pct: 10, term_days: 7,
@@ -206,6 +206,7 @@ export const ECONOMY_ERRORS = {
   NOT_YOUR_LOAN: 'That loan is not yours.',
   BANK_EMPTY: 'The bank has run out of capital.',
   MISSING_REQUEST_ID: 'Missing requestId. Send one so a retry cannot double-spend.',
+  FIRST_LOAN_CAP: 'A first loan is capped at 6 SC. Repay it to unlock the full range.',
 };
 
 export async function handleEconomyOverview(req, res) {
@@ -318,6 +319,7 @@ export async function handleBorrow(req, res) {
       max: result.max,
       outstanding: result.outstanding,
       cap: result.cap,
+      firstLoan: result.firstLoan,
     });
   }
   return res.status(200).json(result);

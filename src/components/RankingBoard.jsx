@@ -245,7 +245,7 @@ const RankingBoard = ({
           </p>
           {found.length === 0 && !searching && (
             <p className="text-[11px] font-bold text-slate-400 py-2">
-              No scholars match “{query.trim()}”. They must have activated their account.
+              No scholars match “{query.trim()}”. Try a different name or handle.
             </p>
           )}
           <ul className="space-y-2">

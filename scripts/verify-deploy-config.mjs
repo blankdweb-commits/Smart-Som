@@ -4312,6 +4312,99 @@ checks.push(
       : fail('v96: scholar_search is missing its relationship/block handling, or anon can execute it'),
   );
 
+  // --- v122: search findability (everyone searchable, trigram-indexed) ------
+  //
+  // The bug: both search RPCs filtered on is_activated while the leaderboard
+  // ranked every profile, so most registered scholars were listed on the board
+  // but unfindable in the search box (live DB at the time: 62 profiles, 4
+  // activated). These gates pin the two fixes and the v96 properties v122
+  // re-creates, so a later edit cannot silently put the filter or the
+  // aggregate-level limit back.
+  const v122 = read('scripts/migration-v122-search-findability.sql');
+  const v122Friend = (v122.match(/create or replace function public\.friend_search[\s\S]*?end;\s*\$\$;/i) || [''])[0];
+  const v122Scholar = (v122.match(/create or replace function public\.scholar_search[\s\S]*?end;\s*\$\$;/i) || [''])[0];
+  checks.push(
+    /create extension if not exists pg_trgm/.test(v122)
+      && /idx_profiles_identity_name_trgm[\s\S]*?gin \(identity_name gin_trgm_ops\)/.test(v122)
+      && /idx_profiles_full_name_trgm[\s\S]*?gin \(full_name gin_trgm_ops\)/.test(v122)
+      ? ok('v122: both searched profile columns carry GIN trigram indexes, so ILIKE %x% is index-backed')
+      : fail('v122: no trigram indexes - every search stays a sequential scan of profiles'),
+  );
+  checks.push(
+    v122Friend && v122Scholar
+      && !/is_activated/.test(v122Friend)
+      && !/is_activated/.test(v122Scholar)
+      ? ok('v122: neither search RPC filters on is_activated, so every registered scholar is findable')
+      : fail('v122: a search RPC still hides non-activated scholars'),
+  );
+  checks.push(
+    /'Scholar-' \|\| substr\(md5\(p\.id::text\), 1, 6\)\) ilike/.test(v122Friend)
+      && /'Scholar-' \|\| substr\(md5\(p\.id::text\), 1, 6\)\) ilike/.test(v122Scholar)
+      ? ok('v122: the displayed Scholar-<hash> handle is searchable, not just the bare hash')
+      : fail('v122: searching the handle users actually see still does not match'),
+  );
+  checks.push(
+    /limit 25\s*\n\s*\)\s*s/i.test(v122Friend)
+      && !/jsonb_agg\([\s\S]{0,900}?limit 25/i.test(v122Friend)
+      ? ok('v122: friend_search still caps INSIDE the subquery, so a blank query cannot dump the user directory')
+      : fail('v122: friend_search put its limit back on the aggregate result set'),
+  );
+  checks.push(
+    /revoke all on function public\.scholar_search\(text, int\) from public, anon/.test(v122)
+      && /revoke all on function public\.friend_search\(text\) from public, anon/.test(v122)
+      ? ok('v122: both search RPCs are still revoked from anon')
+      : fail('v122: a search RPC is left executable by anon'),
+  );
+
+  // --- v123: economy limits -------------------------------------------------
+  //
+  // Three operator decisions: any registered scholar can RECEIVE coins, the
+  // daily transfer cap is 50 SC, and a first World Bank loan is a 6 SC
+  // starter. Each is pinned alongside the ACL it must not weaken.
+  const v123 = read('scripts/migration-v123-economy-limits.sql');
+  const v123Transfer = (v123.match(/create or replace function public\.sc_transfer[\s\S]*?\$\$;/i) || [''])[0];
+  const v123Borrow = (v123.match(/create or replace function public\.worldbank_borrow[\s\S]*?\$\$;/i) || [''])[0];
+  checks.push(
+    v123Transfer
+      && !/not\s+v_to_prof\.is_activated/.test(v123Transfer)
+      ? ok('v123: sc_transfer no longer refuses recipients by is_activated')
+      : fail('v123: sc_transfer still gates receiving on activation'),
+  );
+  checks.push(
+    /FIRST_LOAN_CAP/.test(v123Borrow)
+      && /least\(v_max, 6\)/.test(v123Borrow)
+      && /worldbank_loans where user_id = v_me/.test(v123Borrow)
+      ? ok('v123: a first World Bank loan is capped at 6 SC and later loans keep the full range')
+      : fail('v123: the first-loan cap is missing from worldbank_borrow'),
+  );
+  checks.push(
+    /jsonb_set\(value, '\{daily_cap_sc\}', '50'::jsonb\)/.test(v123)
+      && /key = 'transfers'/.test(v123)
+      ? ok('v123: the daily transfer cap is set to 50 SC')
+      : fail('v123: the daily transfer cap is not updated to 50'),
+  );
+  checks.push(
+    /revoke all on function public\.sc_transfer\(uuid, integer, uuid\) from public, anon/.test(v123)
+      && /revoke all on function public\.worldbank_borrow\(integer, uuid\) from public, anon/.test(v123)
+      ? ok('v123: both rewritten economy RPCs keep their anon lockout')
+      : fail('v123: a rewritten economy RPC is left executable by anon'),
+  );
+  const econApiSrc = read(resolve(ROOT, 'api/_economy.js'));
+  checks.push(
+    /daily_cap_sc: 50/.test(econApiSrc)
+      && /FIRST_LOAN_CAP/.test(econApiSrc)
+      ? ok('v123: the API fallback config and error copy match the new limits')
+      : fail('v123: api/_economy.js still carries the old transfer fallback or no first-loan copy'),
+  );
+  const walletSrc = read(resolve(ROOT, 'src/pages/Wallet.jsx'));
+  checks.push(
+    /busyAction/.test(walletSrc)
+      && !/const \[busy, setBusy\]/.test(walletSrc)
+      && /pendingIntentRef\.current = null/.test(walletSrc)
+      ? ok('The wallet tracks WHICH action is busy, and a canceled PIN intent cannot run later')
+      : fail('The wallet shares one busy flag across Send/Borrow/Repay, or keeps a canceled intent'),
+  );
+
   // --- v97: profile visibility tiers ----------------------------------------
   const v97 = read('scripts/migration-v97-profile-visibility.sql');
   const profObjBody = (v97.match(/create or replace function public\._player_profile_obj[\s\S]*?end;\s*\$\$;/i) || [''])[0];
@@ -4608,7 +4701,7 @@ checks.push(
   checks.push(
     /THE BORROWER MUST BE CREDITED/.test(v81)
       && /v_disburse := public\._sc_apply\(v_me, p_amount, 'worldbank_loan'/.test(v81)
-      && /borrowing 200 credits the principal/.test(econE2e)
+      && /borrowing the 6 SC starter credits the principal/.test(econE2e)
       && /the principal came OUT of the bank wallet/.test(econE2e)
       && /the bank is made whole plus interest/.test(econE2e)
       ? ok('v81: borrowing credits the borrower as well as debiting the bank, and the e2e proves coins are conserved')

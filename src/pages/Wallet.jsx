@@ -47,7 +47,10 @@ const Wallet = () => {
 
   const [overview, setOverview] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [busy, setBusy] = useState(false);
+  // WHICH money action is in flight, not just whether one is. A shared boolean
+  // made every button render its busy label at once, so clicking Send made the
+  // Borrow button read "Borrowing…" as though it had been triggered too.
+  const [busyAction, setBusyAction] = useState(null);
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState(null);
 
@@ -276,16 +279,29 @@ const Wallet = () => {
   const loans = Array.isArray(overview?.bank?.loans) ? overview.bank.loans : [];
   const activeLoans = loans.filter((l) => l.status === 'active');
 
+  // v123: a first World Bank loan is a 1-6 SC starter; the configured range
+  // applies once you have borrowed before. The server enforces this - these
+  // numbers only keep the labels and the input honest.
+  const firstLoan = loans.length === 0;
+  const borrowMin = firstLoan ? 1 : (Number(bCfg.min_sc) || 10);
+
   const transferMax = Math.min(Number(tCfg.max_sc) || 200, Number(overview?.balance) || 0);
-  const bankMax = Math.min(Number(bCfg.max_sc) || 200, (Number(bCfg.max_outstanding_sc) || 400) - (Number(overview?.bank?.outstanding) || 0));
+  const bankHardMax = Math.min(
+    Number(bCfg.max_sc) || 200,
+    (Number(bCfg.max_outstanding_sc) || 400) - (Number(overview?.bank?.outstanding) || 0),
+  );
+  const bankMax = firstLoan ? Math.min(bankHardMax, 6) : bankHardMax;
 
   const doTransfer = async (pinValue) => {
     if (!pinValue) return ensurePin(doTransfer);
     if (!recipient) { setError('Pick who you are sending to.'); return; }
     const n = Number(amount);
     if (!Number.isFinite(n) || n <= 0) { setError('Enter an amount.'); return; }
+    const minSend = Number(tCfg.min_sc) || 1;
+    if (n < minSend) { setError(`The minimum send is ${minSend} SC.`); return; }
+    if (n > transferMax) { setError(`You can send at most ${transferMax} SC right now.`); return; }
     if (!transferRequestIdRef.current) transferRequestIdRef.current = newRequestId();
-    setBusy(true); setError(null); setNotice(null);
+    setBusyAction('transfer'); setError(null); setNotice(null);
     try {
       const { sendTransfer } = await import('../utils/economyApi');
       const res = await sendTransfer(session, {
@@ -306,15 +322,22 @@ const Wallet = () => {
     } catch (e) {
       if (isPinError(e)) { handlePinFailure(e, doTransfer); return; }
       setError(errText(e));
-    } finally { setBusy(false); }
+    } finally { setBusyAction(null); }
   };
 
   const doBorrow = async (pinValue) => {
     if (!pinValue) return ensurePin(doBorrow);
     const n = Number(borrowAmount);
     if (!Number.isFinite(n) || n <= 0) { setError('Enter an amount to borrow.'); return; }
+    if (n < borrowMin) { setError(`The minimum borrow is ${borrowMin} SC.`); return; }
+    if (n > bankMax) {
+      setError(firstLoan
+        ? 'A first loan is capped at 6 SC. Repay it to unlock the full range.'
+        : `You can borrow at most ${bankMax} SC right now.`);
+      return;
+    }
     if (!borrowRequestIdRef.current) borrowRequestIdRef.current = newRequestId();
-    setBusy(true); setError(null); setNotice(null);
+    setBusyAction('borrow'); setError(null); setNotice(null);
     try {
       const { borrowFromBank } = await import('../utils/economyApi');
       const res = await borrowFromBank(session, {
@@ -334,7 +357,7 @@ const Wallet = () => {
     } catch (e) {
       if (isPinError(e)) { handlePinFailure(e, doBorrow); return; }
       setError(errText(e));
-    } finally { setBusy(false); }
+    } finally { setBusyAction(null); }
   };
 
   const doRepay = async (loan, pinValue) => {
@@ -342,7 +365,7 @@ const Wallet = () => {
     if (repayRequestRef.current.loanId !== loan.loanId || !repayRequestRef.current.requestId) {
       repayRequestRef.current = { loanId: loan.loanId, requestId: newRequestId() };
     }
-    setBusy(true); setError(null); setNotice(null);
+    setBusyAction('repay'); setError(null); setNotice(null);
     try {
       const { repayLoan } = await import('../utils/economyApi');
       const res = await repayLoan(session, {
@@ -361,7 +384,7 @@ const Wallet = () => {
     } catch (e) {
       if (isPinError(e)) { handlePinFailure(e, (value) => doRepay(loan, value)); return; }
       setError(errText(e));
-    } finally { setBusy(false); }
+    } finally { setBusyAction(null); }
   };
 
   const balance = Number(overview?.balance) || 0;
@@ -369,7 +392,7 @@ const Wallet = () => {
   const interestPct = Number(bCfg.interest_pct) || 10;
   const termDays = Number(bCfg.term_days) || 7;
 
-  const quickBorrow = useMemo(() => bankMax > 0 ? [10, 50, bankMax].filter((v, i, a) => v > 0 && a.indexOf(v) === i) : [], [bankMax]);
+  const quickBorrow = useMemo(() => bankMax > 0 ? [10, 50, bankMax].filter((v, i, a) => v > 0 && v <= bankMax && a.indexOf(v) === i) : [], [bankMax]);
 
   return (
     <>
@@ -508,10 +531,10 @@ const Wallet = () => {
                   </p>
                   <button
                     onClick={() => doTransfer(pin)}
-                    disabled={busy}
+                    disabled={!!busyAction}
                     className="mt-3 w-full rounded-xl bg-polynurse-700 px-4 py-3 text-xs font-black uppercase tracking-widest text-white active:scale-[0.99] transition disabled:opacity-40"
                   >
-                    {busy ? 'Sending…' : 'Send'}
+                    {busyAction === 'transfer' ? 'Sending…' : 'Send'}
                   </button>
                 </div>
               ) : (
@@ -590,10 +613,10 @@ const Wallet = () => {
                         </p>
                         <button
                           onClick={() => doRepay(l, pin)}
-                          disabled={busy}
+                          disabled={!!busyAction}
                           className="rounded-full bg-slate-800 dark:bg-slate-700 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-white disabled:opacity-40 transition"
                         >
-                          {busy ? 'Repaying…' : `Repay ${l.due} SC`}
+                          {busyAction === 'repay' ? 'Repaying…' : `Repay ${l.due} SC`}
                         </button>
                       </div>
                     ))}
@@ -612,12 +635,12 @@ const Wallet = () => {
                       ))}
                     </div>
                     <label className="block text-[10px] font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-1">
-                      Amount to borrow (max {bankMax})
+                      Amount to borrow ({borrowMin}–{bankMax}){firstLoan ? ' · first loan' : ''}
                     </label>
                     <input
                       type="number"
                       inputMode="numeric"
-                      min={bCfg.min_sc}
+                      min={borrowMin}
                       max={bankMax}
                       value={borrowAmount}
                       onChange={(e) => setBorrowAmount(e.target.value)}
@@ -626,10 +649,10 @@ const Wallet = () => {
                     />
                     <button
                       onClick={() => doBorrow(pin)}
-                      disabled={busy || bankMax < bCfg.min_sc}
+                      disabled={!!busyAction || bankMax < borrowMin}
                       className="mt-3 w-full rounded-xl bg-polynurse-700 px-4 py-3 text-xs font-black uppercase tracking-widest text-white active:scale-[0.99] transition disabled:opacity-40"
                     >
-                      {busy ? 'Borrowing…' : 'Borrow'}
+                      {busyAction === 'borrow' ? 'Borrowing…' : 'Borrow'}
                     </button>
                   </>
                 )}
@@ -668,7 +691,13 @@ const Wallet = () => {
         busy={pinBusy}
         error={pinError}
         lockedForSeconds={pinStatus?.locked ? Number(pinStatus.retryAfterSeconds) || 0 : 0}
-        onClose={() => { setPinModal(null); setPinError(null); }}
+        onClose={() => {
+          setPinModal(null);
+          setPinError(null);
+          // A canceled intent must not survive: otherwise a Borrow that was
+          // abandoned in the dialog would run on the next unlock.
+          pendingIntentRef.current = null;
+        }}
         onSubmit={handlePinSubmit}
         onForgot={sendResetEmail}
       />

@@ -299,7 +299,7 @@ const SocialPanel = ({ relType, stake = 2, onOpenProfile, onChallenge, challenge
       )}
       {activeQuery && !searching && results.length === 0 && (
         <p className="text-xs font-bold text-slate-500 dark:text-slate-400 mb-4">
-          No scholars match “{activeQuery}”. They must have activated their account.
+          No scholars match “{activeQuery}”. Try a different name or handle.
         </p>
       )}
       {results.length > 0 && (
