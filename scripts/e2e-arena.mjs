@@ -131,6 +131,9 @@ const courseArgs = (fn, params) => {
   }
   return params;
 };
+// AK/AL: on the NEW schema the served board ids come from blitz_duel_questions;
+// on the OLD schema they come from public.questions. Answer-key lookups follow.
+const boardTable = () => (process.env.E2E_COURSE_RPC === '1' ? 'blitz_duel_questions' : 'questions');
 const rpc = async (u, fn, params = {}) => {
   const res = await fetch(`${URL}/rest/v1/rpc/${fn}`, {
     method: 'POST',
@@ -394,13 +397,18 @@ try {
   const keyFor = async (index) => {
     const row = await matchRow(M1);
     const qid = row.question_ids[index];
-    const { data } = await admin.from('questions').select('correct_answer, options')
+    const { data } = await admin.from(boardTable()).select('correct_answer, options')
       .eq('id', qid).maybeSingle();
     return data || {};
   };
+  // NEW schema: blitz_duel_questions.options is an object {A..D} and
+  // correct_answer is a letter; arena_answer grades the OPTION TEXT. OLD
+  // schema: options is an array and correct_answer is already the text.
+  const optionValues = (options) => (Array.isArray(options) ? options : (options && typeof options === 'object' ? Object.values(options) : []));
+  const correctPickFor = (q) => (q && q.options && !Array.isArray(q.options) && typeof q.options === 'object' ? q.options[q.correct_answer] : q?.correct_answer);
   const wrongOptionFor = (q) => {
-    const correct = q.correct_answer;
-    return (q.options || []).find((o) => String(o).trim().toLowerCase()
+    const correct = correctPickFor(q);
+    return optionValues(q?.options).find((o) => String(o).trim().toLowerCase()
       !== String(correct).trim().toLowerCase()) ?? null;
   };
 
@@ -411,7 +419,7 @@ try {
   const q4 = await keyFor(4);
 
   const a0 = await rpc(P1, 'arena_answer',
-    { p_match_id: M1, p_question_index: 0, p_selected: q0.correct_answer, p_double: false });
+    { p_match_id: M1, p_question_index: 0, p_selected: correctPickFor(q0), p_double: false });
   log('D1 correct answer scores 1',
     a0.data?.ok === true && a0.data?.isCorrect === true && a0.data?.points === 1
       && a0.data?.multiplier === 1,
@@ -441,7 +449,7 @@ try {
     `multiplier=${a3.data?.multiplier}`);
 
   const a4 = await rpc(P1, 'arena_answer',
-    { p_match_id: M1, p_question_index: 4, p_selected: q4.correct_answer, p_double: true });
+    { p_match_id: M1, p_question_index: 4, p_selected: correctPickFor(q4), p_double: true });
   log('D5 correct WITHOUT a usable Double scores 1 (Double does not leak)',
     a4.data?.ok === true && a4.data?.isCorrect === true && a4.data?.points === 1
       && a4.data?.multiplier === 1,
@@ -455,7 +463,7 @@ try {
     `doubleIdx=${doubleRows.map((r) => r.question_index).join(',')}`);
 
   const a0replay = await rpc(P1, 'arena_answer',
-    { p_match_id: M1, p_question_index: 0, p_selected: q0.correct_answer, p_double: false });
+    { p_match_id: M1, p_question_index: 0, p_selected: correctPickFor(q0), p_double: false });
   log('E2 first-answer-wins: a replay returns the stored grade',
     a0replay.data?.ok === true && a0replay.data?.replay === true
       && a0replay.data?.points === 1
@@ -472,7 +480,7 @@ try {
   for (const i of [0, 1, 2, 3, 4]) {
     const k = await keyFor(i);
     await rpc(P2, 'arena_answer',
-      { p_match_id: M1, p_question_index: i, p_selected: k.correct_answer, p_double: false });
+      { p_match_id: M1, p_question_index: i, p_selected: correctPickFor(k), p_double: false });
   }
   log('E4 opponent answer rows are graded the same way',
     (await answersOf(M1, P2.id)).filter((r) => r.is_correct).length === 5
@@ -568,7 +576,7 @@ try {
   // Identical, deliberately WRONG answers on both sides -> equal points, equal correct.
   const tk = await (async () => {
     const row = await matchRow(TM);
-    const { data } = await admin.from('questions').select('correct_answer, options')
+    const { data } = await admin.from(boardTable()).select('correct_answer, options')
       .eq('id', row.question_ids[0]).maybeSingle();
     return data;
   })();
@@ -716,9 +724,9 @@ try {
   const bStartBal = await balanceOf(B1.id);
   for (let i = 0; i < 3; i++) {
     const row = await matchRow(BM);
-    const { data } = await admin.from('questions').select('correct_answer, options')
+    const { data } = await admin.from(boardTable()).select('correct_answer, options')
       .eq('id', row.question_ids[i]).maybeSingle();
-    const pick = i === 1 ? wrongOptionFor(data) : data.correct_answer;
+    const pick = i === 1 ? wrongOptionFor(data) : correctPickFor(data);
     await rpc(B1, 'arena_answer',
       { p_match_id: BM, p_question_index: i, p_selected: pick, p_double: false });
   }
@@ -871,10 +879,10 @@ try {
   // W1 answers everything correctly, W2 nothing: an unambiguous win for W1.
   const wRow = await matchRow(WM);
   for (let i = 0; i < wRow.question_count; i += 1) {
-    const { data: qd } = await admin.from('questions')
-      .select('correct_answer').eq('id', wRow.question_ids[i]).maybeSingle();
+    const { data: qd } = await admin.from(boardTable())
+      .select('correct_answer, options').eq('id', wRow.question_ids[i]).maybeSingle();
     await rpc(W1, 'arena_answer',
-      { p_match_id: WM, p_question_index: i, p_selected: qd?.correct_answer });
+      { p_match_id: WM, p_question_index: i, p_selected: correctPickFor(qd) });
   }
   await fastForward(WM);
   const wSettleLoser = await rpc(W2, 'arena_settle', { p_match_id: WM });
@@ -963,10 +971,10 @@ try {
     await rpc(PR, 'arena_start', { p_match_id: PRM });
     const prRow2 = await matchRow(PRM);
     for (let i = 0; i < Math.min(4, prRow2.question_count); i += 1) {
-      const { data: qd } = await admin.from('questions')
-        .select('correct_answer').eq('id', prRow2.question_ids[i]).maybeSingle();
+      const { data: qd } = await admin.from(boardTable())
+        .select('correct_answer, options').eq('id', prRow2.question_ids[i]).maybeSingle();
       await rpc(PR, 'arena_answer',
-        { p_match_id: PRM, p_question_index: i, p_selected: qd?.correct_answer });
+        { p_match_id: PRM, p_question_index: i, p_selected: correctPickFor(qd) });
     }
     await fastForward(PRM);
     await rpc(PR, 'arena_settle', { p_match_id: PRM });

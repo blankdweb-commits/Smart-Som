@@ -227,6 +227,8 @@ Total apply-day wall clock approx 2 hours including checks.
 One-page checklist (tick in order):
   [ ] Owner "go" + Pharmacology decision recorded (sec 1)
   [ ] Default-set e2e green on TEST; TEST rehearsal clean incl. rollbacks
+  [ ] Apply day: compare server_config TEST vs LIVE with the LIVE token (U8)
+  [ ] Apply day: re-run parity-check with the LIVE token (U9)
   [ ] Pre-flight: 0 in progress; invites counted; drift check clean
   [ ] Baselines saved (counts + live defs/grants file, hashes compared)
   [ ] Staged client built (flag=1), loads, NOT promoted; prev deployment id noted
@@ -244,7 +246,9 @@ One-page checklist (tick in order):
 UNVERIFIED STEPS - everything that needs the TEST rehearsal first
 ================================================================
 U1. Section 1: default-set e2e green on TEST (TEST access pending).
-    STILL UNVERIFIED (AG scope ran arena-rules only, 13/13 on 2026-12-08).
+    VERIFIED ON TEST (2026-12-10, AN1 on the NEW schema: arena 142/142,
+    duel-lobby 22/22, blitz-duel 70/70, economy 14 + the BLOCKED bank-wallet
+    item, arena-rules 14/14; no regressions).
 U2. Section 1/4: v118->v119->v120->v121 apply cleanly in order on an
     empty-ish TEST database, including v120's in-progress abort and
     v121 marker rerun guard firing correctly.
@@ -267,6 +271,12 @@ U7. Pharmacology path (sec 1 decision): restored-file validation +
     seeding, or client gating behaviour - whichever is chosen.
     VERIFIED ON TEST (2026-12-08: option (b) client gating AF2 + server
     NO_QUESTIONS proven by rules test 6; option (a) not chosen).
+U8. Apply day (sec 8): compare server_config on TEST vs LIVE with the
+    apply-day LIVE token. The TEST config is repo-derived (AK2) and has
+    never been compared with LIVE, so key/value drift is UNVERIFIED.
+U9. Apply day (sec 8): re-run parity-check with the LIVE token. Parity
+    was not run against LIVE while TEST is in the NEW state (owner
+    decision AN 2), so the managed-schema drift list is UNVERIFIED.
 What verifies them: one TEST rehearsal pass in section-4 order plus
 section-6 rollbacks, with the section-2 snapshot/compare method,
 followed by the gated runner default set (scripts/dev/e2e-test-run.mjs).

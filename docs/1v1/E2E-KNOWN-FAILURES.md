@@ -215,3 +215,32 @@ on OLD, excluded from pass criteria).
 Saved verbatim as docs/1v1/_e2e-baseline-old-schema.json (counts + suite
 names + exit codes + timing only; the original _e2e-baseline.json is not
 staged).
+
+================================================================
+AN1 LEGACY SUITES ON THE NEW SCHEMA (2026-12-10, TEST nsku...cs)
+Command: node scripts/dev/e2e-test-run.mjs --new-schema --yes (E2E_COURSE_RPC=1).
+Coin totals before and after are IDENTICAL (profiles 2900, ledger 2900,
+active escrow 0), so the delta is 0: every suite user it created was deleted
+in cleanup and its starting grant left with it. No remainder, no finding.
+32 pre-existing @test.local users remain (earlier sessions, untouched);
+queue 0, pending invites 0, open matches 0.
+
+Results (real numbers):
+- e2e-arena.mjs: first pass 20 passed / 2 failed then SUITE ERROR. Both were
+  TEST BUGS on the NEW schema: blitz_duel_questions.options is an object
+  {A..D} (not an array) and correct_answer is a letter, while v120
+  arena_answer grades the OPTION TEXT (migration-v120:675). Fixed in
+  e2e-arena.mjs only (optionValues/correctPickFor helpers, wrongOptionFor
+  resolves the correct text, key lookups that need options now select them).
+  Verified after the fix: 142/142 (matches the OLD baseline; first pass
+  63.6s, post-fix duration not re-measured).
+- e2e-duel-lobby.mjs: 22/22 (33.7s).
+- e2e-blitz-duel.mjs: 70/70 (73.0s); forceWhistle passed.
+- e2e-economy.mjs: 14 passed + 2 BLOCKED (23.8s): "borrowing 200 credits..."
+  returns BANK_UNAVAILABLE (no bank wallet profile on TEST) plus the
+  cascading SUITE ERROR reading smart_coins of null. Owner decision 1:
+  BLOCKED, excluded from pass criteria, no profile created, no test change.
+- e2e-arena-rules.mjs: 14/14 (160.4s) - the rules suite passes on the NEW schema.
+Regressions vs the OLD baseline: NONE (arena 142/142, duel-lobby 22/22,
+blitz-duel 70/70, economy 14 + the BLOCKED item; arena-rules 14/14 on NEW).
+TEST left in the NEW state.
