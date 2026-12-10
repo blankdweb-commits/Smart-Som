@@ -3,10 +3,11 @@
 //
 // TWO BARS, ONE LABEL SOURCE (owner decision, AO follow-up):
 //   - Leaderboard page bar: Friends, Rivals (SOCIAL_TABS).
-//   - Player card bar: Beg for SC, Coins, Cosmetics (CARD_TABS) - on the
-//     viewer's own card AND on another player's card. Another player's card
-//     opens the VIEWER's own panels (it navigates to /leaderboard?tab=...), so
-//     it shows no data about the viewed player and needs no new read or RPC.
+//   - Another player's card bar: Beg for SC, Coins, Cosmetics (CARD_TABS).
+//     Your OWN card shows no bar at all (tabsFor({ isOwn: true }) is empty).
+//     Another player's card opens the VIEWER's own panels (it navigates to
+//     /leaderboard?tab=...), so it shows no data about the viewed player and
+//     needs no new read or RPC.
 //
 // Every id keeps working in the URL: requests/wallet/cosmetics (plus the
 // beg/coins aliases) open their Leaderboard panels even though they are not in
@@ -37,9 +38,10 @@ export function resolveSocialTab(raw) {
   return RESOLVABLE.some((t) => t.key === key) ? key : null;
 }
 
-// The player card's bar. Kept as a function of ownership for call-site
-// compatibility: the set does not depend on isOwn, but callers pass { isOwn }.
-export function tabsFor() {
+// The player card's bar: only on ANOTHER player's card (owner follow-up -
+// your own card shows no tab bar). No-arg/undefined keeps the other-player set.
+export function tabsFor({ isOwn } = {}) {
+  if (isOwn) return [];
   return CARD_TABS.map((t) => ({ ...t }));
 }
 

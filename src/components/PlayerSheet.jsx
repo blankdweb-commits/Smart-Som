@@ -156,6 +156,9 @@ const PlayerSheet = ({ userId, seed, onClose, onChallenge, challengeBusy, canCha
   const h2h = d?.headToHead;
   const showH2h = h2h && Number(h2h.played) > 0;
 
+  // The card bar: empty on your own card, the three panels on someone else's.
+  const cardTabs = d ? tabsFor({ isOwn: !!d.isSelf }) : [];
+
   const joined = useMemo(() => {
     if (!d?.joinedAt) return null;
     const dt = new Date(d.joinedAt);
@@ -322,14 +325,14 @@ const PlayerSheet = ({ userId, seed, onClose, onChallenge, challengeBusy, canCha
           </Section>
         )}
 
-        {/* AM decision 4: the SAME three-tab bar (Beg for SC, Coins, Cosmetics)
-            on your own card and on another player's card. Every pill opens the
-            VIEWER's own hub panel via /leaderboard?tab=... - the card shows no
-            data about the viewed player and makes no new read or RPC. */}
-        {d && (
+        {/* Owner follow-up: the three-tab bar (Beg for SC, Coins, Cosmetics)
+            shows only on ANOTHER player's card - your own card has none. Every
+            pill opens the VIEWER's own hub panel via /leaderboard?tab=... - the
+            card shows no data about the viewed player and makes no new read. */}
+        {cardTabs.length > 0 && (
           <div className="mt-5">
             <SocialTabBar
-              tabs={tabsFor({ isOwn: !!d.isSelf }).map((t) => ({ ...t, icon: TAB_ICONS[t.key] }))}
+              tabs={cardTabs.map((t) => ({ ...t, icon: TAB_ICONS[t.key] }))}
               activeKey={null}
               onSelect={(key) => { onClose?.(); navigate('/leaderboard?tab=' + key); }}
               ariaLabel="Your social hub sections"

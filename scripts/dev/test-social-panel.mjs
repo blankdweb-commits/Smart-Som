@@ -64,10 +64,11 @@ if (tabsMod) {
   const { tabsFor, resolveSocialTab } = tabsMod;
   const own = tabsFor({ isOwn: true });
   const other = tabsFor({ isOwn: false });
-  // AO follow-up: the CARD bar is the three panels; the PAGE bar stays Friends/Rivals.
-  check('card tabsFor = Beg for SC, Coins, Cosmetics', JSON.stringify(own.map((t) => t.key)) === JSON.stringify(['requests', 'wallet', 'cosmetics']), own.map((t) => t.key).join(','));
-  check('card tabsFor is identical for own and other cards', JSON.stringify(own) === JSON.stringify(other), JSON.stringify(other));
-  check('card labels are Beg for SC / Coins / Cosmetics', JSON.stringify(own.map((t) => t.label)) === JSON.stringify(['Beg for SC', 'Coins', 'Cosmetics']), own.map((t) => t.label).join(','));
+  // AO follow-up: your OWN card has no bar; ANOTHER player's card has the three
+  // panels. The page bar stays Friends/Rivals (asserted on the page below).
+  check('own card has no bar tabs', own.length === 0, 'len=' + own.length);
+  check('other card tabsFor = Beg for SC, Coins, Cosmetics', JSON.stringify(other.map((t) => t.key)) === JSON.stringify(['requests', 'wallet', 'cosmetics']), other.map((t) => t.key).join(','));
+  check('other card labels are Beg for SC / Coins / Cosmetics', JSON.stringify(other.map((t) => t.label)) === JSON.stringify(['Beg for SC', 'Coins', 'Cosmetics']), other.map((t) => t.label).join(','));
   check('page ids still resolve by URL', ['friends', 'rivals'].every((k) => resolveSocialTab(k) === k), '');
   check('hidden panels still resolve by URL', ['requests', 'wallet', 'cosmetics'].every((k) => resolveSocialTab(k) === k), '');
   check('resolveSocialTab beg/coins aliases', resolveSocialTab('beg') === 'requests' && resolveSocialTab('coins') === 'wallet', '');

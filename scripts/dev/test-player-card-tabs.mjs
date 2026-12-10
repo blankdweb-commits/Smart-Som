@@ -9,30 +9,30 @@ function check(name, ok, detail) {
   if (!ok) failures++;
 }
 
-// AO follow-up REPLACES the AO1 expectation (Friends, Rivals on the cards):
-// the page bar keeps Friends/Rivals, but both CARDS show the three panels.
+// AO follow-up REPLACES the AO3 expectation ("three tabs on both cards"):
+// your OWN card has no bar; ANOTHER player's card shows the three panels.
 const own = tabsFor({ isOwn: true });
 const other = tabsFor({ isOwn: false });
-check('own card gets three tabs', own.length === 3, 'len=' + own.length);
+check('own card gets no tabs', own.length === 0, 'len=' + own.length);
 check(
-  'another card gets the same three keys',
-  JSON.stringify(other.map((t) => t.key)) === JSON.stringify(own.map((t) => t.key)),
+  'another card gets the three',
+  JSON.stringify(other.map((t) => t.key)) === JSON.stringify(['requests', 'wallet', 'cosmetics']),
   other.map((t) => t.key).join(',')
 );
 check(
   'card order is Beg for SC, Coins, Cosmetics (requests, wallet, cosmetics)',
-  JSON.stringify(own.map((t) => t.key)) === JSON.stringify(['requests', 'wallet', 'cosmetics']),
-  own.map((t) => t.key).join(',')
+  JSON.stringify(other.map((t) => t.key)) === JSON.stringify(['requests', 'wallet', 'cosmetics']),
+  other.map((t) => t.key).join(',')
 );
 check(
   'card labels are Beg for SC / Coins / Cosmetics',
-  JSON.stringify(own.map((t) => t.label)) === JSON.stringify(['Beg for SC', 'Coins', 'Cosmetics']),
-  own.map((t) => t.label).join(',')
+  JSON.stringify(other.map((t) => t.label)) === JSON.stringify(['Beg for SC', 'Coins', 'Cosmetics']),
+  other.map((t) => t.label).join(',')
 );
-check('no-arg call returns the same three', tabsFor().length === 3, '');
-check('explicit isOwn undefined returns the same three', tabsFor({}).length === 3, '');
+check('no-arg call returns the other-player three', tabsFor().length === 3, '');
+check('explicit isOwn undefined returns the other-player three', tabsFor({}).length === 3, '');
 check('tabsFor returns copies, not the shared array', tabsFor()[0] !== tabsFor()[0], '');
-check('CARD_TABS is the card label source', CARD_TABS.length === 3 && own.map((t) => t.label).join('|') === CARD_TABS.map((t) => t.label).join('|'), '');
+check('CARD_TABS is the card label source', CARD_TABS.length === 3 && other.map((t) => t.label).join('|') === CARD_TABS.map((t) => t.label).join('|'), '');
 check('SOCIAL_TABS (page bar) stays Friends, Rivals', JSON.stringify(SOCIAL_TABS.map((t) => t.key)) === JSON.stringify(['friends', 'rivals']), SOCIAL_TABS.map((t) => t.key).join(','));
 
 check('alias beg -> requests', resolveSocialTab('beg') === 'requests', String(resolveSocialTab('beg')));
