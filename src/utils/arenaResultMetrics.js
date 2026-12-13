@@ -206,9 +206,15 @@ export const buildAuthoritativeMatchView = ({ state, settleResult, meId, fallbac
   const you = meRow ? cardFrom(meRow) : cardFrom(src.myScore);
   const opp = oppRow ? cardFrom(oppRow) : cardFrom(src.opponentScore);
 
-  const myDisplayName = meRow?.name || src.myDisplayName || fallbackName;
+  // Names are resolved by ROLE, never from the per-row `name` field first.
+  // The live _arena_resolve labels every breakdown row with the OTHER
+  // player's name (it reuses v_name, which exists for the duels history row),
+  // so trusting meRow.name/oppRow.name swaps the winner and loser on the
+  // result page. Role-based myDisplayName/opponentName from arena_state are
+  // correct, then the caller's fallbacks; row names only as a last resort.
+  const myDisplayName = src.myDisplayName || fallbackName || meRow?.name;
   const oppIsBot = !!(oppRow?.isBot ?? src.opponentIsBot);
-  const oppDisplayName = oppRow?.name || src.opponentName || fallbackOppName;
+  const oppDisplayName = src.opponentName || fallbackOppName || oppRow?.name;
 
   const draw = !!(src.draw ?? outcomeObj.draw ?? settleResult?.draw);
   const winnerId = src.winnerId ?? outcomeObj.winnerId ?? settleResult?.winnerId ?? null;
