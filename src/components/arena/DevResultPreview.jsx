@@ -4,7 +4,7 @@ import { RESULT_FIXTURES, DEV_PREVIEW_KEYS } from "./arenaResultFixtures.js";
 export default function DevResultPreview({ variant }) {
   const view = RESULT_FIXTURES[variant] || RESULT_FIXTURES.win;
   const noop = () => {};
-  const handlers = { onRematch: noop, onNewOpponent: noop, onChangeCourse: noop, onBack: noop, onReview: noop, onShare: noop, onRetryConfirm: noop, onPractiseAgain: noop, onPlayRanked: noop };
+  const handlers = { onRematch: noop, onNewOpponent: noop, onChangeCourse: noop, onBack: noop, onReview: noop, onShare: noop, onShareWhatsApp: noop, onRetryConfirm: noop, onPractiseAgain: noop, onPlayRanked: noop };
   return (
     <div>
       <nav style={{ display: "flex", gap: 8, flexWrap: "wrap", padding: 8, background: "#000" }}>

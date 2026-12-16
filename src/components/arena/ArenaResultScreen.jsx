@@ -32,7 +32,7 @@ import * as React from "react";
  *   rematchDisabled: boolean,
  * }
  * handlers = { onRematch, onNewOpponent, onChangeCourse, onBack, onReview, onShare,
- *              onRetryConfirm, onPractiseAgain, onPlayRanked }
+ *              onShareWhatsApp, onRetryConfirm, onPractiseAgain, onPlayRanked }
  * A button is rendered only when its handler exists.
  */
 
@@ -756,6 +756,7 @@ function WinBody({ v, h }) {
           </Row>
           <Row>
             {h.onShare ? <Btn kind="ghost" onClick={h.onShare}>Share result</Btn> : null}
+            {h.onShareWhatsApp ? <Btn kind="ghost" onClick={h.onShareWhatsApp}>Share to WhatsApp</Btn> : null}
             {h.onReview && v.missedCount > 0 ? <Btn kind="ghost" onClick={h.onReview}>Review answers</Btn> : null}
           </Row>
           {h.onBack ? <Btn kind="link" onClick={h.onBack}>Back to Arena</Btn> : null}
@@ -825,6 +826,10 @@ function LossBody({ v, h }) {
           {h.onNewOpponent ? <Btn kind="secondary" onClick={h.onNewOpponent}>New opponent</Btn> : null}
         </Row>
         <Row>
+          {h.onShare ? <Btn kind="ghost" onClick={h.onShare}>Share result</Btn> : null}
+          {h.onShareWhatsApp ? <Btn kind="ghost" onClick={h.onShareWhatsApp}>Share to WhatsApp</Btn> : null}
+        </Row>
+        <Row>
           {h.onChangeCourse ? <Btn kind="ghost" onClick={h.onChangeCourse}>Change course</Btn> : null}
           {h.onBack ? <Btn kind="ghost" onClick={h.onBack}>Back to Arena</Btn> : null}
         </Row>
@@ -861,6 +866,10 @@ function DrawBody({ v, h }) {
       <Row>
         {h.onNewOpponent ? <Btn kind="secondary" onClick={h.onNewOpponent}>New opponent</Btn> : null}
         {h.onChangeCourse ? <Btn kind="secondary" onClick={h.onChangeCourse}>Change course</Btn> : null}
+      </Row>
+      <Row>
+        {h.onShare ? <Btn kind="ghost" onClick={h.onShare}>Share result</Btn> : null}
+        {h.onShareWhatsApp ? <Btn kind="ghost" onClick={h.onShareWhatsApp}>Share to WhatsApp</Btn> : null}
       </Row>
       {h.onBack ? <Btn kind="link" onClick={h.onBack}>Back to Arena</Btn> : null}
     </div>

@@ -17,6 +17,7 @@ const TESTS = [
   'unknown and NULL course give INVALID_COURSE',
   'label variants map to Foundation of Nursing',
   'FON match is 40 distinct blitz questions',
+  'two FON matches draw different boards (v124)',
   'invite match shares one stored board in fixed order',
   'Pharmacology gives NO_QUESTIONS and moves no coins',
   'respond uses invite course, client cannot override',
@@ -148,6 +149,23 @@ const tests = [
     const { data: legacy } = await admin.from('questions').select('id').in('id', ids);
     return ids.length === 40 && new Set(ids).size === 40 && blitz.length === 40
       && blitz.every((x) => x.subject === 'Foundation of Nursing') && (legacy || []).length === 0 && !!mid;
+  },
+  // 4b. v124: two separate FON matches draw DIFFERENT boards. Before v124,
+  // _arena_board ranked each tier by id and the quota pool equalled the board
+  // size (8+12+12+8 = 40 = LIMIT), so every match repeated the same 40 questions.
+  async () => {
+    const a = await makeUser('t4ba');
+    const b = await makeUser('t4bb');
+    const r1 = await rpc(a, 'arena_create_match', { p_mode: 'duel', p_stake: 0, p_opponent_id: null, p_bot: 'house', p_practice: true, p_course: 'FON' });
+    await trackMatch(r1.data?.matchId);
+    const r2 = await rpc(b, 'arena_create_match', { p_mode: 'duel', p_stake: 0, p_opponent_id: null, p_bot: 'house', p_practice: true, p_course: 'FON' });
+    await trackMatch(r2.data?.matchId);
+    const ids1 = (r1.data?.questions || []).map((q) => q.id);
+    const ids2 = (r2.data?.questions || []).map((q) => q.id);
+    if (!(ids1.length === 40 && ids2.length === 40)) return false;
+    const set2 = new Set(ids2);
+    const overlap = ids1.filter((id) => set2.has(id)).length;
+    return overlap < 40;
   },
   // 5. Invite match: one stored board, same ids/order for both players.
   // Replay/store core v120:410-432 (question_ids stored :439+).

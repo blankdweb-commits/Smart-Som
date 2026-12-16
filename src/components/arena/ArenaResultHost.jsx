@@ -289,11 +289,16 @@ export default function ArenaResultHost({
     };
 
     const invalidCourseMsg = errorCopy.INVALID_COURSE || "Pick a course and try again, or refresh the page.";
+    const hasShareScore =
+      toNum(matchView.you?.points) !== undefined &&
+      toNum(matchView.opp?.points) !== undefined;
     const canShare =
       typeof navigator !== "undefined" &&
       typeof navigator.share === "function" &&
-      toNum(matchView.you?.points) !== undefined &&
-      toNum(matchView.opp?.points) !== undefined;
+      hasShareScore;
+    const shareLine = hasShareScore
+      ? `${matchView.myDisplayName} ${matchView.you.points} - ${matchView.opp.points} ${matchView.oppDisplayName} on polynurse.com.ng`
+      : "";
 
     const h = {
       onRematch:
@@ -337,11 +342,16 @@ export default function ArenaResultHost({
       onShare: canShare
         ? async () => {
             try {
-              const text = `${matchView.myDisplayName} ${matchView.you.points} - ${matchView.opp.points} ${matchView.oppDisplayName} on polynurse.com.ng`;
-              await navigator.share({ title: "1v1 Arena Result", text });
+              await navigator.share({ title: "1v1 Arena Result", text: shareLine });
             } catch {
               /* user cancelled share */
             }
+          }
+        : undefined,
+      onShareWhatsApp: hasShareScore
+        ? () => {
+            const url = "https://wa.me/?text=" + encodeURIComponent(shareLine);
+            window.open(url, "_blank", "noopener,noreferrer");
           }
         : undefined,
       onPractiseAgain:
