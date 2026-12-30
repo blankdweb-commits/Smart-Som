@@ -32,7 +32,7 @@ import * as React from "react";
  *   rematchDisabled: boolean,
  * }
  * handlers = { onRematch, onNewOpponent, onChangeCourse, onBack, onReview, onShare,
- *              onShareWhatsApp, onRetryConfirm, onPractiseAgain, onPlayRanked }
+ *              onShareWhatsApp, onShareImage, onRetryConfirm, onPractiseAgain, onPlayRanked }
  * A button is rendered only when its handler exists.
  */
 
@@ -759,6 +759,11 @@ function WinBody({ v, h }) {
             {h.onShareWhatsApp ? <Btn kind="ghost" onClick={h.onShareWhatsApp}>Share to WhatsApp</Btn> : null}
             {h.onReview && v.missedCount > 0 ? <Btn kind="ghost" onClick={h.onReview}>Review answers</Btn> : null}
           </Row>
+          {h.onShareImage ? (
+            <Row>
+              <Btn kind="ghost" onClick={h.onShareImage}>Share result image</Btn>
+            </Row>
+          ) : null}
           {h.onBack ? <Btn kind="link" onClick={h.onBack}>Back to Arena</Btn> : null}
         </section>
       </div>
@@ -829,6 +834,11 @@ function LossBody({ v, h }) {
           {h.onShare ? <Btn kind="ghost" onClick={h.onShare}>Share result</Btn> : null}
           {h.onShareWhatsApp ? <Btn kind="ghost" onClick={h.onShareWhatsApp}>Share to WhatsApp</Btn> : null}
         </Row>
+        {h.onShareImage ? (
+          <Row>
+            <Btn kind="ghost" onClick={h.onShareImage}>Share result image</Btn>
+          </Row>
+        ) : null}
         <Row>
           {h.onChangeCourse ? <Btn kind="ghost" onClick={h.onChangeCourse}>Change course</Btn> : null}
           {h.onBack ? <Btn kind="ghost" onClick={h.onBack}>Back to Arena</Btn> : null}
@@ -871,6 +881,11 @@ function DrawBody({ v, h }) {
         {h.onShare ? <Btn kind="ghost" onClick={h.onShare}>Share result</Btn> : null}
         {h.onShareWhatsApp ? <Btn kind="ghost" onClick={h.onShareWhatsApp}>Share to WhatsApp</Btn> : null}
       </Row>
+      {h.onShareImage ? (
+        <Row>
+          <Btn kind="ghost" onClick={h.onShareImage}>Share result image</Btn>
+        </Row>
+      ) : null}
       {h.onBack ? <Btn kind="link" onClick={h.onBack}>Back to Arena</Btn> : null}
     </div>
   );
@@ -911,6 +926,11 @@ function ForfeitBody({ v, h }) {
           </Btn>
         ) : null}
       </section>
+      {h.onShareImage ? (
+        <Row>
+          <Btn kind="ghost" onClick={h.onShareImage}>Share result image</Btn>
+        </Row>
+      ) : null}
       {h.onBack ? <Btn kind="link" onClick={h.onBack}>Back to Arena</Btn> : null}
     </div>
   );
@@ -937,6 +957,11 @@ function PracticeBody({ v, h }) {
         </div>
       </section>
       <PoolPanel course={v.course} pool={v.pool} />
+      {h.onShareImage ? (
+        <Row>
+          <Btn kind="ghost" onClick={h.onShareImage}>Share result image</Btn>
+        </Row>
+      ) : null}
       {h.onBack ? <Btn kind="link" onClick={h.onBack}>Back to Arena</Btn> : null}
     </div>
   );

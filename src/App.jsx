@@ -94,6 +94,9 @@ const AppRouter = () => (
         <Route path="/activate" element={<RequireAuth><Activate /></RequireAuth>} />
         <Route path="/flashcards" element={<RequireAuth><Flashcards /></RequireAuth>} />
         <Route path="/quiz" element={<RequireAuth><Quiz /></RequireAuth>} />
+        {/* DEV-only: quiz result + share-image preview without auth (same
+            precedent as /rumble?devResult=). Tree-shaken from production. */}
+        {import.meta.env.DEV ? <Route path="/quiz-result-preview" element={<Quiz />} /> : null}
         <Route path="/weakness-drill" element={<RequireAuth><WeaknessDrill /></RequireAuth>} />
         <Route path="/achievements" element={<RequireAuth><Achievements /></RequireAuth>} />
         <Route path="/papers" element={<Navigate to="/marketplace" replace />} />

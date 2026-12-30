@@ -10,12 +10,14 @@ import {
   Shield,
   BookOpen,
   Heart,
-  Lock
+  Lock,
+  Share2
 } from '../components/Icons';
 // eslint-disable-next-line no-unused-vars
 import { motion } from 'framer-motion';
 import QuizSetupFlow, { QUIZ_CONFIGS, LEVEL_SUBJECTS } from '../components/QuizSetupFlow';
 import PremiumUpgradeModal from '../components/PremiumUpgradeModal';
+import ResultShareModal from '../components/ResultShareModal';
 import QuizPlayer from '../components/QuizPlayer';
 import { useQuizBatch } from '../hooks/useQuizBatch';
 import { canonicalOptionText } from '../utils/answerMatch.js';
@@ -408,6 +410,14 @@ const Quiz = () => {
   const introHandledRef = React.useRef(false);
   const navigate = useNavigate();
   const [secretTaps, setSecretTaps] = useState(0);
+  // DEV-ONLY result preview (/quiz-result-preview?devQuizResult=1), mirroring
+  // /rumble?devResult=: seeds fixture result state so the result screen +
+  // share-image flow can be browser-tested without a live authenticated quiz.
+  // import.meta.env.DEV is false in production, so this never ships.
+  const devQuizPreview =
+    import.meta.env.DEV &&
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).has('devQuizResult');
 
   // Server-authoritative batch system
   const { createBatch, recordAnswer, completeBatch } = useQuizBatch();
@@ -419,8 +429,13 @@ const Quiz = () => {
   const [presetSubject, setPresetSubject] = useState(null); // deep-linked subject
   const [groupQuizId, setGroupQuizId] = useState(null); // deep-linked study group id
   const [playerActive, setPlayerActive] = useState(false);
-  const [activeConfig, setActiveConfig] = useState(null);  // config from QuizSetupFlow
-  const [playerResult, setPlayerResult] = useState(null);  // { score, total, answers[], durationSeconds }
+  const [activeConfig, setActiveConfig] = useState(() =>
+    devQuizPreview ? { difficulty: 'Hard', subject: 'Pharmacology', engineMode: 'nursing200', answerMode: 'practice' } : null,
+  );  // config from QuizSetupFlow
+  const [playerResult, setPlayerResult] = useState(() =>
+    devQuizPreview ? { score: 18, total: 20, durationSeconds: 145, answers: [] } : null,
+  );  // { score, total, answers[], durationSeconds }
+  const [resultShareOpen, setResultShareOpen] = useState(false); // share-result-image modal
   const [activeQuestions, setActiveQuestions] = useState([]);
   // Per-course round gate: shown when a free user's round for this course is
   // still cooling down (server-authoritative result from consumeCourseQuota).
@@ -511,7 +526,7 @@ const { recordQuizResult, recordWrongAnswers, learningAnalytics, userProfile, lo
       fetchCourseQuotaStatus();
     }
   }, [directoryCooldownExpiry, quotaFetchStatus, session?.user, fetchCourseQuotaStatus]);
-  const [passInfo, setPassInfo] = useState(null); // { passed, pct }
+  const [passInfo, setPassInfo] = useState(() => (devQuizPreview ? { passed: true, pct: 90 } : null)); // { passed, pct }
   const wrongAnswersRef = React.useRef([]);
   const quizStartRef = React.useRef(null);
   const resultRecordedRef = React.useRef(false);
@@ -1197,6 +1212,26 @@ const { recordQuizResult, recordWrongAnswers, learningAnalytics, userProfile, lo
   // Results for the immersive flow
   if (playerResult) {
     const pct = playerResult.total > 0 ? Math.round((playerResult.score / playerResult.total) * 100) : 0;
+    const shareDuration =
+      typeof playerResult.durationSeconds === 'number' && Number.isFinite(playerResult.durationSeconds)
+        ? `${Math.floor(playerResult.durationSeconds / 60)}:${String(Math.floor(playerResult.durationSeconds % 60)).padStart(2, '0')}`
+        : null;
+    const shareSubjectLabel = activeConfig?.subject || PLAYER_MODE_LABELS[activeConfig?.engineMode] || '';
+    const quizShareCard = {
+      badge: 'Quiz Result',
+      title: passInfo?.passed === true ? 'Passed!' : 'Session Complete',
+      subtitle: [activeConfig?.difficulty ? `${activeConfig.difficulty} level` : null, shareSubjectLabel || null]
+        .filter(Boolean)
+        .join(' · ') || 'PolyNurse Quiz',
+      bigScore: `${playerResult.score}/${playerResult.total}`,
+      bigScoreLabel: `${pct}% accuracy`,
+      stats: [
+        { label: 'Correct', value: String(playerResult.score) },
+        ...(playerResult.total > playerResult.score ? [{ label: 'Wrong', value: String(playerResult.total - playerResult.score) }] : []),
+        ...(shareDuration ? [{ label: 'Time', value: shareDuration }] : []),
+      ],
+    };
+    const quizShareText = `I scored ${playerResult.score}/${playerResult.total} (${pct}%)${activeConfig?.difficulty ? ` on ${activeConfig.difficulty}` : ''}${shareSubjectLabel ? ` ${shareSubjectLabel}` : ''} — PolyNurse Apex Scholars polynurse.com.ng`;
     return (
       <div className="max-w-3xl mx-auto pb-32 px-4 animate-in fade-in duration-500 space-y-6">
         <motion.div
@@ -1230,6 +1265,15 @@ const { recordQuizResult, recordWrongAnswers, learningAnalytics, userProfile, lo
               <p className="text-2xl sm:text-3xl font-black text-medical-500">{pct}%</p>
             </div>
           </div>
+
+          <button
+            type="button"
+            data-testid="quiz-share-result-image"
+            onClick={() => setResultShareOpen(true)}
+            className="w-full mb-8 py-4 rounded-2xl sm:rounded-[2rem] font-black uppercase tracking-widest text-xs bg-gradient-to-r from-purple-700 to-fuchsia-700 text-white shadow-xl shadow-purple-600/25 active:scale-95 transition-all flex items-center justify-center gap-2"
+          >
+            <Share2 size={16} /> Share result image
+          </button>
 
           {/* Exam Mode full review */}
           {activeConfig?.answerMode === 'exam-mode' && (
@@ -1276,6 +1320,13 @@ const { recordQuizResult, recordWrongAnswers, learningAnalytics, userProfile, lo
             </button>
           </div>
         </motion.div>
+        <ResultShareModal
+          isOpen={resultShareOpen}
+          onClose={() => setResultShareOpen(false)}
+          card={quizShareCard}
+          shareText={quizShareText}
+          fileName="polynurse-quiz-result.png"
+        />
       </div>
     );
   }

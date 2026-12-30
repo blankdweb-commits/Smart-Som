@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import ArenaResultScreen from "./ArenaResultScreen.jsx";
+import ResultShareModal from "../ResultShareModal.jsx";
 import { buildAuthoritativeMatchView } from "../../utils/arenaResultMetrics";
 import { COURSES } from "../../data/courses";
 
@@ -109,6 +110,7 @@ export default function ArenaResultHost({
   const [actionError, setActionError] = useState(null);
   const [rematchBusy, setRematchBusy] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
 
   const matchView = useMemo(
     () =>
@@ -354,6 +356,13 @@ export default function ArenaResultHost({
             window.open(url, "_blank", "noopener,noreferrer");
           }
         : undefined,
+      // Image share needs only MY confirmed score (practice/forfeit may not
+      // carry an opponent score). Opens ResultShareModal, rendered below
+      // from matchView — never invented numbers.
+      onShareImage:
+        toNum(matchView.you?.points) !== undefined
+          ? () => setShareOpen(true)
+          : undefined,
       onPractiseAgain:
         isPractice && validServerCourse && typeof onPractiseAgain === "function"
           ? () => {
@@ -408,6 +417,71 @@ export default function ArenaResultHost({
     onPlayRanked,
   ]);
 
+  // ---- Share-image card data (derived from the server match view only) ----
+  const shareOutcome = resolveOutcomeAndLeft(matchView, matchState, settleResult, meId);
+  const shareMeScore = toNum(matchView?.you?.points);
+  const shareOppScore = toNum(matchView?.opp?.points);
+  const shareTitleByOutcome = {
+    win: "VICTORY",
+    loss: shareOutcome.iLeft ? "YOU LEFT" : "SO CLOSE",
+    draw: "DEAD HEAT",
+    forfeit: "YOU WIN",
+    practice: "PRACTICE DONE",
+  };
+  const shareDiff =
+    shareMeScore !== undefined && shareOppScore !== undefined
+      ? Math.abs(shareMeScore - shareOppScore)
+      : undefined;
+  const shareSubtitle =
+    shareOutcome.outcome === "win"
+      ? `You beat ${matchView?.oppDisplayName || "your opponent"}${shareDiff ? ` by ${shareDiff} points` : ""}`
+      : shareOutcome.outcome === "loss"
+        ? shareOutcome.iLeft
+          ? `${matchView?.oppDisplayName || "Your opponent"} wins by forfeit`
+          : `${matchView?.oppDisplayName || "Your opponent"} took it${shareDiff ? ` by ${shareDiff} points` : ""}`
+        : shareOutcome.outcome === "draw"
+          ? `Level with ${matchView?.oppDisplayName || "your opponent"}${pickerCourseLabel ? ` · ${pickerCourseLabel}` : ""}`
+          : shareOutcome.outcome === "forfeit"
+            ? `${matchView?.oppDisplayName || "Your opponent"} left the match`
+            : `vs ${matchView?.oppDisplayName || "the tutor"}${pickerCourseLabel ? ` · ${pickerCourseLabel}` : ""}`;
+  const shareStats = [];
+  if (toNum(matchView?.you?.correct) !== undefined && toNum(matchView?.you?.answered) !== undefined) {
+    shareStats.push({ label: "Correct", value: `${matchView.you.correct}/${matchView.you.answered}` });
+  }
+  const shareScDelta = toNum(settleResult?.myDelta) ?? toNum(matchView?.settlement?.netChange);
+  if (shareScDelta !== undefined) {
+    shareStats.push({
+      label: shareOutcome.outcome === "win" || shareOutcome.outcome === "forfeit" ? "SC won" : "SC change",
+      value: shareScDelta > 0 ? `+${shareScDelta}` : `${shareScDelta}`,
+    });
+  }
+  if (pickerCourseLabel) shareStats.push({ label: "Course", value: pickerCourseLabel });
+  const shareCard =
+    shareOutcome.outcome && shareMeScore !== undefined
+      ? {
+          badge: "1v1 Arena Result",
+          title: shareTitleByOutcome[shareOutcome.outcome] || "1v1 RESULT",
+          subtitle: shareSubtitle,
+          players: [
+            {
+              name: matchView?.myDisplayName || "You",
+              score: shareMeScore,
+              highlight: shareOutcome.outcome === "win" || shareOutcome.outcome === "forfeit",
+            },
+            {
+              name: matchView?.oppDisplayName || "Opponent",
+              score: shareOppScore,
+              highlight: shareOutcome.outcome === "loss",
+            },
+          ],
+          stats: shareStats,
+        }
+      : null;
+  const shareTextLine =
+    shareMeScore !== undefined
+      ? `1v1 Arena — ${shareCard?.title || "Result"}: ${matchView?.myDisplayName || "You"} ${shareMeScore} · ${shareOppScore ?? "—"} ${matchView?.oppDisplayName || "Opponent"}${pickerCourseLabel ? ` (${pickerCourseLabel})` : ""} on PolyNurse polynurse.com.ng`
+      : "";
+
   return (
     <div>
       {actionError ? (
@@ -430,6 +504,16 @@ export default function ArenaResultHost({
       ) : null}
 
       <ArenaResultScreen view={view} handlers={handlers} />
+
+      {shareCard ? (
+        <ResultShareModal
+          isOpen={shareOpen}
+          onClose={() => setShareOpen(false)}
+          card={shareCard}
+          shareText={shareTextLine}
+          fileName="polynurse-1v1-result.png"
+        />
+      ) : null}
 
       {reviewOpen && reviewSource.length > 0 ? (
         <div

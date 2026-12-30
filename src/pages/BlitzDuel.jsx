@@ -23,8 +23,9 @@ import {
 } from '../utils/blitzDuelApi';
 import {
   ArrowLeft, Zap, Volume2, VolumeX, Swords, Trophy, Clock,
-  RefreshCw, Sparkles, Target, X,
+  RefreshCw, Sparkles, Target, X, Share2,
 } from '../components/Icons';
+import ResultShareModal from '../components/ResultShareModal';
 
 const MATCH_KEY = 'blitz_duel_match_id';
 const PACE_KEY = 'blitz_duel_pace';
@@ -511,6 +512,7 @@ function ScoreSide({ label, value, active, tone }) {
 // Results
 // ---------------------------------------------------------------
 function ResultsView({ settlement, mine, bot, busy, onRematch, onExit }) {
+  const [shareOpen, setShareOpen] = useState(false);
   const s = settlement || {};
   const outcome = s.outcome || (mine.score > bot.score ? 'win' : mine.score < bot.score ? 'loss' : 'draw');
   const heading = outcome === 'win' ? 'Victory' : outcome === 'loss' ? 'Defeat' : 'Draw';
@@ -561,9 +563,43 @@ function ResultsView({ settlement, mine, bot, busy, onRematch, onExit }) {
           <button type="button" className="blitz-primary" onClick={onRematch} disabled={busy}>
             <RefreshCw className="w-4 h-4" /> Rematch · 2 SC
           </button>
+          <button
+            type="button"
+            data-testid="blitz-share-result-image"
+            className="blitz-ghost"
+            onClick={() => setShareOpen(true)}
+            disabled={busy}
+          >
+            <Share2 className="w-4 h-4" /> Share result image
+          </button>
           <button type="button" className="blitz-ghost" onClick={onExit} disabled={busy}>Back to Dashboard</button>
         </div>
       </div>
+      <ResultShareModal
+        isOpen={shareOpen}
+        onClose={() => setShareOpen(false)}
+        card={{
+          badge: '1v1 Blitz Result',
+          title: heading.toUpperCase(),
+          subtitle:
+            outcome === 'win'
+              ? `You beat the Scholar Bot${delta ? ` · +${delta} SC` : ''}`
+              : outcome === 'loss'
+                ? 'The Scholar Bot took this one'
+                : 'Level with the Scholar Bot',
+          players: [
+            { name: 'You', score: s.score ?? mine.score, highlight: outcome === 'win' },
+            { name: 'Scholar Bot', score: s.bot_score ?? bot.score, highlight: outcome === 'loss' },
+          ],
+          stats: [
+            { label: 'Correct', value: String(s.correct ?? mine.correct ?? '—') },
+            { label: 'Wrong', value: String(s.wrong ?? mine.wrong ?? '—') },
+            { label: 'Skips', value: String(s.skips ?? mine.skips ?? '—') },
+          ],
+        }}
+        shareText={`1v1 Blitz — ${heading}: You ${s.score ?? mine.score} · ${s.bot_score ?? bot.score} Scholar Bot on PolyNurse polynurse.com.ng`}
+        fileName="polynurse-blitz-result.png"
+      />
     </div>
   );
 }

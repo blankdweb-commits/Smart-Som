@@ -36,7 +36,8 @@
     "e2e:live-events-ui": "node scripts/e2e-live-events-ui.mjs",
     "e2e:lecture": "node scripts/e2e-lecture.mjs",
     "e2e:test": "node scripts/dev/e2e-test-run.mjs --dry-run",
-    "verify:live-events-negative": "node scripts/verify-live-events-negative.mjs"
+    "verify:live-events-negative": "node scripts/verify-live-events-negative.mjs",
+    "test:result-share": "node scripts/test-result-share.mjs"
   },
   "dependencies": {
     "@daformat/react-swipeable-cards": "^1.0.4",
