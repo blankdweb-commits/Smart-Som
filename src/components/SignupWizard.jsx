@@ -5,9 +5,12 @@
 // to live inside pages/Auth.jsx.
 //
 // DESIGN INTENT (one task per step, no wall of fields):
-//   welcome → name → email → password → confirm → review → done
-// The welcome step is an intro and is NOT numbered; the six numbered steps are
-// what the progress indicator counts, so a user mid-flow reads "Step 3 of 6"
+//   welcome → name → email → password (+ confirm on the SAME page) → review → done
+// Create+confirm share one page (user directive): both entries are made and
+// compared on that page, and Continue proceeds only when both validate, so a
+// mismatch is fixed where it was typed instead of on a later step. The
+// welcome step is an intro and is NOT numbered; the four numbered steps are
+// what the progress indicator counts, so a user mid-flow reads "Step 3 of 4"
 // and can tell exactly how much is left.
 //
 // FOUR REQUIRED FIELDS, NO MORE: name, email, password, confirmPassword. All
@@ -21,7 +24,7 @@
 //     wording silently breaks every one of those suites. Use
 //     scripts/e2e-utils.mjs signupFlow rather than hand-rolling selectors.
 //   * The password is held in React state only while the user is on the
-//     password/confirm steps and is NEVER rendered, never logged, never sent
+//     password step and is NEVER rendered, never logged, never sent
 //     anywhere except the signUp call. The review step shows name, a masked
 //     email and a character count — never the password.
 //   * "Back" never clears anything. Values live in one object, so navigating
@@ -67,14 +70,16 @@ import {
   passwordStrength,
 } from '../utils/signupValidation';
 
-// The intro step is unnumbered; the six field/review/terminal steps are what the
-// progress indicator counts.
+// The intro step is unnumbered; the four field/review steps are what the
+// progress indicator counts. Confirm is NOT a step: it renders beside the
+// password field on the password step and is validated with it (see
+// handleContinue), though its validator stays keyed 'confirm' for the
+// whole-form re-check at submit time.
 const STEPS = [
   { id: 'welcome', kind: 'intro', numbered: false },
   { id: 'name', kind: 'field', numbered: true },
   { id: 'email', kind: 'field', numbered: true },
   { id: 'password', kind: 'field', numbered: true },
-  { id: 'confirm', kind: 'field', numbered: true },
   { id: 'review', kind: 'review', numbered: true },
 ];
 
@@ -129,12 +134,7 @@ const COPY = {
   password: {
     eyebrow: 'Keep it safe',
     title: 'Create a password.',
-    body: 'Six characters minimum. A short phrase you will remember beats a short word.',
-  },
-  confirm: {
-    eyebrow: 'One more time',
-    title: 'Confirm your password.',
-    body: 'Type exactly what you typed above. We compare both entries as written.',
+    body: 'Six characters minimum. A short phrase you will remember beats a short word. Type it again below to confirm — both entries must match exactly before you continue.',
   },
   review: {
     eyebrow: 'Check it over',
@@ -143,7 +143,9 @@ const COPY = {
   },
 };
 
-// Field ids that hold a real error slot, in form order.
+// Fields that hold a real error slot, in form order. Keyed by FIELD (the
+// shared validators), not by step: password+confirm share one step but keep
+// separate validators so each field shows its own message.
 const FIELD_STEPS = ['name', 'email', 'password', 'confirm'];
 
 // Colour is never the only signal — every strength row also carries a label and
@@ -280,8 +282,7 @@ export default function SignupWizard({ onComplete, onCreated, onDuplicateAccount
       step.id === 'name' ? nameRef
         : step.id === 'email' ? emailRef
           : step.id === 'password' ? passwordRef
-            : step.id === 'confirm' ? confirmRef
-              : headingRef;
+            : headingRef;
     const tryFocus = () => {
       if (cancelled) return;
       const target = refForStep.current;
@@ -370,7 +371,10 @@ export default function SignupWizard({ onComplete, onCreated, onDuplicateAccount
       const { valid, error } = STEP_VALIDATORS[id](values);
       if (!valid) {
         setErrors((e) => ({ ...e, [id]: error }));
-        const badIndex = STEPS.findIndex((s) => s.id === id);
+        const found = STEPS.findIndex((s) => s.id === id);
+        // 'confirm' is a field on the password step, not a step of its own:
+        // send the user to the page that holds both password fields.
+        const badIndex = found >= 0 ? found : STEPS.findIndex((s) => s.id === 'password');
         setDirection(-1);
         setIndex(badIndex);
         return;
@@ -467,6 +471,23 @@ export default function SignupWizard({ onComplete, onCreated, onDuplicateAccount
     if (submittingRef.current) return;
     if (step.id === 'review') {
       handleCreateAccount();
+      return;
+    }
+    // Create+confirm share ONE page: Continue proceeds only when BOTH
+    // fields validate, and focus lands on the first field that failed.
+    if (step.id === 'password') {
+      const passwordOk = validateStep('password');
+      const confirmOk = validateStep('confirm');
+      if (!passwordOk || !confirmOk) {
+        const target = passwordOk ? confirmRef.current : passwordRef.current;
+        try {
+          target?.focus({ preventScroll: true });
+        } catch {
+          target?.focus();
+        }
+        return;
+      }
+      goto(index + 1);
       return;
     }
     if (!validateStep(step.id)) return;
@@ -800,6 +821,9 @@ export default function SignupWizard({ onComplete, onCreated, onDuplicateAccount
                       onBlur={() => {
                         setTouched((t) => ({ ...t, password: true }));
                         if (values.password) validateStep('password');
+                        // Editing the password can stale a typed confirmation:
+                        // re-check it now rather than only at Continue.
+                        if (values.confirmPassword) validateStep('confirm');
                       }}
                     />
                   </FieldShell>
@@ -840,19 +864,11 @@ export default function SignupWizard({ onComplete, onCreated, onDuplicateAccount
                     <p className="mt-2 text-[10px] text-slate-600">Guidance only — length is the rule.</p>
                   </div>
                 )}
-              </div>
-            )}
 
-            {/* ---------------- confirm ---------------- */}
-            {step.id === 'confirm' && (
-              <div>
-                <StepHeading
-                  eyebrow={COPY.confirm.eyebrow}
-                  title={COPY.confirm.title}
-                  body={COPY.confirm.body}
-                  headingRef={headingRef}
-                />
-                <div className="mt-6">
+                {/* Confirm shares this page by directive: create + confirm are
+                    entered and compared together, and Continue (handleContinue)
+                    validates both before proceeding to review. */}
+                <div className="mt-5">
                   <FieldShell
                     id="confirm"
                     icon={Lock}
@@ -897,7 +913,6 @@ export default function SignupWizard({ onComplete, onCreated, onDuplicateAccount
                 </div>
               </div>
             )}
-
             {/* ---------------- review ---------------- */}
             {step.id === 'review' && (
               <div>
@@ -948,7 +963,7 @@ export default function SignupWizard({ onComplete, onCreated, onDuplicateAccount
         {/* Footer controls live INSIDE the form. They used to sit outside it,
             which made `type="submit"` a no-op: a submit button that is not
             inside a form submits nothing, so Continue silently did nothing on
-            all four field steps. Only the four field steps get a footer
+            all three field steps. Only the three field steps get a footer
             Continue — the welcome and review steps each own their primary
             action, and rendering a second one would put two identical buttons
             on screen. */}

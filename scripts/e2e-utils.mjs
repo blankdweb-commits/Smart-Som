@@ -51,7 +51,7 @@ export const AUTH_NAME = 'input[aria-label="Full name"]';
 export const AUTH_CONFIRM = 'input[aria-label="Confirm password"]';
 
 // The wizard's primary action. There is exactly ONE submit button on screen at
-// a time: the welcome and review steps own their own, and only the four field
+// a time: the welcome and review steps own their own, and only the three field
 // steps render the footer Continue. `button[type="submit"]` is therefore
 // unambiguous, but naming it makes the intent readable at the call site.
 export const WIZARD_SUBMIT = 'button[type="submit"]';
@@ -59,8 +59,9 @@ export const WIZARD_SUBMIT = 'button[type="submit"]';
 // Walks the guided registration flow to the review step, without submitting.
 //
 // WHY THIS IS A HELPER AND NOT FOUR page.fill() CALLS: sign-up is now a
-// one-task-per-step wizard (src/components/SignupWizard.jsx), and each field
-// exists in the DOM for exactly one step. page.fill() resolves against
+// one-task-per-step wizard (src/components/SignupWizard.jsx), and each
+// step's fields exist in the DOM only on that step (password+confirm share
+// theirs). page.fill() resolves against
 // `document`, so a single call per field would work only while every input was
 // mounted at once — the wizard deliberately unmounts them, which is also what
 // makes its focus management and reduced-motion handling work. Suites call this
@@ -90,10 +91,10 @@ export async function walkSignupWizard(page, { name, email, password } = {}) {
   await page.fill(AUTH_EMAIL, values.email);
   await page.click(WIZARD_SUBMIT);
 
+  // Create+confirm share ONE page: both fields are filled before a single
+  // Continue, which validates both entries together before proceeding.
   await page.waitForSelector(AUTH_PASSWORD, { timeout: 20000 });
   await page.fill(AUTH_PASSWORD, values.password);
-  await page.click(WIZARD_SUBMIT);
-
   await page.waitForSelector(AUTH_CONFIRM, { timeout: 20000 });
   await page.fill(AUTH_CONFIRM, values.password);
   await page.click(WIZARD_SUBMIT);

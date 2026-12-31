@@ -36,8 +36,9 @@ page.on('pageerror', err => consoleErrors.push('PAGEERROR: ' + err.message));
 
 try {
   // ---------- 1. SIGNUP ----------
-  // signupFlow walks the guided wizard (welcome -> name -> email -> password ->
-  // confirm -> review), submits, and accepts the confirmation screen. It also
+  // signupFlow walks the guided wizard (welcome -> name -> email ->
+  // password+confirm on one page -> review), submits, and accepts the
+  // confirmation screen. It also
   // falls back to signing in if the account ever needs email confirmation.
   const { needsSignIn: neededSignIn } = await signupFlow(
     page, BASE, TEST_USER.name, TEST_USER.email, TEST_USER.password

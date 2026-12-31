@@ -252,8 +252,11 @@ async function signupSection() {
     const password = 'V99-Wizard-Pass!';
     at = 'advance-from-password';
     await page.fill(PASS, password);
-    await clickSubmit();
+    // Create+confirm now share ONE page: the confirmation field is already
+    // here, before any Continue is pressed.
     await page.waitForSelector(CONF, { timeout: 20000 });
+    log('A6b create and confirm password are on the same page',
+      await page.isVisible(PASS) && await page.isVisible(CONF));
 
     // A7 mismatch refused
     await page.fill(CONF, 'Something-Else-99!');
@@ -263,31 +266,25 @@ async function signupSection() {
       (await page.textContent('body')).includes('do not match')
       && await page.isVisible(CONF));
 
-    // A8 Back walks ONE step at a time — from Confirm that lands on Password,
-    // not Name. My first version of this probe waited for the name input after a
-    // single Back and timed out, having silently assumed the wizard jumps to the
-    // first step. Stepping all the way back tests more anyway: every field has
-    // to survive the whole round trip, which is the brief's "resume after a
-    // recoverable error" requirement in its strongest form.
+    // A8 Back walks ONE step at a time — from the combined password page that
+    // lands on Email (confirm is no longer its own step). Stepping all the way
+    // back tests more anyway: every field has to survive the whole round trip,
+    // which is the brief's "resume after a recoverable error" requirement in
+    // its strongest form.
     const back = async () => {
       await page.getByRole('button', { name: /^back$/i }).first().click({ timeout: 15000 });
     };
 
     at = 'back-1';
     await back();
-    await page.waitForSelector(PASS, { timeout: 20000 });
-    log('A8 Back from Confirm lands on Password with the password intact',
-      (await page.inputValue(PASS)) === password);
+    await page.waitForSelector(EMAIL, { timeout: 20000 });
+    log('A8 Back from the password page lands on Email with the email intact',
+      (await page.inputValue(EMAIL)) === email);
 
     at = 'back-2';
     await back();
-    await page.waitForSelector(EMAIL, { timeout: 20000 });
-    log('A9 the email survives two steps back', (await page.inputValue(EMAIL)) === email);
-
-    at = 'back-3';
-    await back();
     await page.waitForSelector(NAME, { timeout: 20000 });
-    log('A10 the name survives three steps back', (await page.inputValue(NAME)) === realName);
+    log('A9 the name survives two steps back', (await page.inputValue(NAME)) === realName);
 
     // …and forward again to the review step, still carrying everything.
     at = 'forward-1';
@@ -296,22 +293,24 @@ async function signupSection() {
     at = 'forward-2';
     await clickSubmit();
     await page.waitForSelector(PASS, { timeout: 20000 });
-    at = 'forward-3';
-    await clickSubmit();
-    await page.waitForSelector(CONF, { timeout: 20000 });
-    // The confirmation still holds the MISMATCHED value from A7, and walking
-    // back and forth did not silently rewrite it. The brief is explicit that the
-    // wizard must never change what the user typed in these fields, so this is an
-    // assertion, not an inconvenience.
-    log('A10b the confirmation still holds the mismatched value — nothing was silently rewritten',
-      (await page.inputValue(CONF)) === 'Something-Else-99!');
+    // Both entries still hold exactly what was typed on the shared password
+    // page — the mismatched confirmation from A7 included — and walking back
+    // and forth did not silently rewrite either. The brief is explicit that
+    // the wizard must never change what the user typed in these fields, so
+    // this is an assertion, not an inconvenience.
+    log('A10b both password fields survive the round trip unrewritten',
+      (await page.inputValue(PASS)) === password
+      && (await page.inputValue(CONF)) === 'Something-Else-99!');
+    await page.getByRole('button', { name: /^continue$/i }).click();
+    await page.waitForTimeout(500);
     log('A10c Continue is refused while the confirmation does not match',
-      (await page.textContent('body')).includes('do not match'));
+      (await page.textContent('body')).includes('do not match')
+      && await page.isVisible(CONF));
 
     // Correct it and carry on — the "recoverable error, then resume" path.
     at = 'correct-confirm';
     await page.fill(CONF, password);
-    at = 'forward-4';
+    at = 'forward-3';
     await clickSubmit();
     await page.getByRole('button', { name: /create my account/i }).waitFor({ timeout: 20000 });
 
