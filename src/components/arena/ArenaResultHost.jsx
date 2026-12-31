@@ -29,6 +29,12 @@ function resolveServerCourseLabel(rawCourse, rawSubject) {
 }
 
 function resolveOutcomeAndLeft(matchView, matchState, settleResult, meId) {
+  // matchView is null until the server reaches a terminal state
+  // (buildAuthoritativeMatchView returns null for loading/unconfirmed), and
+  // this helper is also called unconditionally below for the share-image
+  // card — never dereference a null view (that crashed the result page
+  // into the ErrorBoundary before the unconfirmed screen could render).
+  if (!matchView) return { outcome: undefined, iLeft: false, isPractice: false };
   const src = matchState?.ok ? matchState : settleResult?.ok ? settleResult : {};
   const outcomeObj = src.outcome || settleResult?.outcome || {};
   const breakdown = Array.isArray(outcomeObj?.breakdown)
