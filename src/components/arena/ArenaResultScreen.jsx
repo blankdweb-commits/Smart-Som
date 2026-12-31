@@ -32,7 +32,7 @@ import * as React from "react";
  *   rematchDisabled: boolean,
  * }
  * handlers = { onRematch, onNewOpponent, onChangeCourse, onBack, onReview, onShare,
- *              onShareWhatsApp, onShareImage, onRetryConfirm, onPractiseAgain, onPlayRanked }
+ *              onShareImage, onRetryConfirm, onPractiseAgain, onPlayRanked }
  * A button is rendered only when its handler exists.
  */
 
@@ -756,7 +756,6 @@ function WinBody({ v, h }) {
           </Row>
           <Row>
             {h.onShare ? <Btn kind="ghost" onClick={h.onShare}>Share result</Btn> : null}
-            {h.onShareWhatsApp ? <Btn kind="ghost" onClick={h.onShareWhatsApp}>Share to WhatsApp</Btn> : null}
             {h.onReview && v.missedCount > 0 ? <Btn kind="ghost" onClick={h.onReview}>Review answers</Btn> : null}
           </Row>
           {h.onShareImage ? (
@@ -832,7 +831,6 @@ function LossBody({ v, h }) {
         </Row>
         <Row>
           {h.onShare ? <Btn kind="ghost" onClick={h.onShare}>Share result</Btn> : null}
-          {h.onShareWhatsApp ? <Btn kind="ghost" onClick={h.onShareWhatsApp}>Share to WhatsApp</Btn> : null}
         </Row>
         {h.onShareImage ? (
           <Row>
@@ -879,7 +877,6 @@ function DrawBody({ v, h }) {
       </Row>
       <Row>
         {h.onShare ? <Btn kind="ghost" onClick={h.onShare}>Share result</Btn> : null}
-        {h.onShareWhatsApp ? <Btn kind="ghost" onClick={h.onShareWhatsApp}>Share to WhatsApp</Btn> : null}
       </Row>
       {h.onShareImage ? (
         <Row>

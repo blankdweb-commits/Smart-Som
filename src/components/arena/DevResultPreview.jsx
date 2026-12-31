@@ -48,7 +48,6 @@ export default function DevResultPreview({ variant }) {
     onBack: noop,
     onReview: noop,
     onShare: noop,
-    onShareWhatsApp: noop,
     // Real handler (not noop) so the share-image flow can be tested end to
     // end at /rumble?devResult=<variant> without a live match.
     onShareImage: card ? () => setShareOpen(true) : undefined,

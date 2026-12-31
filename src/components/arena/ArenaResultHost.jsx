@@ -356,12 +356,6 @@ export default function ArenaResultHost({
             }
           }
         : undefined,
-      onShareWhatsApp: hasShareScore
-        ? () => {
-            const url = "https://wa.me/?text=" + encodeURIComponent(shareLine);
-            window.open(url, "_blank", "noopener,noreferrer");
-          }
-        : undefined,
       // Image share needs only MY confirmed score (practice/forfeit may not
       // carry an opponent score). Opens ResultShareModal, rendered below
       // from matchView — never invented numbers.
